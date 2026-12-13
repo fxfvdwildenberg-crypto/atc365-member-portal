@@ -56,7 +56,7 @@ function ExamPage() {
   }
 
   return (
-    <main className="min-h-screen bg-background px-4 py-10 text-foreground">
+    <main className="portal-main exam-main">
       <div className="mx-auto max-w-3xl">
         <div className="mb-8">
           <Link to="/home" className="text-sm text-muted-foreground hover:text-primary">← Back to dashboard</Link>
