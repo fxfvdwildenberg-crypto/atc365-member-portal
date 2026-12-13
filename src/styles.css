@@ -412,3 +412,39 @@
   .exam-main { padding-top: 38px; }
   .exam-main .rounded-2xl { padding: 20px; }
 }
+
+
+/* Exam deterrents: make casual copying harder without disabling answer controls. */
+.exam-protected,
+.exam-protected * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.exam-protected button {
+  -webkit-user-select: none;
+  user-select: none;
+}
+.exam-question-card {
+  isolation: isolate;
+}
+.exam-watermark {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: oklch(0.35 0.02 255 / 13%);
+  font-size: clamp(1.5rem, 5vw, 2.8rem);
+  font-weight: 800;
+  letter-spacing: .12em;
+  white-space: nowrap;
+  transform: rotate(-24deg);
+  pointer-events: none;
+  z-index: 1;
+}
+@media print {
+  .exam-protected {
+    display: none !important;
+  }
+}
