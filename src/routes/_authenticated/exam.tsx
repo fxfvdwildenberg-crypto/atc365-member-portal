@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
 import { startExam, submitExam } from "@/lib/exam.functions";
 
 type ExamQuestion = {
@@ -23,12 +24,63 @@ function ExamPage() {
   const [questions, setQuestions] = useState<ExamQuestion[]>([]);
   const [attemptId, setAttemptId] = useState<string | null>(null);
   const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [currentQuestion, setCurrentQuestion] = useState(0);
+  const [atcId, setAtcId] = useState("ATC365 MEMBER");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [captureNotice, setCaptureNotice] = useState(false);
   const [result, setResult] = useState<{ correct: number; total: number; score: number; passed: boolean } | null>(null);
 
+  useEffect(() => {
+    let active = true;
+    async function loadMemberId() {
+      const { data } = await supabase.auth.getUser();
+      if (!data.user || !active) return;
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("atc_id")
+        .eq("id", data.user.id)
+        .maybeSingle();
+      if (active && profile?.atc_id) setAtcId(profile.atc_id);
+    }
+    void loadMemberId();
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!attemptId) return;
+
+    const blockContextMenu = (event: Event) => event.preventDefault();
+    const blockCopy = (event: Event) => event.preventDefault();
+    const blockSelection = (event: Event) => event.preventDefault();
+    const blockShortcuts = (event: KeyboardEvent) => {
+      const key = event.key.toLowerCase();
+      const command = event.ctrlKey || event.metaKey;
+      const blockedCommand = command && ["c", "x", "u", "s", "p"].includes(key);
+      const blockedDevTools = (command && event.shiftKey && ["i", "j", "c"].includes(key)) || key === "f12";
+      if (blockedCommand || blockedDevTools) event.preventDefault();
+      if (key === "printscreen") {
+        event.preventDefault();
+        setCaptureNotice(true);
+      }
+    };
+
+    document.addEventListener("contextmenu", blockContextMenu);
+    document.addEventListener("copy", blockCopy);
+    document.addEventListener("cut", blockCopy);
+    document.addEventListener("selectstart", blockSelection);
+    document.addEventListener("keydown", blockShortcuts);
+    return () => {
+      document.removeEventListener("contextmenu", blockContextMenu);
+      document.removeEventListener("copy", blockCopy);
+      document.removeEventListener("cut", blockCopy);
+      document.removeEventListener("selectstart", blockSelection);
+      document.removeEventListener("keydown", blockShortcuts);
+    };
+  }, [attemptId]);
+
   async function beginExam() {
-    setBusy(true); setError(null); setResult(null); setAnswers({});
+    setBusy(true); setError(null); setResult(null); setAnswers({}); setCurrentQuestion(0); setCaptureNotice(false);
     try {
       const exam = await start({ data: {} });
       setQuestions(exam.questions as ExamQuestion[]);
@@ -55,9 +107,11 @@ function ExamPage() {
     } finally { setBusy(false); }
   }
 
+  const question = questions[currentQuestion];
+
   return (
     <main className="portal-main exam-main">
-      <div className="mx-auto max-w-3xl">
+      <div className={attemptId ? "exam-protected" : ""}>
         <div className="mb-8">
           <Link to="/home" className="text-sm text-muted-foreground hover:text-primary">← Back to dashboard</Link>
           <p className="mt-5 text-xs font-semibold uppercase tracking-[0.22em] text-primary">ATC365 • Pilot knowledge</p>
@@ -76,37 +130,57 @@ function ExamPage() {
           </section>
         )}
 
-        {attemptId && (
+        {attemptId && question && (
           <section className="space-y-5">
             <div className="flex items-center justify-between rounded-xl border border-border bg-card px-4 py-3 text-sm">
               <span className="text-muted-foreground">Answered</span>
               <strong>{Object.keys(answers).length} / 10</strong>
             </div>
-            {questions.map((q) => (
-              <article key={q.id} className="rounded-2xl border border-border bg-card p-5">
+            <article className="exam-question-card relative overflow-hidden rounded-2xl border border-border bg-card p-5">
+              <div className="exam-watermark" aria-hidden="true">{atcId} · ATC365</div>
+              <div className="relative z-10">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-primary">{q.subject}</span>
-                  <span className="text-xs text-muted-foreground">Question {q.number} of 10</span>
+                  <span className="text-xs font-semibold uppercase tracking-wider text-primary">{question.subject}</span>
+                  <span className="text-xs text-muted-foreground">Question {question.number} of 10</span>
                 </div>
-                <h2 className="text-lg font-semibold">{q.prompt}</h2>
+                <h2 className="text-lg font-semibold">{question.prompt}</h2>
                 <div className="mt-4 grid gap-2">
-                  {q.options.map((option, index) => (
+                  {question.options.map((option, index) => (
                     <button
                       type="button"
                       key={index}
-                      onClick={() => setAnswers((current) => ({ ...current, [q.id]: index }))}
-                      className={`w-full rounded-lg border px-4 py-3 text-left text-sm transition-colors ${answers[q.id] === index ? "border-primary bg-primary/10 text-foreground" : "border-border bg-background hover:bg-accent"}`}
+                      onClick={() => setAnswers((current) => ({ ...current, [question.id]: index }))}
+                      className={`w-full rounded-lg border px-4 py-3 text-left text-sm transition-colors ${answers[question.id] === index ? "border-primary bg-primary/10 text-foreground" : "border-border bg-background hover:bg-accent"}`}
                     >
                       <span className="mr-3 font-semibold text-primary">{String.fromCharCode(65 + index)}.</span>{option}
                     </button>
                   ))}
                 </div>
-              </article>
-            ))}
-            <Button className="w-full" onClick={finishExam} disabled={busy || Object.keys(answers).length !== 10}>
-              {busy ? "Submitting…" : "Submit exam"}
-            </Button>
-            {Object.keys(answers).length !== 10 && <p className="text-center text-xs text-muted-foreground">Answer all 10 questions before submitting.</p>}
+              </div>
+            </article>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <Button variant="outline" onClick={() => setCurrentQuestion((index) => Math.max(0, index - 1))} disabled={currentQuestion === 0 || busy}>
+                Previous
+              </Button>
+              {currentQuestion < questions.length - 1 ? (
+                <Button onClick={() => setCurrentQuestion((index) => Math.min(questions.length - 1, index + 1))} disabled={busy}>
+                  Next question
+                </Button>
+              ) : (
+                <Button onClick={finishExam} disabled={busy || Object.keys(answers).length !== 10}>
+                  {busy ? "Submitting…" : "Submit exam"}
+                </Button>
+              )}
+            </div>
+            <p className="text-center text-xs text-muted-foreground">
+              {currentQuestion + 1} of 10 · {Object.keys(answers).length !== 10 ? "Answer every question before submitting." : "All questions answered."}
+            </p>
+            {captureNotice && (
+              <p role="status" className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-800">
+                Please do not capture or share exam questions. Screenshot blocking is not fully possible in a web browser.
+                <button type="button" className="ml-2 underline" onClick={() => setCaptureNotice(false)}>Dismiss</button>
+              </p>
+            )}
           </section>
         )}
 
