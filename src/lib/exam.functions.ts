@@ -111,14 +111,15 @@ export const submitExam = createServerFn({ method: "POST" })
     }
 
     const validIds = new Set(attemptQuestions.map((q) => q.question_id));
-    if (data.answers.some((answer) => !validIds.has(answer.questionId))) {
-      throw new Error("Invalid exam answers were submitted.");
+    const submittedIds = new Set(data.answers.map((answer) => answer.questionId));
+    if (submittedIds.size !== 10 || data.answers.some((answer) => !validIds.has(answer.questionId))) {
+      throw new Error("Submit exactly one answer for every exam question.");
     }
 
     const ids = attemptQuestions.map((q) => q.question_id);
     const { data: answerKey, error: keyError } = await supabaseAdmin
       .from("exam_questions")
-      .select("id, correct_index")
+      .select("id, correct_index, options")
       .in("id", ids);
 
     if (keyError || !answerKey || answerKey.length !== 10) {
@@ -129,6 +130,10 @@ export const submitExam = createServerFn({ method: "POST" })
     let correct = 0;
     for (const question of answerKey) {
       const selected = answersById.get(question.id);
+      const options = question.options as string[];
+      if (!Array.isArray(options) || !Number.isInteger(selected) || selected! < 0 || selected! >= options.length) {
+        throw new Error("One or more selected answers are invalid.");
+      }
       if (selected === question.correct_index) correct += 1;
     }
 
