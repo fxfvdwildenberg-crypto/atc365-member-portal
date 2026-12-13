@@ -18,7 +18,7 @@ async function sendGmailSmtpEmail(args: {
   const tls = await import("node:tls");
   const { createInterface } = await import("node:readline");
   const socket = tls.connect({ host: "smtp.gmail.com", port: 465, servername: "smtp.gmail.com" });
-  socket.setTimeout(15000);
+  socket.setTimeout(15000, () => socket.destroy(new Error("Gmail SMTP timed out.")));
   const lines = createInterface({ input: socket });
   const iterator = lines[Symbol.asyncIterator]();
 
