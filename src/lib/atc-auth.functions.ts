@@ -1,6 +1,53 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
+async function sendAtc365TemplateEmail(args: {
+  to: string;
+  templateId: string | undefined;
+  name: string;
+  atcId: string;
+}) {
+  const apiKey = process.env["RESEND_API_KEY"];
+  const from = process.env["RESEND_FROM_EMAIL"];
+
+  if (!apiKey || !from || !args.templateId) {
+    console.error("[ATC365 email] Missing RESEND_API_KEY, RESEND_FROM_EMAIL, or template ID.");
+    return false;
+  }
+
+  try {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from,
+        to: [args.to],
+        template: {
+          id: args.templateId,
+          variables: {
+            NAME: args.name,
+            ATC_ID: args.atcId,
+          },
+        },
+      }),
+    });
+
+    if (!response.ok) {
+      const details = await response.text();
+      console.error("[ATC365 email] Resend rejected the email:", response.status, details);
+      return false;
+    }
+
+    return true;
+  } catch (error) {
+    console.error("[ATC365 email] Could not contact Resend:", error);
+    return false;
+  }
+}
+
 export const signInWithAtcId = createServerFn({ method: "POST" })
   .inputValidator((d) =>
     z.object({ atcId: z.string().trim().min(1).max(20), password: z.string().min(1).max(200) }).parse(d),
@@ -35,8 +82,31 @@ export const signInWithAtcId = createServerFn({ method: "POST" })
 
 export const requestAtcIdReminder = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ email: z.string().trim().email().max(255) }).parse(d))
-  .handler(async () => {
-    // Sending the ID by email needs the app's email domain to be set up.
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const normalizedEmail = data.email.toLowerCase();
+    const { data: profile, error } = await supabaseAdmin
+      .from("profiles")
+      .select("email, atc_id, discord_username")
+      .eq("email", normalizedEmail)
+      .maybeSingle();
+
+    if (error) {
+      console.error("[ATC365 email] Could not look up the account for an ID reminder:", error);
+      return { ok: true };
+    }
+
+    // Always return the same response, whether or not an account exists.
+    // The destination is taken from the saved profile, never from an arbitrary client value.
+    if (profile) {
+      await sendAtc365TemplateEmail({
+        to: profile.email,
+        templateId: process.env["RESEND_FORGOT_ID_TEMPLATE_ID"],
+        name: profile.discord_username,
+        atcId: profile.atc_id,
+      });
+    }
+
     return { ok: true };
   });
 
@@ -45,11 +115,24 @@ export const getNewAccountAtcId = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const since = new Date(Date.now() - 10 * 60 * 1000).toISOString();
-    const { data: p } = await supabaseAdmin
+    const { data: p, error } = await supabaseAdmin
       .from("profiles")
-      .select("atc_id")
+      .select("atc_id, email, discord_username")
       .eq("id", data.userId)
       .gte("created_at", since)
       .maybeSingle();
-    return { atcId: p?.atc_id ?? null };
+
+    if (error || !p) {
+      if (error) console.error("[ATC365 email] Could not retrieve the new account profile:", error);
+      return { atcId: null, emailSent: false };
+    }
+
+    const emailSent = await sendAtc365TemplateEmail({
+      to: p.email,
+      templateId: process.env["RESEND_WELCOME_TEMPLATE_ID"],
+      name: p.discord_username,
+      atcId: p.atc_id,
+    });
+
+    return { atcId: p.atc_id, emailSent };
   });
