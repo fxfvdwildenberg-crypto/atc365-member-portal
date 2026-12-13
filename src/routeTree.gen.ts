@@ -128,7 +128,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedHomeRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-  }
     '/_authenticated/exam': {
       id: '/_authenticated/exam'
       path: '/exam'
