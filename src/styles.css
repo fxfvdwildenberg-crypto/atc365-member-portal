@@ -175,7 +175,7 @@
   place-items: center;
   background:
     linear-gradient(115deg, oklch(0.08 0.025 255 / 78%), oklch(0.12 0.035 255 / 68%)),
-    url("https://a.storyblok.com/f/290827487058644/cc1c490e15/tobii-event-zhaw-aviation-center.jpg/m/0x0:1499x999/1200x0/filters:format(webp):quality(100)") center / cover fixed,
+    url("https://tse2.mm.bing.net/th/id/OIP.00mGsm5Gl8ZGO8iPUW0OwgHaEK?r=0&rs=1&pid=ImgDetMain&o=7&rm=3") center / cover fixed,
     oklch(0.12 0.04 255);
   color: var(--foreground);
 }
