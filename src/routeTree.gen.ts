@@ -14,7 +14,6 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as ForgotIdRouteImport } from './routes/forgot-id'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthenticatedHomeRouteImport } from './routes/_authenticated/home'
-import { Route as AuthenticatedExamRouteImport } from './routes/_authenticated/exam'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -40,25 +39,18 @@ const AuthenticatedHomeRoute = AuthenticatedHomeRouteImport.update({
   path: '/home',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedExamRoute = AuthenticatedExamRouteImport.update({
-  id: '/exam',
-  path: '/exam',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/forgot-id': typeof ForgotIdRoute
   '/login': typeof LoginRoute
   '/home': typeof AuthenticatedHomeRoute
-  '/exam': typeof AuthenticatedExamRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/forgot-id': typeof ForgotIdRoute
   '/login': typeof LoginRoute
   '/home': typeof AuthenticatedHomeRoute
-  '/exam': typeof AuthenticatedExamRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -67,13 +59,12 @@ export interface FileRoutesById {
   '/forgot-id': typeof ForgotIdRoute
   '/login': typeof LoginRoute
   '/_authenticated/home': typeof AuthenticatedHomeRoute
-  '/_authenticated/exam': typeof AuthenticatedExamRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/forgot-id' | '/login' | '/home' | '/exam'
+  fullPaths: '/' | '/forgot-id' | '/login' | '/home'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/forgot-id' | '/login' | '/home' | '/exam'
+  to: '/' | '/forgot-id' | '/login' | '/home'
   id:
     | '__root__'
     | '/'
@@ -81,7 +72,6 @@ export interface FileRouteTypes {
     | '/forgot-id'
     | '/login'
     | '/_authenticated/home'
-    | '/_authenticated/exam'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -128,23 +118,15 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedHomeRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/exam': {
-      id: '/_authenticated/exam'
-      path: '/exam'
-      fullPath: '/exam'
-      preLoaderRoute: typeof AuthenticatedExamRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
+  }
 }
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedHomeRoute: typeof AuthenticatedHomeRoute
-  AuthenticatedExamRoute: typeof AuthenticatedExamRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedHomeRoute: AuthenticatedHomeRoute,
-  AuthenticatedExamRoute: AuthenticatedExamRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
