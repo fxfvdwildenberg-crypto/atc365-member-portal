@@ -1,24 +1,24 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-async function sendGmailEmail(args: {
+async function sendSendGridEmail(args: {
   to: string;
   subject: string;
   text: string;
   html: string;
 }) {
-  const username = process.env["GMAIL_USER"];
-  const appPassword = process.env["GMAIL_APP_PASSWORD"]?.replace(/\s/g, "");
+  const apiKey = process.env["SENDGRID_API_KEY"];
+  const fromEmail = process.env["SENDGRID_FROM_EMAIL"];
 
-  if (!username || !appPassword) {
-    console.error("[ATC365 email] Missing GMAIL_USER or GMAIL_APP_PASSWORD.");
+  if (!apiKey || !fromEmail) {
+    console.error("[ATC365 email] Missing SENDGRID_API_KEY or SENDGRID_FROM_EMAIL.");
     return false;
   }
 
-  // Gmail SMTP over implicit TLS (port 465). Credentials remain server-side.
+  // SendGrid SMTP over implicit TLS (port 465). Credentials remain server-side.
   const tls = await import("node:tls");
   const { createInterface } = await import("node:readline");
-  const socket = tls.connect({ host: "smtp.gmail.com", port: 465, servername: "smtp.gmail.com" });
+  const socket = tls.connect({ host: "smtp.sendgrid.net", port: 465, servername: "smtp.sendgrid.net" });
   socket.setTimeout(15000);
   const lines = createInterface({ input: socket });
   const iterator = lines[Symbol.asyncIterator]();
@@ -27,16 +27,16 @@ async function sendGmailEmail(args: {
     let response = "";
     while (true) {
       const next = await iterator.next();
-      if (next.done) throw new Error("Gmail SMTP connection closed unexpectedly.");
-      response += (response ? "\n" : "") + next.value;
+      if (next.done) throw new Error("SendGrid SMTP connection closed unexpectedly.");
+      response += (response ? "\\n" : "") + next.value;
       if (next.value.length >= 4 && next.value[3] === " ") return response;
     }
   };
   const command = async (value: string, expected: number[]) => {
-    socket.write(value + "\r\n");
+    socket.write(value + "\\r\\n");
     const response = await readResponse();
-    const code = Number(response.split("\n").at(-1)?.slice(0, 3));
-    if (!expected.includes(code)) throw new Error("Gmail SMTP command failed with response " + code);
+    const code = Number(response.split("\\n").at(-1)?.slice(0, 3));
+    if (!expected.includes(code)) throw new Error("SendGrid SMTP command failed with response " + code);
     return response;
   };
 
@@ -44,16 +44,16 @@ async function sendGmailEmail(args: {
     await readResponse(); // 220 greeting
     await command("EHLO atc365.vercel.app", [250]);
     await command("AUTH LOGIN", [334]);
-    await command(Buffer.from(username, "utf8").toString("base64"), [334]);
-    await command(Buffer.from(appPassword, "utf8").toString("base64"), [235]);
-    await command("MAIL FROM:<" + username + ">", [250]);
+    await command(Buffer.from("apikey", "utf8").toString("base64"), [334]);
+    await command(Buffer.from(apiKey, "utf8").toString("base64"), [235]);
+    await command("MAIL FROM:<" + fromEmail + ">", [250]);
     await command("RCPT TO:<" + args.to + ">", [250, 251]);
     await command("DATA", [354]);
 
     const boundary = "atc365_" + Date.now().toString(36);
-    const encode = (value: string) => Buffer.from(value, "utf8").toString("base64").match(/.{1,76}/g)?.join("\r\n") ?? "";
+    const encode = (value: string) => Buffer.from(value, "utf8").toString("base64").match(/.{1,76}/g)?.join("\\r\\n") ?? "";
     const message = [
-      "From: ATC365 <" + username + ">",
+      "From: ATC365 <" + fromEmail + ">",
       "To: <" + args.to + ">",
       "Subject: " + args.subject,
       "MIME-Version: 1.0",
@@ -71,14 +71,14 @@ async function sendGmailEmail(args: {
       encode(args.html),
       "--" + boundary + "--",
       "",
-    ].join("\r\n").replace(/\r?\n\./g, "\r\n..");
-    socket.write(message + ".\r\n");
+    ].join("\\r\\n").replace(/\\r?\\n\\./g, "\\r\\n..");
+    socket.write(message + ".\\r\\n");
     const sent = await readResponse();
-    if (Number(sent.split("\n").at(-1)?.slice(0, 3)) !== 250) throw new Error("Gmail SMTP rejected the message.");
+    if (Number(sent.split("\\n").at(-1)?.slice(0, 3)) !== 250) throw new Error("SendGrid SMTP rejected the message.");
     await command("QUIT", [221]);
     return true;
   } catch (error) {
-    console.error("[ATC365 email] Gmail SMTP send failed:", error instanceof Error ? error.message : "unknown error");
+    console.error("[ATC365 email] SendGrid SMTP send failed:", error instanceof Error ? error.message : "unknown error");
     return false;
   } finally {
     lines.close();
@@ -115,7 +115,7 @@ async function sendAtc365IdEmail(args: {
     '<div style="font-size:13px;color:#475569">YOUR ATC365 ID</div>' +
     '<div style="font-size:28px;font-weight:bold;letter-spacing:2px;margin-top:8px">' + safeId +
     '</div></div><p>Keep this ID safe.</p><p>ATC365</p></div>';
-  return sendGmailEmail({ to: args.to, subject, text, html });
+  return sendSendGridEmail({ to: args.to, subject, text, html });
 }
 
 export const signInWithAtcId = createServerFn({ method: "POST" })
