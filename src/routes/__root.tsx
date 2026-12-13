@@ -83,19 +83,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "ATC365" },
       { name: "description", content: "Sign up and log in to ATC365 with your ATC365 ID." },
-      { name: "author", content: "Lovable" },
+      { name: "author", content: "ATC365" },
       { property: "og:title", content: "ATC365" },
       { property: "og:description", content: "Sign up and log in to ATC365 with your ATC365 ID." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
+      
     ],
     links: [
       {
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "https://resend-attachments.s3.amazonaws.com/RxQkVgR0WJYT9L56xG7PzB/bb81a34c-1280-4215-b6f8-19fca191096f" },
+      { rel: "apple-touch-icon", href: "https://resend-attachments.s3.amazonaws.com/RxQkVgR0WJYT9L56xG7PzB/bb81a34c-1280-4215-b6f8-19fca191096f" },
     ],
   }),
   shellComponent: RootShell,
