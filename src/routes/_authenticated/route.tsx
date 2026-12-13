@@ -28,14 +28,12 @@ function AuthenticatedLayout() {
             <img src={ATC365_LOGO} alt="ATC365 logo" />
           </Link>
           <div className="portal-nav-actions">
-            <Button asChild variant="ghost" size="sm"><Link to="/home">Dashboard</Link></Button>
             <Button asChild variant="default" size="sm"><Link to="/exam">Exam</Link></Button>
             <Button variant="outline" size="sm" onClick={signOut}>Log out</Button>
           </div>
         </nav>
       </header>
       <Outlet />
-      <footer className="portal-footer">ATC365 Member Portal <span>•</span> Fly, Control, Travel</footer>
     </div>
   );
 }
