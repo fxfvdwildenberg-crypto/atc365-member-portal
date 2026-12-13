@@ -35,10 +35,12 @@ function ForgotId() {
     try {
       await send({ data: { email } });
       setSent(true);
-    } catch {
-      setError("Enter a valid email address");
+    } catch (err) {
+      console.error("ATC365 ID reminder request failed:", err);
+      setError("We couldn't process your request. Please try again in a moment.");
+    } finally {
+      setBusy(false);
     }
-    setBusy(false);
   }
 
   return (
