@@ -50,17 +50,11 @@ function ExamPage() {
   useEffect(() => {
     if (!attemptId) return;
 
-    let restoreTimer: ReturnType<typeof window.setTimeout> | undefined;
     const hideWhileInactive = () => {
-      if (restoreTimer) window.clearTimeout(restoreTimer);
       document.documentElement.classList.add("exam-window-inactive");
     };
     const showWhenActive = () => {
-      if (restoreTimer) window.clearTimeout(restoreTimer);
-      restoreTimer = window.setTimeout(() => {
-        document.documentElement.classList.remove("exam-window-inactive");
-        restoreTimer = undefined;
-      }, 500);
+      document.documentElement.classList.remove("exam-window-inactive");
     };
     const handleVisibilityChange = () => {
       if (document.hidden) hideWhileInactive();
@@ -75,6 +69,10 @@ function ExamPage() {
       const blockedCommand = command && ["c", "x", "u", "s", "p"].includes(key);
       const blockedDevTools = (command && event.shiftKey && ["i", "j", "c"].includes(key)) || key === "f12";
       if (blockedCommand || blockedDevTools) event.preventDefault();
+      if (key === "f10") {
+        event.preventDefault();
+        hideWhileInactive();
+      }
       if (key === "printscreen") {
         event.preventDefault();
         setCaptureNotice(true);
@@ -92,7 +90,6 @@ function ExamPage() {
     return () => {
       window.removeEventListener("blur", hideWhileInactive);
       window.removeEventListener("focus", showWhenActive);
-      if (restoreTimer) window.clearTimeout(restoreTimer);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       document.documentElement.classList.remove("exam-window-inactive");
       document.removeEventListener("contextmenu", blockContextMenu);
