@@ -99,21 +99,48 @@ async function sendAtc365IdEmail(args: {
 }) {
   const safeName = escapeEmailHtml(args.name || "ATC365 member");
   const safeId = escapeEmailHtml(args.atcId);
-  const subject = args.purpose === "welcome"
-    ? "Your ATC365 Member ID"
-    : "Your ATC365 ID reminder";
-  const intro = args.purpose === "welcome"
-    ? "Welcome to ATC365. Your member account has been created."
-    : "You requested a reminder of your ATC365 Member ID.";
-  const text = intro + "\n\nHello " + (args.name || "ATC365 member") +
-    ",\n\nYour ATC365 ID is: " + args.atcId +
-    "\n\nKeep this ID safe.\nATC365";
-  const html = '<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#172033">' +
-    '<h2 style="color:#1456a0">ATC365</h2><p>Hello ' + safeName + ',</p><p>' + intro +
-    '</p><div style="padding:18px;background:#f1f5f9;border-radius:10px;text-align:center">' +
-    '<div style="font-size:13px;color:#475569">YOUR ATC365 ID</div>' +
-    '<div style="font-size:28px;font-weight:bold;letter-spacing:2px;margin-top:8px">' + safeId +
-    '</div></div><p>Keep this ID safe.</p><p>ATC365</p></div>';
+  const loginUrl = "https://atc365.vercel.app/login";
+  const logoUrl = "https://resend-attachments.s3.amazonaws.com/RxQkVgR0WJYT9L56xG7PzB/bb81a34c-1280-4215-b6f8-19fca191096f";
+  const footerImageUrl = "https://resend-attachments.s3.amazonaws.com/RxQkVgR0WJYT9L56xG7PzB/baf075e1-cd1d-40f9-89f7-208c13d9cfce";
+  const isWelcome = args.purpose === "welcome";
+  const subject = isWelcome ? "Welcome to ATC365 — Your Member ID" : "Your ATC365 Member ID";
+  const introText = isWelcome
+    ? "Thanks for signing up to the ATC365 Network. To log in to your ATC365 account, use your ATC365 ID below."
+    : "Here is your requested ATC365 Member ID.";
+  const text = (isWelcome
+    ? "Thanks for signing up to the ATC365 Network.\nTo log in to your ATC365 account, use your ATC365 ID below.\n\n"
+    : "You requested a reminder of your ATC365 Member ID.\n\n") +
+    "Hello " + (args.name || "ATC365 member") + ",\n\nYour ATC365 ID is: " + args.atcId +
+    "\n\nLog in: " + loginUrl +
+    (isWelcome
+      ? "\n\nAfter logging in, you can browse the ATC365 Documents to learn how ATC365 works. You can then take the ATC365 exam, which contains 10 questions for each subject. You need at least 80% to pass."
+      : "\n\nKeep this ID safe.") +
+    "\n\nEnjoy ATC365\n\nYouTube: https://www.youtube.com/@ATC365PTFS\nInstagram: https://www.instagram.com/atc365ptfs/\nDiscord: https://discord.gg/Ahsgnwa5KT\n\nCopyright ATC365, All Rights Reserved";
+
+  const learningSection = isWelcome
+    ? '<hr style="width:100%;border:0;border-top:2px solid #eaeaea;margin:22px 0 16px" />' +
+      '<p style="margin:0 0 12px">After logging in, you can browse through all of the ATC365 Documents. These documents help you learn how ATC365 works.</p>' +
+      '<p style="margin:0 0 12px">After studying the documents, you can take the ATC365 exam. It contains 10 questions for each subject. You will see your result instantly. You need a score of 80% or higher to pass.</p>' +
+      '<p style="margin:0 0 16px">Enjoy ATC365</p>'
+    : '<p style="margin:18px 0 16px">Enjoy ATC365</p>';
+
+  const html = '<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>' +
+    '<body style="margin:0;padding:24px 12px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial,sans-serif;font-size:16px;line-height:1.55;color:#172033">' +
+    '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;margin:0 auto"><tr><td>' +
+    '<div style="text-align:right;margin-bottom:12px"><img src="' + logoUrl + '" alt="ATC365" width="108" height="108" style="display:inline-block;border:0;border-radius:8px"></div>' +
+    '<p style="margin:0 0 12px">Hello ' + safeName + ',</p>' +
+    '<p style="margin:0 0 12px">' + introText.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;") + '</p>' +
+    '<p style="margin:0 0 16px">Your ATC365-ID is: <strong style="color:#4e89c4">' + safeId + '</strong></p>' +
+    '<p style="margin:0 0 20px"><a href="' + loginUrl + '" style="display:inline-block;padding:10px 14px;background:#246adc;color:#fff;text-decoration:none;border-radius:4px;font-weight:600">Log In</a></p>' +
+    learningSection +
+    '<hr style="width:100%;border:0;border-top:2px solid #eaeaea;margin:18px 0 16px">' +
+    '<img src="' + footerImageUrl + '" alt="Full moon above a mountain and communications tower at dusk" width="600" style="display:block;width:100%;height:auto;border:0;border-radius:8px">' +
+    '<p style="margin:12px 0 4px;text-align:center;font-size:10px;color:#666">Copyright ATC365, All Rights Reserved</p>' +
+    '<p style="margin:0 0 8px;text-align:center;font-size:12px"><a href="https://www.youtube.com/@ATC365PTFS">YouTube</a> &nbsp; <a href="https://www.instagram.com/atc365ptfs/">Instagram</a> &nbsp; <a href="https://discord.gg/Ahsgnwa5KT">Discord</a></p>' +
+    '<p style="margin:0;text-align:center;font-size:10px;color:#666">' +
+    (isWelcome ? "If you didn’t create an account, you can ignore this email." : "You received this email because an ATC365 ID reminder was requested for this address.") +
+    '</p></td></tr></table></body></html>';
+
   return sendGmailSmtpEmail({ to: args.to, subject, text, html });
 }
 
