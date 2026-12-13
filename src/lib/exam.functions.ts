@@ -72,7 +72,7 @@ export const startExam = createServerFn({ method: "POST" })
     if (missingQuestions.length) {
       const { error: seedError } = await supabaseAdmin
         .from("exam_questions")
-        .insert(missingQuestions.map((q) => ({ ...q, active: true })));
+        .insert(missingQuestions.map((q) => ({ ...q, options: [...q.options], active: true })));
       if (seedError) throw new Error("The exam question bank could not be initialized.");
     }
 
