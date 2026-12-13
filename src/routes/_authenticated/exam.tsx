@@ -50,6 +50,8 @@ function ExamPage() {
   useEffect(() => {
     if (!attemptId) return;
 
+    const hideWhileInactive = () => document.documentElement.classList.add("exam-window-inactive");
+    const showWhenActive = () => document.documentElement.classList.remove("exam-window-inactive");
     const blockContextMenu = (event: Event) => event.preventDefault();
     const blockCopy = (event: Event) => event.preventDefault();
     const blockSelection = (event: Event) => event.preventDefault();
@@ -65,12 +67,21 @@ function ExamPage() {
       }
     };
 
+    window.addEventListener("blur", hideWhileInactive);
+    window.addEventListener("focus", showWhenActive);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) hideWhileInactive();
+      else showWhenActive();
+    });
     document.addEventListener("contextmenu", blockContextMenu);
     document.addEventListener("copy", blockCopy);
     document.addEventListener("cut", blockCopy);
     document.addEventListener("selectstart", blockSelection);
     document.addEventListener("keydown", blockShortcuts);
     return () => {
+      window.removeEventListener("blur", hideWhileInactive);
+      window.removeEventListener("focus", showWhenActive);
+      document.documentElement.classList.remove("exam-window-inactive");
       document.removeEventListener("contextmenu", blockContextMenu);
       document.removeEventListener("copy", blockCopy);
       document.removeEventListener("cut", blockCopy);
