@@ -455,7 +455,7 @@
   filter: blur(18px) !important;
   pointer-events: none !important;
 }
-.exam-window-inactive .exam-protected::after {
+.exam-window-inactive::after {
   content: "EXAM HIDDEN — RETURN TO THE EXAM WINDOW";
   position: fixed;
   inset: 0;
