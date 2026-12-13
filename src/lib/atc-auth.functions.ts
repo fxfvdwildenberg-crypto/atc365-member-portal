@@ -1,51 +1,121 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-async function sendAtc365TemplateEmail(args: {
+async function sendGmailEmail(args: {
   to: string;
-  templateId: string | undefined;
-  name: string;
-  atcId: string;
+  subject: string;
+  text: string;
+  html: string;
 }) {
-  const apiKey = process.env["RESEND_API_KEY"];
-  const from = process.env["RESEND_FROM_EMAIL"];
+  const username = process.env["GMAIL_USER"];
+  const appPassword = process.env["GMAIL_APP_PASSWORD"]?.replace(/\s/g, "");
 
-  if (!apiKey || !from || !args.templateId) {
-    console.error("[ATC365 email] Missing RESEND_API_KEY, RESEND_FROM_EMAIL, or template ID.");
+  if (!username || !appPassword) {
+    console.error("[ATC365 email] Missing GMAIL_USER or GMAIL_APP_PASSWORD.");
     return false;
   }
+
+  // Gmail SMTP over implicit TLS (port 465). Credentials remain server-side.
+  const tls = await import("node:tls");
+  const { createInterface } = await import("node:readline");
+  const socket = tls.connect({ host: "smtp.gmail.com", port: 465, servername: "smtp.gmail.com" });
+  socket.setTimeout(15000);
+  const lines = createInterface({ input: socket });
+  const iterator = lines[Symbol.asyncIterator]();
+
+  const readResponse = async () => {
+    let response = "";
+    while (true) {
+      const next = await iterator.next();
+      if (next.done) throw new Error("Gmail SMTP connection closed unexpectedly.");
+      response += (response ? "\n" : "") + next.value;
+      if (next.value.length >= 4 && next.value[3] === " ") return response;
+    }
+  };
+  const command = async (value: string, expected: number[]) => {
+    socket.write(value + "\r\n");
+    const response = await readResponse();
+    const code = Number(response.slice(-3));
+    if (!expected.includes(code)) throw new Error("Gmail SMTP command failed with response " + code);
+    return response;
+  };
 
   try {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from,
-        to: [args.to],
-        template: {
-          id: args.templateId,
-          variables: {
-            NAME: args.name,
-            ATC_ID: args.atcId,
-          },
-        },
-      }),
-    });
+    await readResponse(); // 220 greeting
+    await command("EHLO atc365.vercel.app", [250]);
+    await command("AUTH LOGIN", [334]);
+    await command(Buffer.from(username, "utf8").toString("base64"), [334]);
+    await command(Buffer.from(appPassword, "utf8").toString("base64"), [235]);
+    await command("MAIL FROM:<" + username + ">", [250]);
+    await command("RCPT TO:<" + args.to + ">", [250, 251]);
+    await command("DATA", [354]);
 
-    if (!response.ok) {
-      const details = await response.text();
-      console.error("[ATC365 email] Resend rejected the email:", response.status, details);
-      return false;
-    }
-
+    const boundary = "atc365_" + Date.now().toString(36);
+    const encode = (value: string) => Buffer.from(value, "utf8").toString("base64").match(/.{1,76}/g)?.join("\r\n") ?? "";
+    const message = [
+      "From: ATC365 <" + username + ">",
+      "To: <" + args.to + ">",
+      "Subject: " + args.subject,
+      "MIME-Version: 1.0",
+      'Content-Type: multipart/alternative; boundary="' + boundary + '"',
+      "",
+      "--" + boundary,
+      'Content-Type: text/plain; charset="UTF-8"',
+      "Content-Transfer-Encoding: base64",
+      "",
+      encode(args.text),
+      "--" + boundary,
+      'Content-Type: text/html; charset="UTF-8"',
+      "Content-Transfer-Encoding: base64",
+      "",
+      encode(args.html),
+      "--" + boundary + "--",
+      "",
+    ].join("\r\n").replace(/\r?\n\./g, "\r\n..");
+    socket.write(message + ".\r\n");
+    const sent = await readResponse();
+    if (Number(sent.slice(-3)) !== 250) throw new Error("Gmail SMTP rejected the message.");
+    await command("QUIT", [221]);
     return true;
   } catch (error) {
-    console.error("[ATC365 email] Could not contact Resend:", error);
+    console.error("[ATC365 email] Gmail SMTP send failed:", error instanceof Error ? error.message : "unknown error");
     return false;
+  } finally {
+    lines.close();
+    socket.end();
   }
+}
+
+function escapeEmailHtml(value: string) {
+  return value.replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  })[char] ?? char);
+}
+
+async function sendAtc365IdEmail(args: {
+  to: string;
+  name: string;
+  atcId: string;
+  purpose: "welcome" | "reminder";
+}) {
+  const safeName = escapeEmailHtml(args.name || "ATC365 member");
+  const safeId = escapeEmailHtml(args.atcId);
+  const subject = args.purpose === "welcome"
+    ? "Your ATC365 Member ID"
+    : "Your ATC365 ID reminder";
+  const intro = args.purpose === "welcome"
+    ? "Welcome to ATC365. Your member account has been created."
+    : "You requested a reminder of your ATC365 Member ID.";
+  const text = intro + "\n\nHello " + (args.name || "ATC365 member") +
+    ",\n\nYour ATC365 ID is: " + args.atcId +
+    "\n\nKeep this ID safe.\nATC365";
+  const html = '<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#172033">' +
+    '<h2 style="color:#1456a0">ATC365</h2><p>Hello ' + safeName + ',</p><p>' + intro +
+    '</p><div style="padding:18px;background:#f1f5f9;border-radius:10px;text-align:center">' +
+    '<div style="font-size:13px;color:#475569">YOUR ATC365 ID</div>' +
+    '<div style="font-size:28px;font-weight:bold;letter-spacing:2px;margin-top:8px">' + safeId +
+    '</div></div><p>Keep this ID safe.</p><p>ATC365</p></div>';
+  return sendGmailEmail({ to: args.to, subject, text, html });
 }
 
 export const signInWithAtcId = createServerFn({ method: "POST" })
@@ -99,11 +169,11 @@ export const requestAtcIdReminder = createServerFn({ method: "POST" })
     // Always return the same response, whether or not an account exists.
     // The destination is taken from the saved profile, never from an arbitrary client value.
     if (profile) {
-      await sendAtc365TemplateEmail({
+      await sendAtc365IdEmail({
         to: profile.email,
-        templateId: process.env["RESEND_FORGOT_ID_TEMPLATE_ID"],
         name: profile.discord_username,
         atcId: profile.atc_id,
+        purpose: "reminder",
       });
     }
 
@@ -127,11 +197,11 @@ export const getNewAccountAtcId = createServerFn({ method: "POST" })
       return { atcId: null, emailSent: false };
     }
 
-    const emailSent = await sendAtc365TemplateEmail({
+    const emailSent = await sendAtc365IdEmail({
       to: p.email,
-      templateId: process.env["RESEND_WELCOME_TEMPLATE_ID"],
       name: p.discord_username,
       atcId: p.atc_id,
+      purpose: "welcome",
     });
 
     return { atcId: p.atc_id, emailSent };
