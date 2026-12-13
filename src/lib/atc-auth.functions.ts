@@ -35,7 +35,7 @@ async function sendGmailEmail(args: {
   const command = async (value: string, expected: number[]) => {
     socket.write(value + "\r\n");
     const response = await readResponse();
-    const code = Number(response.slice(-3));
+    const code = Number(response.split("\n").at(-1)?.slice(0, 3));
     if (!expected.includes(code)) throw new Error("Gmail SMTP command failed with response " + code);
     return response;
   };
@@ -74,7 +74,7 @@ async function sendGmailEmail(args: {
     ].join("\r\n").replace(/\r?\n\./g, "\r\n..");
     socket.write(message + ".\r\n");
     const sent = await readResponse();
-    if (Number(sent.slice(-3)) !== 250) throw new Error("Gmail SMTP rejected the message.");
+    if (Number(sent.split("\n").at(-1)?.slice(0, 3)) !== 250) throw new Error("Gmail SMTP rejected the message.");
     await command("QUIT", [221]);
     return true;
   } catch (error) {
