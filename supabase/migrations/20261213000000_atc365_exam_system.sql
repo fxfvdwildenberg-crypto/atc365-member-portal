@@ -41,15 +41,24 @@ alter table public.exam_questions enable row level security;
 alter table public.exam_attempts enable row level security;
 alter table public.exam_attempt_questions enable row level security;
 
--- Exam data is accessed only through authenticated server functions.
-drop policy if exists "Users cannot read answer keys" on public.exam_questions;
-drop policy if exists "Users can read own exam attempts" on public.exam_attempts;
-create policy "Users can read own exam attempts"
-  on public.exam_attempts for select
-  to authenticated
-  using (user_id = auth.uid());
+-- Remove any older permissive policies. All exam data is accessed through
+-- authenticated server functions using the service-role client.
+do $
+declare policy_row record;
+begin
+  for policy_row in
+    select schemaname, tablename, policyname
+    from pg_policies
+    where schemaname = 'public'
+      and tablename in ('exam_questions', 'exam_attempts', 'exam_attempt_questions')
+  loop
+    execute format('drop policy %I on %I.%I',
+      policy_row.policyname, policy_row.schemaname, policy_row.tablename);
+  end loop;
+end
+$;
 
--- The server uses the service-role key after validating the signed-in user.
+-- RLS remains enabled with no client-facing policies (deny by default).
 
 insert into public.exam_questions (subject, prompt, options, correct_index)
 select v.subject, v.prompt, v.options::jsonb, v.correct_index
