@@ -63,7 +63,15 @@ export const startExam = createServerFn({ method: "POST" })
     const { data: existing, error: existingError } = await supabaseAdmin
       .from("exam_questions")
       .select("subject, prompt");
-    if (existingError) throw new Error("The exam question bank could not be checked.");
+    if (existingError) {
+      console.error("[ATC365 exam] Question bank check failed:", {
+        code: existingError.code,
+        message: existingError.message,
+        details: existingError.details,
+        hint: existingError.hint,
+      });
+      throw new Error("The exam question bank could not be checked. Please contact an administrator.");
+    }
 
     const existingKeys = new Set((existing ?? []).map((q) => `${q.subject}::${q.prompt}`));
     const missingQuestions = QUESTION_BANK.filter(
