@@ -154,3 +154,144 @@
     color: var(--color-foreground);
   }
 }
+
+
+/* ATC365 authentication pages — clean, aviation-inspired registration layout. */
+.auth-page {
+  --primary: oklch(0.59 0.17 260);
+  --primary-foreground: oklch(0.99 0.005 250);
+  --background: oklch(0.99 0.005 250);
+  --foreground: oklch(0.32 0.018 255);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.32 0.018 255);
+  --muted: oklch(0.96 0.008 250);
+  --muted-foreground: oklch(0.58 0.018 255);
+  --border: oklch(0.88 0.012 255);
+  --input: oklch(0.87 0.012 255);
+  --ring: oklch(0.68 0.13 260);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  background:
+    linear-gradient(115deg, oklch(0.10 0.035 255 / 88%), oklch(0.15 0.04 255 / 78%)),
+    radial-gradient(ellipse at 18% 20%, oklch(0.36 0.10 245 / 65%), transparent 48%),
+    radial-gradient(ellipse at 88% 78%, oklch(0.24 0.07 230 / 70%), transparent 45%),
+    linear-gradient(135deg, oklch(0.12 0.04 255), oklch(0.20 0.06 240));
+  color: var(--foreground);
+}
+.auth-page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  opacity: .24;
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 78px, oklch(0.8 0.04 230 / 10%) 79px 80px),
+    repeating-linear-gradient(0deg, transparent 0 78px, oklch(0.8 0.04 230 / 8%) 79px 80px);
+  mask-image: linear-gradient(to bottom, black, transparent 90%);
+}
+.auth-card {
+  color: oklch(0.32 0.018 255);
+  border: 1px solid oklch(1 0 0 / 70%);
+  box-shadow: 0 24px 80px oklch(0.05 0.02 255 / 45%);
+}
+.auth-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 4px 0 10px;
+}
+.auth-brand {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: oklch(0.48 0.13 245);
+  text-decoration: none;
+}
+.auth-brand-mark {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  line-height: 1;
+  font-weight: 850;
+  letter-spacing: -.075em;
+  background: linear-gradient(110deg, oklch(0.55 0.16 245), oklch(0.62 0.14 175));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.auth-brand-mark span { color: oklch(0.56 0.14 175); }
+.auth-brand-tagline {
+  color: oklch(0.42 0.07 250);
+  font-size: .62rem;
+  font-weight: 750;
+  letter-spacing: .12em;
+}
+.auth-title {
+  margin-top: 24px;
+  color: oklch(0.54 0.012 255);
+  font-size: clamp(1.65rem, 3vw, 2.35rem);
+  line-height: 1.2;
+  font-weight: 400;
+  letter-spacing: -.035em;
+}
+.auth-subtitle {
+  margin-top: 9px;
+  max-width: 42rem;
+  color: oklch(0.53 0.018 255);
+  font-size: .94rem;
+}
+.auth-divider {
+  height: 1px;
+  width: 100%;
+  margin: 24px 0;
+  background: oklch(0.9 0.008 255);
+}
+.auth-content { width: 100%; }
+.auth-content label {
+  color: oklch(0.43 0.018 255);
+  font-size: .95rem;
+  font-weight: 500;
+}
+.auth-content input,
+.auth-content select {
+  min-height: 46px;
+  border-color: oklch(0.86 0.012 255);
+  border-radius: 7px;
+  background: white;
+  color: oklch(0.30 0.018 255);
+  box-shadow: 0 1px 2px oklch(0.2 0.02 255 / 4%);
+}
+.auth-content input:focus-visible {
+  border-color: oklch(0.62 0.15 260);
+  box-shadow: 0 0 0 3px oklch(0.62 0.15 260 / 14%);
+}
+.auth-content button {
+  min-height: 48px;
+  border-radius: 7px;
+  font-weight: 600;
+}
+.auth-content .text-muted-foreground { color: oklch(0.54 0.018 255); }
+.auth-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid oklch(0.9 0.008 255);
+  color: oklch(0.56 0.018 255);
+  font-size: .84rem;
+}
+.auth-footer a { color: oklch(0.55 0.15 260); text-decoration: none; }
+.auth-footer a:hover { text-decoration: underline; }
+@media (min-width: 768px) {
+  .auth-content form { max-width: 100%; }
+  .auth-content form > button[type="submit"] { display: block; width: min(100%, 340px); margin-inline: auto; }
+}
+@media (max-width: 640px) {
+  .auth-page { padding: 16px 10px; align-items: start; }
+  .auth-card { padding: 24px 18px; }
+  .auth-divider { margin: 18px 0; }
+}
