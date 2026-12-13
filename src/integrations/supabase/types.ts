@@ -14,6 +14,122 @@ export type Database = {
   }
   public: {
     Tables: {
+      exam_attempt_questions: {
+        Row: {
+          attempt_id: string
+          id: string
+          position: number
+          question_id: string
+          selected_index: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          attempt_id: string
+          id?: string
+          position: number
+          question_id: string
+          selected_index?: number | null
+        }
+        Update: {
+          attempt_id?: string
+          id?: string
+          position?: number
+          question_id?: string
+          selected_index?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exam_attempt_questions_attempt_id_fkey"
+            columns: ["attempt_id"]
+            isOneToOne: false
+            referencedRelation: "exam_attempts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "exam_attempt_questions_question_id_fkey"
+            columns: ["question_id"]
+            isOneToOne: false
+            referencedRelation: "exam_questions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      exam_attempts: {
+        Row: {
+          expires_at: string
+          id: string
+          pass_mark: number
+          passed: boolean | null
+          question_count: number
+          score: number | null
+          started_at: string
+          submitted_at: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          expires_at: string
+          id?: string
+          pass_mark?: number
+          passed?: boolean | null
+          question_count?: number
+          score?: number | null
+          started_at?: string
+          submitted_at?: string | null
+          user_id: string
+        }
+        Update: {
+          expires_at?: string
+          id?: string
+          pass_mark?: number
+          passed?: boolean | null
+          question_count?: number
+          score?: number | null
+          started_at?: string
+          submitted_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exam_attempts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      exam_questions: {
+        Row: {
+          active: boolean
+          correct_index: number
+          created_at: string
+          id: string
+          options: NonNullable<Json>
+          prompt: string
+          subject: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          correct_index: number
+          created_at?: string
+          id?: string
+          options: NonNullable<Json>
+          prompt: string
+          subject: string
+        }
+        Update: {
+          active?: boolean
+          correct_index?: number
+          created_at?: string
+          id?: string
+          options?: NonNullable<Json>
+          prompt?: string
+          subject?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           atc_id: string
