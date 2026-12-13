@@ -28,14 +28,14 @@ async function sendSendGridEmail(args: {
     while (true) {
       const next = await iterator.next();
       if (next.done) throw new Error("SendGrid SMTP connection closed unexpectedly.");
-      response += (response ? "\\n" : "") + next.value;
+      response += (response ? "\n" : "") + next.value;
       if (next.value.length >= 4 && next.value[3] === " ") return response;
     }
   };
   const command = async (value: string, expected: number[]) => {
-    socket.write(value + "\\r\\n");
+    socket.write(value + "\r\n");
     const response = await readResponse();
-    const code = Number(response.split("\\n").at(-1)?.slice(0, 3));
+    const code = Number(response.split("\n").at(-1)?.slice(0, 3));
     if (!expected.includes(code)) throw new Error("SendGrid SMTP command failed with response " + code);
     return response;
   };
@@ -51,7 +51,7 @@ async function sendSendGridEmail(args: {
     await command("DATA", [354]);
 
     const boundary = "atc365_" + Date.now().toString(36);
-    const encode = (value: string) => Buffer.from(value, "utf8").toString("base64").match(/.{1,76}/g)?.join("\\r\\n") ?? "";
+    const encode = (value: string) => Buffer.from(value, "utf8").toString("base64").match(/.{1,76}/g)?.join("\r\n") ?? "";
     const message = [
       "From: ATC365 <" + fromEmail + ">",
       "To: <" + args.to + ">",
@@ -71,10 +71,10 @@ async function sendSendGridEmail(args: {
       encode(args.html),
       "--" + boundary + "--",
       "",
-    ].join("\\r\\n").replace(/\\r?\\n\\./g, "\\r\\n..");
-    socket.write(message + ".\\r\\n");
+    ].join("\r\n").replace(/\r?\n\./g, "\r\n..");
+    socket.write(message + ".\r\n");
     const sent = await readResponse();
-    if (Number(sent.split("\\n").at(-1)?.slice(0, 3)) !== 250) throw new Error("SendGrid SMTP rejected the message.");
+    if (Number(sent.split("\n").at(-1)?.slice(0, 3)) !== 250) throw new Error("SendGrid SMTP rejected the message.");
     await command("QUIT", [221]);
     return true;
   } catch (error) {
