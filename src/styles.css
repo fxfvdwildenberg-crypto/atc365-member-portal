@@ -448,3 +448,27 @@
     display: none !important;
   }
 }
+
+
+/* Hide protected exam content when the browser loses focus (capture deterrent). */
+.exam-window-inactive .exam-protected {
+  filter: blur(18px) !important;
+  pointer-events: none !important;
+}
+.exam-window-inactive .exam-protected::after {
+  content: "EXAM HIDDEN — RETURN TO THE EXAM WINDOW";
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: oklch(0.10 0.025 255 / 96%);
+  color: white;
+  font-size: clamp(1rem, 3vw, 1.5rem);
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-align: center;
+  filter: none;
+  pointer-events: none;
+}
