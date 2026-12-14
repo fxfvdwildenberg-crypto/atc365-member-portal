@@ -58,7 +58,10 @@ function Login() {
         </div>
         {error && <p className="text-sm text-destructive">{error}</p>}
         <Button type="submit" className="w-full" disabled={busy}>{busy ? "Logging in…" : "Log in"}</Button>
-        <Button asChild variant="outline" className="w-full"><Link to="/forgot-id">Forgot your ID?</Link></Button>
+        <div className="flex items-center justify-between gap-3 text-sm">
+          <Link to="/forgot-password" className="text-primary hover:underline">Forgot password?</Link>
+          <Link to="/forgot-id" className="text-muted-foreground hover:text-primary hover:underline">Forgot your ID?</Link>
+        </div>
         <p className="text-center text-sm text-muted-foreground">
           New here? <Link to="/" className="text-primary hover:underline">Sign up</Link>
         </p>
