@@ -12,6 +12,7 @@ type Profile = {
   avatar_url: string | null;
   bio: string;
   social_links: Record<string, string> | null;
+  verified: boolean;
 };
 
 const SOCIALS = ["youtube", "roblox", "instagram", "x"] as const;
@@ -38,10 +39,10 @@ function AccountPage() {
     async function load() {
       const { data: auth } = await supabase.auth.getUser();
       if (!auth.user) return;
-      const { data: roleData } = await supabase.rpc("current_staff_role");
+      const { data: roleData } = await (supabase as any).rpc("current_staff_role");
       if (active) setStaffRole(roleData ?? "");
       const { data } = await supabase.from("profiles")
-        .select("atc_id,discord_username,display_name,avatar_url,bio,social_links")
+        .select("atc_id,discord_username,display_name,avatar_url,bio,social_links,verified")
         .eq("id", auth.user.id).maybeSingle();
       if (active && data) {
         const p = data as Profile;
@@ -98,7 +99,7 @@ function AccountPage() {
       <form className="account-card" onSubmit={save}>
         <div className="account-identity">
           {profile.avatar_url ? <img src={profile.avatar_url} alt="" className="account-avatar" /> : <div className="account-avatar account-avatar-fallback">{profile.discord_username.slice(0,1).toUpperCase()}</div>}
-          <div><h2>{profile.display_name || profile.discord_username} {staffRole === "owner" ? <span className="profile-role-tag">OWNER</span> : staffRole ? <span className="profile-role-tag">STAFF</span> : null}</h2><p>ATC365 ID · {profile.atc_id}</p></div>
+          <div><h2>{profile.display_name || profile.discord_username} {staffRole === "owner" ? <span className="profile-role-tag">OWNER</span> : staffRole ? <span className="profile-role-tag">STAFF</span> : null}</h2><p>ATC365 ID · {profile.atc_id} {profile.verified && <span className="profile-verified-tag">✓ VERIFIED</span>}</p></div>
         </div>
         <div className="account-field">
           <label htmlFor="discord-username">Discord username</label>
