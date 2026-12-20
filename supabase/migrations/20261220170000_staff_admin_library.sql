@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS public.staff_access (
 );
 
 ALTER TABLE public.staff_access ENABLE ROW LEVEL SECURITY;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.staff_access TO authenticated;
 
 CREATE OR REPLACE FUNCTION public.current_staff_role()
 RETURNS text
