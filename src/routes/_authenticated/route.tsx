@@ -22,6 +22,7 @@ function AuthenticatedLayout() {
             <img src="/2_20261220_154729_0001.png" alt="ATC365 logo" />
           </Link>
           <div className="portal-nav-actions">
+            <StaffAdminLink />
             <Link to="/account" className="account-avatar-link" aria-label="Your account">
               <AccountAvatar />
             </Link>
@@ -47,4 +48,17 @@ function AccountAvatar() {
     return () => { active = false; };
   }, []);
   return avatar ? <img src={avatar} alt="" className="nav-avatar nav-avatar-large" /> : <span className="nav-avatar-placeholder" aria-hidden="true">●</span>;
+}
+
+
+function StaffAdminLink() {
+  const [allowed, setAllowed] = useState(false);
+  useEffect(() => {
+    let active = true;
+    supabase.rpc("has_staff_access").then(({ data }) => {
+      if (active) setAllowed(Boolean(data));
+    });
+    return () => { active = false; };
+  }, []);
+  return allowed ? <Link to="/admin" className="staff-admin-nav-link">Admin</Link> : null;
 }
