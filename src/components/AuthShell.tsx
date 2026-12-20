@@ -17,10 +17,6 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
         <div className="auth-divider" />
         <div className="auth-content">{children}</div>
         <footer className="auth-footer">
-          <Link to="/login">Log in</Link>
-          <span aria-hidden="true">|</span>
-          <Link to="/">Create an account</Link>
-          <span aria-hidden="true">|</span>
           <span>ATC365 Member Portal</span>
         </footer>
       </section>

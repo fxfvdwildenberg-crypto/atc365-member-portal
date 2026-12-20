@@ -135,8 +135,9 @@ export type Database = {
           atc_id: string
           country: string
           created_at: string
+          discord_id: string | null
           discord_username: string
-          email: string
+          email: string | null
           id: string
           roblox_username: string
         }
@@ -145,8 +146,9 @@ export type Database = {
           atc_id: string
           country: string
           created_at?: string
+          discord_id?: string | null
           discord_username: string
-          email: string
+          email?: string | null
           id: string
           roblox_username: string
         }
@@ -154,8 +156,9 @@ export type Database = {
           atc_id?: string
           country?: string
           created_at?: string
+          discord_id?: string | null
           discord_username?: string
-          email?: string
+          email?: string | null
           id?: string
           roblox_username?: string
         }

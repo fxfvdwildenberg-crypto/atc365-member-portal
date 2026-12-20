@@ -7,8 +7,8 @@ const ATC365_LOGO = "https://resend-attachments.s3.amazonaws.com/RxQkVgR0WJYT9L5
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
   beforeLoad: async () => {
-    const { data } = await supabase.auth.getUser();
-    if (!data.user) throw redirect({ to: "/login" });
+    const { data, error } = await supabase.auth.getUser();
+    if (error || !data.user) throw redirect({ to: "/login" });
   },
   component: AuthenticatedLayout,
 });
