@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,7 +14,7 @@ type Profile = {
   social_links: Record<string, string> | null;
 };
 
-const SOCIALS = ["youtube", "discord", "roblox", "website", "instagram", "x"] as const;
+const SOCIALS = ["youtube", "roblox", "instagram", "x"] as const;
 
 export const Route = createFileRoute("/_authenticated/account")({
   head: () => ({ meta: [{ title: "Your account — ATC365" }] }),
@@ -30,6 +30,7 @@ function AccountPage() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [shareMessage, setShareMessage] = useState("");
+  const navigate = useNavigate();
 
   useEffect(() => {
     let active = true;
@@ -51,6 +52,11 @@ function AccountPage() {
     void load();
     return () => { active = false; };
   }, []);
+
+  async function signOut() {
+    await supabase.auth.signOut();
+    navigate({ to: "/login", replace: true });
+  }
 
   async function shareProfile() {
     if (!profile) return;
@@ -115,6 +121,7 @@ function AccountPage() {
           <Button type="submit" disabled={saving}>{saving ? "Saving…" : "Save changes"}</Button>
           {message && <p role="status" className="account-message">{message}</p>}
         </div>
+        <div className="account-logout"><Button type="button" variant="outline" onClick={signOut}>Log out</Button></div>
       </form>
     </main>
   );

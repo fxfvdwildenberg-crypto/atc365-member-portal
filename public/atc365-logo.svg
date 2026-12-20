@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 190" role="img" aria-label="ATC365">
+<defs>
+ <linearGradient id="silver" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#d7d7d7"/><stop offset="1" stop-color="#aaa"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#f2d47b"/><stop offset=".5" stop-color="#b18d43"/><stop offset="1" stop-color="#d9b85e"/></linearGradient>
+</defs>
+<text x="8" y="157" font-family="Arial Black,Impact,sans-serif" font-size="168" font-weight="900" letter-spacing="-7" fill="url(#silver)">ATC</text>
+<text x="350" y="147" font-family="Arial,sans-serif" font-size="138" font-weight="500" letter-spacing="-8" fill="url(#gold)">365</text>
+</svg>
