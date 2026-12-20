@@ -533,3 +533,8 @@
   border-color: #dc2626 !important;
   color: #ffffff !important;
 }
+
+
+.exam-main button[data-variant="outline"] {
+  color: #000000 !important;
+}
