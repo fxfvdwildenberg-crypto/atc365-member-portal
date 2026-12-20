@@ -472,3 +472,40 @@
   filter: none;
   pointer-events: none;
 }
+
+/* Member account editor and public profile cards. */
+.account-main { width:min(100% - 32px,820px); padding-top:48px; }
+.account-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:22px; }
+.account-heading h1 { margin-top:8px; color:white; font-size:clamp(2rem,4vw,2.7rem); font-weight:500; letter-spacing:-.035em; }
+.account-card { padding:clamp(20px,4vw,34px); border:1px solid oklch(1 0 0 / 72%); border-radius:14px; background:oklch(1 0 0 / 97%); color:oklch(0.32 0.018 255); box-shadow:0 22px 65px oklch(0.04 0.02 255 / 28%); }
+.account-identity { display:flex; align-items:center; gap:17px; padding-bottom:24px; margin-bottom:24px; border-bottom:1px solid oklch(0.88 0.012 255); }
+.account-avatar { width:76px; height:76px; flex:0 0 76px; border-radius:50%; object-fit:cover; background:oklch(0.92 0.02 250); }
+.account-avatar-fallback { display:grid; place-items:center; color:white; background:oklch(0.48 0.13 255); font-size:1.8rem; font-weight:700; }
+.account-identity h2 { font-size:1.35rem; font-weight:650; }
+.account-identity p { margin-top:4px; color:oklch(0.53 0.018 255); font-size:.86rem; }
+.account-field { display:grid; gap:8px; margin-top:21px; }
+.account-field > label, .account-social-grid label { font-size:.88rem; font-weight:650; color:oklch(0.35 0.02 255); }
+.account-field input, .account-field textarea { color:oklch(0.30 0.018 255); background:white; border-color:oklch(0.86 0.012 255); }
+.account-field input[readonly] { background:oklch(0.96 0.008 250); }
+.account-help { color:oklch(0.56 0.018 255); font-size:.78rem; }
+.account-social-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.account-social-grid > div { display:grid; gap:7px; }
+.account-actions { display:flex; align-items:center; flex-wrap:wrap; gap:14px; margin-top:26px; }
+.account-message { color:oklch(0.45 0.12 150); font-size:.86rem; }
+.account-nav-button a { display:inline-flex; align-items:center; gap:8px; color:white; text-decoration:none; }
+.nav-avatar { width:22px; height:22px; border-radius:50%; object-fit:cover; }
+.nav-account-dot { font-size:.8rem; }
+.public-profile-card .account-identity { border:0; margin-bottom:4px; }
+.public-profile-card .account-identity h1 { color:oklch(0.28 0.02 255); font-size:clamp(1.7rem,4vw,2.3rem); font-weight:650; }
+.public-profile-bio, .public-profile-links { margin-top:24px; }
+.public-profile-bio h2, .public-profile-links h2 { font-size:1rem; font-weight:700; }
+.public-profile-bio p { margin-top:9px; color:oklch(0.48 0.02 255); line-height:1.7; white-space:pre-wrap; }
+.public-profile-links { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+.public-profile-links h2 { width:100%; }
+.public-profile-links a { padding:8px 12px; border:1px solid oklch(0.86 0.012 255); border-radius:8px; color:oklch(0.38 0.12 255); text-decoration:none; font-size:.86rem; }
+.profile-achievement { display:flex; gap:13px; align-items:center; margin-top:24px; padding:16px; border:1px solid oklch(0.75 0.13 75 / 55%); border-radius:10px; background:oklch(0.92 0.06 85 / 35%); }
+.profile-achievement > span { color:oklch(0.62 0.14 75); font-size:1.7rem; }
+.profile-achievement strong { color:oklch(0.35 0.08 70); }
+.profile-achievement p { margin-top:3px; color:oklch(0.48 0.04 70); font-size:.82rem; }
+.public-profile-footer { margin-top:18px; color:oklch(0.85 0.02 245); font-size:.78rem; text-align:center; }
+@media (max-width:640px) { .account-heading { align-items:flex-start; flex-direction:column; } .account-social-grid { grid-template-columns:1fr; } .account-identity { align-items:flex-start; } }
