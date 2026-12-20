@@ -135,9 +135,7 @@ function ExamPage() {
       <div className={attemptId ? "exam-protected" : ""}>
         <div className="mb-8">
           <Link to="/home" className="text-sm text-muted-foreground hover:text-primary">← Back to dashboard</Link>
-          <p className="mt-5 text-xs font-semibold uppercase tracking-[0.22em] text-primary">ATC365 • Pilot knowledge</p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight">Pilot Exam</h1>
-          <p className="mt-2 text-muted-foreground">10 questions · 10 subjects · 30 minutes · 75% required to pass</p>
         </div>
 
         {!attemptId && !result && (
