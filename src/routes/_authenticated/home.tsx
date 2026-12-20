@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -42,7 +42,7 @@ function Home() {
           <p className="portal-card-kicker">TRAINING</p>
           <h2>Pilot Exam</h2>
           <p>Test your aviation knowledge with questions across the ATPL subjects.</p>
-          <Button asChild className="mt-5"><a href="/exam">Start exam</a></Button>
+          <Button asChild className="mt-5"><Link to="/exam">Start exam</Link></Button>
         </article>
 
         <article className="portal-card">
