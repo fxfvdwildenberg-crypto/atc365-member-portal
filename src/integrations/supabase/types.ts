@@ -148,6 +148,10 @@ export type Database = {
         ComputedFields: never
         Insert: {
           atc_id: string
+          avatar_url?: string | null
+          bio?: string
+          display_name?: string | null
+          social_links?: Json
           country: string
           created_at?: string
           discord_id?: string | null
