@@ -1,4 +1,5 @@
 import { createFileRoute, Outlet, redirect, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 
@@ -15,6 +16,18 @@ export const Route = createFileRoute("/_authenticated")({
 
 function AuthenticatedLayout() {
   const navigate = useNavigate();
+  const [avatar, setAvatar] = useState<string | null>(null);
+  useEffect(() => {
+    let active = true;
+    async function loadAvatar() {
+      const { data: auth } = await supabase.auth.getUser();
+      if (!auth.user) return;
+      const { data } = await supabase.from("profiles").select("avatar_url").eq("id", auth.user.id).maybeSingle();
+      if (active) setAvatar(data?.avatar_url ?? null);
+    }
+    void loadAvatar();
+    return () => { active = false; };
+  }, []);
   async function signOut() {
     await supabase.auth.signOut();
     navigate({ to: "/login", replace: true });
@@ -29,6 +42,9 @@ function AuthenticatedLayout() {
           </Link>
           <div className="portal-nav-actions">
             <Button asChild variant="default" size="sm"><Link to="/exam">Exam</Link></Button>
+            <Button asChild variant="outline" size="sm" className="account-nav-button">
+              <Link to="/account">{avatar ? <img src={avatar} alt="" className="nav-avatar" /> : <span className="nav-account-dot">●</span>}<span>Your account</span></Link>
+            </Button>
             <Button variant="outline" size="sm" onClick={signOut}>Log out</Button>
           </div>
         </nav>
