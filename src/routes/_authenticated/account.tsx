@@ -119,7 +119,7 @@ function AccountPage() {
           <Button type="submit" disabled={saving}>{saving ? "Saving…" : "Save changes"}</Button>
           {message && <p role="status" className="account-message">{message}</p>}
         </div>
-        <div className="account-logout"><Button type="button" variant="outline" onClick={signOut}>Log out</Button></div>
+        <div className="account-logout"><Button type="button" variant="outline" className="logout-button" onClick={signOut}>Log out</Button></div>
       </form>
     </main>
   );
