@@ -55,7 +55,7 @@ function StaffAdminLink() {
   const [allowed, setAllowed] = useState(false);
   useEffect(() => {
     let active = true;
-    supabase.rpc("has_staff_access").then(({ data }) => {
+    (supabase as any).rpc("has_staff_access").then(({ data }) => {
       if (active) setAllowed(Boolean(data));
     });
     return () => { active = false; };
