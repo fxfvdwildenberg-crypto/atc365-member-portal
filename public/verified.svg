@@ -1,5 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1224 1224">
-  <image href="/Untitled%20design_20261220_170952_0000.png" width="1224" height="1224"/>
-  <path d="M360 647 L428 580 L547 693 L796 424 L866 490 L549 837 Z" fill="#2196F3"/>
-  <path d="M393 612 L550 760 L830 455" fill="none" stroke="#ffffff" stroke-width="105" stroke-linecap="butt" stroke-linejoin="miter"/>
+  <path fill="#2196F3" d="M612 72
+    C682 72 725 122 758 177
+    C819 151 886 157 929 200
+    C972 243 978 310 952 371
+    C1007 404 1052 447 1052 517
+    C1052 587 1002 630 947 663
+    C973 724 967 791 924 834
+    C881 877 814 883 753 857
+    C720 912 677 952 607 952
+    C537 952 494 902 461 847
+    C400 873 333 867 290 824
+    C247 781 241 714 267 653
+    C212 620 172 577 172 507
+    C172 437 222 394 277 361
+    C251 300 257 233 300 190
+    C343 147 410 141 471 167
+    C504 112 542 72 612 72 Z"
+    transform="translate(0 100)"/>
+  <path d="M393 612 L550 760 L830 455" fill="none" stroke="#ffffff" stroke-width="105" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
