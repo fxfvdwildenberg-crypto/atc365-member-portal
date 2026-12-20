@@ -26,7 +26,8 @@ function AdminPage() {
   const [atcId, setAtcId] = useState("");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [file, setFile] = useState<File | null>(null);\n  const [coverImage, setCoverImage] = useState<File | null>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [coverImage, setCoverImage] = useState<File | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -92,7 +93,8 @@ function AdminPage() {
 
   async function removeDocument(doc: DocumentRow) {
     if (!window.confirm("Delete this document?")) return;
-    const paths = [doc.storage_path, doc.image_storage_path].filter(Boolean) as string[];\n    const { error: storageError } = await supabase.storage.from("atc365-library").remove(paths);
+    const paths = [doc.storage_path, doc.image_storage_path].filter(Boolean) as string[];
+    const { error: storageError } = await supabase.storage.from("atc365-library").remove(paths);
     if (storageError) { setMessage(storageError.message); return; }
     const { error } = await (supabase as any).from("library_documents").delete().eq("id", doc.id);
     setMessage(error ? error.message : "Document deleted.");
@@ -117,7 +119,8 @@ function AdminPage() {
         <form onSubmit={uploadDocument} className="admin-form">
           <div className="account-field"><label htmlFor="document-title">Document title</label><Input id="document-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={100} required /></div>
           <div className="account-field"><label htmlFor="document-description">Description</label><Textarea id="document-description" value={description} onChange={(e) => setDescription(e.target.value)} rows={3} maxLength={500} /></div>
-          <div className="account-field"><label htmlFor="library-cover">Document image</label><input id="library-cover" type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => setCoverImage(e.target.files?.[0] ?? null)} required /></div>\n          <div className="account-field"><label htmlFor="library-file">File (max 50 MB)</label><input id="library-file" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.png,.jpg,.jpeg" onChange={(e) => setFile(e.target.files?.[0] ?? null)} required /></div>
+          <div className="account-field"><label htmlFor="library-cover">Document image</label><input id="library-cover" type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => setCoverImage(e.target.files?.[0] ?? null)} required /></div>
+          <div className="account-field"><label htmlFor="library-file">File (max 50 MB)</label><input id="library-file" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.png,.jpg,.jpeg" onChange={(e) => setFile(e.target.files?.[0] ?? null)} required /></div>
           <Button type="submit" disabled={busy || !file || !coverImage}>{busy ? "Uploading…" : "Upload document"}</Button>
         </form>
       </section>
