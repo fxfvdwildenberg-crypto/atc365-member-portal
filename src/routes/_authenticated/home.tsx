@@ -15,7 +15,6 @@ function Home() {
   return (
     <main className="portal-main">
       <section className="portal-welcome">
-        <p className="portal-eyebrow">MEMBER AREA</p>
         <h1>Welcome to ATC365</h1>
       </section>
       <section className="portal-dashboard-grid">
