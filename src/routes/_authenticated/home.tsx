@@ -19,10 +19,14 @@ function Home() {
       </section>
       <section className="portal-dashboard-grid">
         <article className="portal-card portal-exam-card">
-          <p className="portal-card-kicker">TRAINING</p>
           <h2>Pilot Exam</h2>
           <p>Test your aviation knowledge with questions across the ATPL subjects.</p>
           <Button asChild className="mt-5"><Link to="/exam">Start exam</Link></Button>
+        </article>
+        <article className="portal-card portal-exam-card">
+          <h2>eLibrary</h2>
+          <p>Browse documents and resources from ATC365.</p>
+          <Button asChild className="mt-5"><Link to="/elibrary">Open eLibrary</Link></Button>
         </article>
       </section>
     </main>
