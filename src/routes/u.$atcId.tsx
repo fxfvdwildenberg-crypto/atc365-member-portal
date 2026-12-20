@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
 type PublicProfile = {
   atc_id: string;
@@ -24,11 +25,10 @@ function PublicProfilePage() {
   useEffect(() => {
     let active = true;
     async function load() {
-      const response = await fetch(`/api/public-profile?atcId=${encodeURIComponent(atcId)}`);
-      if (response.ok) {
-        const data = await response.json() as PublicProfile | null;
-        if (active) setProfile(data);
-      }
+      const { data } = await (supabase as any).from("public_profiles")
+        .select("atc_id,discord_username,display_name,avatar_url,bio,social_links,atpl_passed")
+        .eq("atc_id", atcId).maybeSingle();
+      if (active) setProfile(data as PublicProfile | null);
       if (active) setLoading(false);
     }
     void load();
