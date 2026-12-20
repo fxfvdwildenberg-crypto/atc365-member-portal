@@ -525,3 +525,11 @@
 .auth-footer { margin-top: 2rem; padding-top: 1rem; font-size: .72rem; border-top: 0; }
 .discord-login-button { background: #5865F2 !important; color: white !important; border: 0 !important; }
 .discord-login-button:hover { background: #4752C4 !important; }
+
+
+.account-logout .logout-button,
+.account-logout .logout-button:hover {
+  background: #dc2626 !important;
+  border-color: #dc2626 !important;
+  color: #ffffff !important;
+}
