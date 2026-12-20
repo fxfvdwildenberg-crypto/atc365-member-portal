@@ -93,7 +93,9 @@ export const startExam = createServerFn({ method: "POST" })
     const questions = SUBJECTS.map((subject) => {
       const available = (pool ?? []).filter((q) => q.subject === subject);
       if (!available.length) throw new Error(`No active questions are available for ${subject}.`);
-      return available[Math.floor(Math.random() * available.length)];
+      const selected = available[Math.floor(Math.random() * available.length)];
+      if (!selected) throw new Error(`No active questions are available for ${subject}.`);
+      return selected;
     });
 
     const now = new Date();
