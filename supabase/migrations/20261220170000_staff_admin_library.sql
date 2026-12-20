@@ -57,6 +57,7 @@ ON CONFLICT (user_id) DO UPDATE SET role = 'owner';
 
 ALTER TABLE public.profiles
   ADD COLUMN IF NOT EXISTS verified boolean NOT NULL DEFAULT false;
+GRANT UPDATE (verified) ON public.profiles TO authenticated;
 
 DROP POLICY IF EXISTS "staff can verify profiles" ON public.profiles;
 CREATE POLICY "staff can verify profiles" ON public.profiles
