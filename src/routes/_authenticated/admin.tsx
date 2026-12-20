@@ -68,10 +68,13 @@ function AdminPage() {
     if (!auth.user) { setBusy(false); return; }
     const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
     const path = auth.user.id + "/" + crypto.randomUUID() + "-" + safeName;
+    const imagePath = auth.user.id + "/covers/" + crypto.randomUUID() + "-" + coverImage.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const { error: imageError } = await supabase.storage.from("atc365-library").upload(imagePath, coverImage, { contentType: coverImage.type || undefined, upsert: false });
+    if (imageError) { setMessage(imageError.message); setBusy(false); return; }
     const { error: uploadError } = await supabase.storage.from("atc365-library").upload(path, file, { contentType: file.type || undefined, upsert: false });
-    if (uploadError) { setMessage(uploadError.message); setBusy(false); return; }
+    if (uploadError) { await supabase.storage.from("atc365-library").remove([imagePath]); setMessage(uploadError.message); setBusy(false); return; }
     const { error } = await (supabase as any).from("library_documents").insert({
-      title: title.trim(), description: description.trim(), storage_path: path,
+      title: title.trim(), description: description.trim(), storage_path: path, image_storage_path: imagePath,
       file_name: file.name, content_type: file.type || null, uploaded_by: auth.user.id,
     });
     if (error) {
@@ -89,7 +92,7 @@ function AdminPage() {
 
   async function removeDocument(doc: DocumentRow) {
     if (!window.confirm("Delete this document?")) return;
-    const { error: storageError } = await supabase.storage.from("atc365-library").remove([doc.storage_path]);
+    const paths = [doc.storage_path, doc.image_storage_path].filter(Boolean) as string[];\n    const { error: storageError } = await supabase.storage.from("atc365-library").remove(paths);
     if (storageError) { setMessage(storageError.message); return; }
     const { error } = await (supabase as any).from("library_documents").delete().eq("id", doc.id);
     setMessage(error ? error.message : "Document deleted.");
