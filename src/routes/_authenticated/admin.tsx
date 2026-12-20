@@ -119,7 +119,7 @@ function AdminPage() {
         <form onSubmit={uploadDocument} className="admin-form">
           <div className="account-field"><label htmlFor="document-title">Document title</label><Input id="document-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={100} required /></div>
           <div className="account-field"><label htmlFor="document-description">Description</label><Textarea id="document-description" value={description} onChange={(e) => setDescription(e.target.value)} rows={3} maxLength={500} /></div>
-          <div className="account-field"><label htmlFor="library-cover">Document image</label><input id="library-cover" type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => setCoverImage(e.target.files?.[0] ?? null)} required /></div>
+          <div className="account-field"><label htmlFor="library-cover">Document image</label><input id="library-cover" type="file" accept="image/png,image/jpeg" onChange={(e) => setCoverImage(e.target.files?.[0] ?? null)} required /></div>
           <div className="account-field"><label htmlFor="library-file">File (max 50 MB)</label><input id="library-file" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.png,.jpg,.jpeg" onChange={(e) => setFile(e.target.files?.[0] ?? null)} required /></div>
           <Button type="submit" disabled={busy || !file || !coverImage}>{busy ? "Uploading…" : "Upload document"}</Button>
         </form>
