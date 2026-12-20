@@ -28,17 +28,14 @@ export function DiscordSignIn() {
 
   return (
     <AuthShell
-      title="Welcome to ATC365"
-      subtitle="Sign in securely with Discord. Your ATC365 account is created automatically the first time you continue."
+      title="Welcome back!"
+      subtitle="Please login with Discord to continue"
     >
       <div className="mx-auto flex w-full max-w-sm flex-col gap-4">
-        <Button type="button" className="w-full" disabled={busy} onClick={continueWithDiscord}>
-          {busy ? "Connecting to Discord…" : "Continue with Discord"}
+        <Button type="button" className="discord-login-button w-full" disabled={busy} onClick={continueWithDiscord}>
+          {busy ? "Connecting to Discord…" : "Login with Discord"}
         </Button>
         {error && <p role="alert" className="text-center text-sm text-destructive">{error}</p>}
-        <p className="text-center text-xs text-muted-foreground">
-          By continuing, you use your Discord account as your ATC365 sign-in.
-        </p>
       </div>
     </AuthShell>
   );
