@@ -538,3 +538,157 @@
 .exam-main button[data-variant="outline"] {
   color: #000000 !important;
 }
+
+
+/* ATC365 visual refinement: restrained surfaces, stronger hierarchy, no stock-photo backdrop. */
+.auth-page {
+  background: oklch(0.965 0.008 250);
+}
+.auth-page::before {
+  display: none;
+}
+.auth-card {
+  border: 1px solid oklch(0.88 0.012 255);
+  border-radius: 10px;
+  box-shadow: 0 8px 28px oklch(0.2 0.02 255 / 7%);
+}
+.auth-title {
+  color: oklch(0.19 0.018 255);
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+.auth-subtitle {
+  color: oklch(0.48 0.018 255);
+  line-height: 1.5;
+}
+.auth-logo {
+  width: 176px;
+  height: 112px;
+}
+
+.portal-shell {
+  background: oklch(0.12 0.018 255);
+}
+.portal-nav {
+  border-bottom: 1px solid oklch(1 0 0 / 10%);
+  background: oklch(0.105 0.016 255);
+  backdrop-filter: none;
+}
+.portal-nav-inner {
+  max-width: 1240px;
+  min-height: 68px;
+}
+.portal-brand img {
+  width: 70px;
+  height: 42px;
+  max-width: 70px;
+  max-height: 42px;
+}
+.portal-main {
+  width: min(100% - 40px, 1040px);
+  padding-top: 54px;
+}
+.portal-welcome {
+  margin-bottom: 30px;
+}
+.portal-welcome h1 {
+  margin-top: 0;
+  font-size: clamp(1.9rem, 3.5vw, 2.45rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.portal-dashboard-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+.portal-card,
+.account-card,
+.exam-main .rounded-2xl,
+.exam-main .rounded-xl {
+  border: 1px solid oklch(0.86 0.012 255);
+  border-radius: 9px;
+  box-shadow: none;
+}
+.portal-card {
+  max-width: 760px;
+  padding: 28px 30px;
+}
+.portal-card-kicker {
+  color: oklch(0.48 0.09 78);
+  letter-spacing: .11em;
+}
+.portal-card h2 {
+  margin-top: 8px;
+  color: oklch(0.22 0.018 255);
+  font-size: 1.3rem;
+  font-weight: 650;
+}
+.portal-card > p:not(.portal-card-kicker) {
+  color: oklch(0.46 0.018 255);
+  line-height: 1.55;
+}
+.portal-card button[data-variant="default"],
+.account-actions button[data-variant="default"],
+.exam-main button[data-variant="default"] {
+  border-radius: 6px;
+  background: oklch(0.72 0.12 78);
+  color: oklch(0.16 0.02 255);
+  font-weight: 650;
+  box-shadow: none;
+}
+.portal-card button[data-variant="default"]:hover,
+.account-actions button[data-variant="default"]:hover,
+.exam-main button[data-variant="default"]:hover {
+  background: oklch(0.67 0.12 78);
+}
+.account-card {
+  border-radius: 9px;
+}
+.account-heading h1,
+.exam-main h1 {
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.account-field input,
+.account-field textarea {
+  border-radius: 6px;
+  box-shadow: none;
+}
+.exam-main .rounded-2xl,
+.exam-main .rounded-xl {
+  border-radius: 9px;
+}
+.exam-main article button {
+  border-radius: 6px;
+  box-shadow: none;
+}
+.exam-main article button.border-primary {
+  border-color: oklch(0.65 0.12 78);
+  background: oklch(0.92 0.045 85);
+}
+.exam-main .text-primary {
+  color: oklch(0.43 0.09 75);
+}
+.exam-main button[data-variant="outline"] {
+  border: 1px solid oklch(0.78 0.012 255);
+  background: oklch(1 0 0);
+  color: oklch(0.20 0.018 255) !important;
+}
+.account-avatar-link {
+  border: 1px solid oklch(1 0 0 / 18%);
+}
+.account-logout .logout-button,
+.account-logout .logout-button:hover {
+  border-radius: 6px;
+}
+@media (max-width: 680px) {
+  .portal-main {
+    width: min(100% - 28px, 1040px);
+    padding-top: 38px;
+  }
+  .portal-card {
+    padding: 22px 20px;
+  }
+  .portal-nav-inner {
+    min-height: 62px;
+  }
+}
