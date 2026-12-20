@@ -29,7 +29,7 @@ function ExamPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [captureNotice, setCaptureNotice] = useState(false);
-  const [result, setResult] = useState<{ correct: number; total: number; score: number; passed: boolean } | null>(null);
+  const [result, setResult] = useState<{ correct: number; total: number; score: number; passed: boolean; roleAssigned: boolean } | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -212,6 +212,13 @@ function ExamPage() {
             <p className="mt-2 text-4xl font-bold tabular-nums">{result.score}%</p>
             <p className="mt-1 text-sm text-muted-foreground">{result.correct} out of {result.total} answers correct</p>
             <p className="mt-4 text-sm text-muted-foreground">Pass mark: 75% (at least 8/10)</p>
+            {result.passed && (
+              <p className={`mt-3 text-sm ${result.roleAssigned ? "text-emerald-500" : "text-amber-500"}`}>
+                {result.roleAssigned
+                  ? "Your ATPL Discord role has been assigned."
+                  : "Your exam is recorded as passed, but the Discord role could not be assigned. Please contact an administrator."}
+              </p>
+            )}
             <Button className="mt-6" onClick={beginExam} disabled={busy}>Try another exam</Button>
           </section>
         )}
