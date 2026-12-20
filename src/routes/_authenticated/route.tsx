@@ -19,7 +19,7 @@ function AuthenticatedLayout() {
       <header className="portal-nav">
         <nav className="portal-nav-inner">
           <Link to="/home" className="portal-brand" aria-label="ATC365 dashboard">
-            <img src="/atc365-logo.svg" alt="ATC365 logo" />
+            <img src="/2_20261220_154729_0001.png" alt="ATC365 logo" />
           </Link>
           <div className="portal-nav-actions">
             <Link to="/account" className="account-avatar-link" aria-label="Your account">
