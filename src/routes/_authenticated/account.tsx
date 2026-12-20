@@ -23,6 +23,7 @@ export const Route = createFileRoute("/_authenticated/account")({
 
 function AccountPage() {
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [staffRole, setStaffRole] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [bio, setBio] = useState("");
   const [links, setLinks] = useState<Record<string, string>>({});
@@ -37,6 +38,8 @@ function AccountPage() {
     async function load() {
       const { data: auth } = await supabase.auth.getUser();
       if (!auth.user) return;
+      const { data: roleData } = await supabase.rpc("current_staff_role");
+      if (active) setStaffRole(roleData ?? "");
       const { data } = await supabase.from("profiles")
         .select("atc_id,discord_username,display_name,avatar_url,bio,social_links")
         .eq("id", auth.user.id).maybeSingle();
@@ -95,7 +98,7 @@ function AccountPage() {
       <form className="account-card" onSubmit={save}>
         <div className="account-identity">
           {profile.avatar_url ? <img src={profile.avatar_url} alt="" className="account-avatar" /> : <div className="account-avatar account-avatar-fallback">{profile.discord_username.slice(0,1).toUpperCase()}</div>}
-          <div><h2>{profile.display_name || profile.discord_username}</h2><p>ATC365 ID · {profile.atc_id}</p></div>
+          <div><h2>{profile.display_name || profile.discord_username} {staffRole === "owner" ? <span className="profile-role-tag">OWNER</span> : staffRole ? <span className="profile-role-tag">STAFF</span> : null}</h2><p>ATC365 ID · {profile.atc_id}</p></div>
         </div>
         <div className="account-field">
           <label htmlFor="discord-username">Discord username</label>
