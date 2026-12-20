@@ -29,6 +29,7 @@ function AccountPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
+  const [shareMessage, setShareMessage] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -51,6 +52,17 @@ function AccountPage() {
     return () => { active = false; };
   }, []);
 
+  async function shareProfile() {
+    if (!profile) return;
+    const url = `${window.location.origin}/u/${encodeURIComponent(profile.atc_id)}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setShareMessage("Profile link copied.");
+    } catch {
+      setShareMessage(url);
+    }
+  }
+
   async function save(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!profile) return;
@@ -72,7 +84,7 @@ function AccountPage() {
     <main className="portal-main account-main">
       <div className="account-heading">
         <div><p className="portal-eyebrow">MEMBER SETTINGS</p><h1>Your account</h1></div>
-        <Button asChild variant="outline"><Link to="/u/$atcId" params={{ atcId: profile.atc_id }}>View public profile</Link></Button>
+        <div className="account-heading-actions"><Button asChild variant="outline"><Link to="/u/$atcId" params={{ atcId: profile.atc_id }}>View public profile</Link></Button><Button type="button" onClick={shareProfile}>Share profile</Button>{shareMessage && <span role="status">{shareMessage}</span>}</div>
       </div>
       <form className="account-card" onSubmit={save}>
         <div className="account-identity">
