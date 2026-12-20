@@ -515,3 +515,13 @@
 .nav-avatar-placeholder { width:38px; height:38px; display:grid; place-items:center; border-radius:50%; color:white; background:oklch(0.42 0.13 255); }
 .account-logout { display:flex; justify-content:flex-end; padding-top:22px; margin-top:22px; border-top:1px solid oklch(0.88 0.012 255); }
 .account-heading-actions { display:flex; flex-wrap:wrap; align-items:center; gap:9px; }
+
+
+/* Minimal Discord-only login screen. */
+.auth-card { padding: 2.5rem 2rem; }
+.auth-logo { width: 190px; height: 125px; }
+.auth-title { margin-top: 1.1rem; color: oklch(0.22 0.02 255); font-weight: 650; }
+.auth-subtitle { margin-top: .45rem; color: oklch(0.52 0.018 255); font-size: .84rem; }
+.auth-footer { margin-top: 2rem; padding-top: 1rem; font-size: .72rem; border-top: 0; }
+.discord-login-button { background: #5865F2 !important; color: white !important; border: 0 !important; }
+.discord-login-button:hover { background: #4752C4 !important; }
