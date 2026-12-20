@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
   beforeLoad: async () => {
     const { data: auth } = await supabase.auth.getUser();
     if (!auth.user) throw redirect({ to: "/login" });
-    const { data: allowed } = await supabase.rpc("has_staff_access");
+    const { data: allowed } = await (supabase as any).rpc("has_staff_access");
     if (!allowed) throw redirect({ to: "/home" });
   },
   component: AdminPage,
