@@ -22,6 +22,7 @@ function AuthenticatedLayout() {
             <img src="/2_20261220_154729_0001.png" alt="ATC365 logo" />
           </Link>
           <div className="portal-nav-actions">
+            <Link to="/elibrary" className="elibrary-nav-link">eLibrary</Link>
             <StaffAdminLink />
             <Link to="/account" className="account-avatar-link" aria-label="Your account">
               <AccountAvatar />
