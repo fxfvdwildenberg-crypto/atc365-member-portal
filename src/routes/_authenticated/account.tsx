@@ -1,0 +1,109 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { supabase } from "@/integrations/supabase/client";
+
+type Profile = {
+  atc_id: string;
+  discord_username: string;
+  display_name: string | null;
+  avatar_url: string | null;
+  bio: string;
+  social_links: Record<string, string> | null;
+};
+
+const SOCIALS = ["youtube", "discord", "roblox", "website", "instagram", "x"] as const;
+
+export const Route = createFileRoute("/_authenticated/account")({
+  head: () => ({ meta: [{ title: "Your account — ATC365" }] }),
+  component: AccountPage,
+});
+
+function AccountPage() {
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [displayName, setDisplayName] = useState("");
+  const [bio, setBio] = useState("");
+  const [links, setLinks] = useState<Record<string, string>>({});
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      const { data: auth } = await supabase.auth.getUser();
+      if (!auth.user) return;
+      const { data } = await supabase.from("profiles")
+        .select("atc_id,discord_username,display_name,avatar_url,bio,social_links")
+        .eq("id", auth.user.id).maybeSingle();
+      if (active && data) {
+        const p = data as Profile;
+        setProfile(p);
+        setDisplayName(p.display_name ?? p.discord_username);
+        setBio(p.bio ?? "");
+        setLinks(p.social_links ?? {});
+      }
+      if (active) setLoading(false);
+    }
+    void load();
+    return () => { active = false; };
+  }, []);
+
+  async function save(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!profile) return;
+    setSaving(true); setMessage("");
+    const social_links = Object.fromEntries(
+      Object.entries(links).map(([key, value]) => [key, value.trim()]).filter(([, value]) => value)
+    );
+    const { error } = await supabase.from("profiles")
+      .update({ display_name: displayName.trim(), bio: bio.trim(), social_links })
+      .eq("atc_id", profile.atc_id);
+    setSaving(false);
+    setMessage(error ? error.message : "Profile saved.");
+  }
+
+  if (loading) return <main className="portal-main"><p>Loading your account…</p></main>;
+  if (!profile) return <main className="portal-main"><p>Could not load your profile. Please refresh.</p></main>;
+
+  return (
+    <main className="portal-main account-main">
+      <div className="account-heading">
+        <div><p className="portal-eyebrow">MEMBER SETTINGS</p><h1>Your account</h1></div>
+        <Button asChild variant="outline"><Link to="/u/$atcId" params={{ atcId: profile.atc_id }}>View public profile</Link></Button>
+      </div>
+      <form className="account-card" onSubmit={save}>
+        <div className="account-identity">
+          {profile.avatar_url ? <img src={profile.avatar_url} alt="" className="account-avatar" /> : <div className="account-avatar account-avatar-fallback">{profile.discord_username.slice(0,1).toUpperCase()}</div>}
+          <div><h2>{profile.display_name || profile.discord_username}</h2><p>ATC365 ID · {profile.atc_id}</p></div>
+        </div>
+        <div className="account-field">
+          <label htmlFor="discord-username">Discord username</label>
+          <Input id="discord-username" value={profile.discord_username} readOnly />
+          <p className="account-help">Synced from Discord. It changes when your Discord username changes.</p>
+        </div>
+        <div className="account-field">
+          <label htmlFor="display-name">Display name</label>
+          <Input id="display-name" value={displayName} maxLength={40} onChange={(e) => setDisplayName(e.target.value)} />
+        </div>
+        <div className="account-field">
+          <label htmlFor="bio">Bio</label>
+          <Textarea id="bio" value={bio} maxLength={300} rows={4} onChange={(e) => setBio(e.target.value)} placeholder="Tell the ATC365 community a little about yourself…" />
+          <p className="account-help">{bio.length}/300</p>
+        </div>
+        <div className="account-field">
+          <label>Social media links</label>
+          <div className="account-social-grid">
+            {SOCIALS.map((social) => <div key={social}><label htmlFor={social}>{social[0].toUpperCase() + social.slice(1)}</label><Input id={social} type="url" placeholder={social === "discord" ? "https://discord.gg/…" : "https://…"} value={links[social] ?? ""} onChange={(e) => setLinks((current) => ({ ...current, [social]: e.target.value }))} /></div>)}
+          </div>
+        </div>
+        <div className="account-actions">
+          <Button type="submit" disabled={saving}>{saving ? "Saving…" : "Save changes"}</Button>
+          {message && <p role="status" className="account-message">{message}</p>}
+        </div>
+      </form>
+    </main>
+  );
+}
