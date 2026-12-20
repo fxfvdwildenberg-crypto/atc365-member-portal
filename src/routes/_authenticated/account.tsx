@@ -89,7 +89,7 @@ function AccountPage() {
   return (
     <main className="portal-main account-main">
       <div className="account-heading">
-        <div><p className="portal-eyebrow">MEMBER SETTINGS</p><h1>Your account</h1></div>
+        <div><h1>Your account</h1></div>
         <div className="account-heading-actions"><Button asChild variant="outline"><Link to="/u/$atcId" params={{ atcId: profile.atc_id }}>View public profile</Link></Button><Button type="button" onClick={shareProfile}>Share profile</Button>{shareMessage && <span role="status">{shareMessage}</span>}</div>
       </div>
       <form className="account-card" onSubmit={save}>
@@ -100,7 +100,6 @@ function AccountPage() {
         <div className="account-field">
           <label htmlFor="discord-username">Discord username</label>
           <Input id="discord-username" value={profile.discord_username} readOnly />
-          <p className="account-help">Synced from Discord. It changes when your Discord username changes.</p>
         </div>
         <div className="account-field">
           <label htmlFor="display-name">Display name</label>
@@ -108,8 +107,7 @@ function AccountPage() {
         </div>
         <div className="account-field">
           <label htmlFor="bio">Bio</label>
-          <Textarea id="bio" value={bio} maxLength={300} rows={4} onChange={(e) => setBio(e.target.value)} placeholder="Tell the ATC365 community a little about yourself…" />
-          <p className="account-help">{bio.length}/300</p>
+          <Textarea id="bio" value={bio} maxLength={300} rows={4} onChange={(e) => setBio(e.target.value)} />
         </div>
         <div className="account-field">
           <label>Social media links</label>
