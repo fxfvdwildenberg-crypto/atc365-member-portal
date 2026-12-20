@@ -17,6 +17,8 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedExamRouteImport } from './routes/_authenticated/exam'
 import { Route as AuthenticatedHomeRouteImport } from './routes/_authenticated/home'
+import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
+import { Route as PublicProfileRouteImport } from './routes/u.$atcId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -52,7 +54,7 @@ const AuthenticatedExamRoute = AuthenticatedExamRouteImport.update({
   path: '/exam',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedHomeRoute = AuthenticatedHomeRouteImport.update({
+const PublicProfileRoute = PublicProfileRouteImport.update({\n  id: '/u/$atcId',\n  path: '/u/$atcId',\n  getParentRoute: () => rootRouteImport,\n} as any)\nconst AuthenticatedAccountRoute = AuthenticatedAccountRouteImport.update({\n  id: '/account',\n  path: '/account',\n  getParentRoute: () => AuthenticatedRouteRoute,\n} as any)\nconst AuthenticatedHomeRoute = AuthenticatedHomeRouteImport.update({
   id: '/home',
   path: '/home',
   getParentRoute: () => AuthenticatedRouteRoute,
