@@ -82,6 +82,8 @@ BEGIN
 END;
 $$;
 
+REVOKE ALL ON FUNCTION public.ensure_discord_profile(uuid, text, jsonb, text) FROM PUBLIC, anon, authenticated;
+
 CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -100,6 +102,8 @@ BEGIN
   RETURN NEW;
 END;
 $$;
+
+REVOKE ALL ON FUNCTION public.handle_new_user() FROM PUBLIC, anon, authenticated;
 
 CREATE OR REPLACE FUNCTION public.handle_new_discord_identity()
 RETURNS trigger
@@ -132,6 +136,8 @@ AFTER INSERT OR UPDATE OF identity_data, provider_id
 ON auth.identities
 FOR EACH ROW
 EXECUTE FUNCTION public.handle_new_discord_identity();
+
+REVOKE ALL ON FUNCTION public.handle_new_discord_identity() FROM PUBLIC, anon, authenticated;
 
 -- Recreate the user trigger so fresh Discord signups always receive an ATC365 profile.
 DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
