@@ -87,6 +87,8 @@ export interface FileRoutesByTo {
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/u/$atcId': typeof PublicProfileRoute
+  '/account': typeof AuthenticatedAccountRoute
   '/exam': typeof AuthenticatedExamRoute
   '/home': typeof AuthenticatedHomeRoute
 }
@@ -133,6 +135,8 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/_authenticated/exam'
     | '/_authenticated/home'
+    | '/_authenticated/account'
+    | '/u/$atcId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
