@@ -133,6 +133,10 @@ export type Database = {
       profiles: {
         Row: {
           atc_id: string
+          avatar_url: string | null
+          bio: string
+          display_name: string | null
+          social_links: Json
           country: string
           created_at: string
           discord_id: string | null
@@ -154,6 +158,10 @@ export type Database = {
         }
         Update: {
           atc_id?: string
+          avatar_url?: string | null
+          bio?: string
+          display_name?: string | null
+          social_links?: Json
           country?: string
           created_at?: string
           discord_id?: string | null
@@ -166,7 +174,18 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      public_profiles: {
+        Row: {
+          atc_id: string
+          discord_username: string
+          display_name: string | null
+          avatar_url: string | null
+          bio: string
+          social_links: Json
+          atpl_passed: boolean
+        }
+        Relationships: []
+      }
     }
     Functions: {
       [_ in never]: never
