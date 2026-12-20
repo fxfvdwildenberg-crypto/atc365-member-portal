@@ -354,7 +354,7 @@
   font-weight: 500;
   letter-spacing: -.035em;
 }
-.portal-dashboard-grid { display: grid; grid-template-columns: minmax(0, 680px); }
+.portal-dashboard-grid { display: grid; grid-template-columns: minmax(0, 680px); gap: 20px; }
 .portal-card {
   padding: 30px;
   border: 1px solid oklch(1 0 0 / 72%);
