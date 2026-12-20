@@ -30,6 +30,43 @@ const QUESTION_BANK = [
   { subject: "Communications", prompt: "What does “Mayday” indicate?", options: ["Routine communication", "Distress / grave and imminent danger", "Weather information"], correct_index: 1 },
 ] as const;
 
+async function assignAtplDiscordRole(discordId: string): Promise<boolean> {
+  const botToken = process.env["DISCORD_BOT_TOKEN"];
+  const guildId = process.env["DISCORD_GUILD_ID"];
+  const roleId = process.env["DISCORD_ATPL_ROLE_ID"];
+
+  if (!botToken || !guildId || !roleId) {
+    console.error("[ATC365 exam] Discord role assignment is not configured. Set DISCORD_BOT_TOKEN, DISCORD_GUILD_ID, and DISCORD_ATPL_ROLE_ID.");
+    return false;
+  }
+
+  try {
+    const response = await fetch(
+      `https://discord.com/api/v10/guilds/${encodeURIComponent(guildId)}/members/${encodeURIComponent(discordId)}/roles/${encodeURIComponent(roleId)}`,
+      {
+        method: "PUT",
+        headers: {
+          Authorization: `Bot ${botToken}`,
+          "Content-Length": "0",
+        },
+      },
+    );
+
+    if (!response.ok) {
+      console.error("[ATC365 exam] Discord role assignment failed:", {
+        status: response.status,
+        response: (await response.text()).slice(0, 500),
+      });
+      return false;
+    }
+
+    return true;
+  } catch (error) {
+    console.error("[ATC365 exam] Discord role assignment request failed:", error);
+    return false;
+  }
+}
+
 const SUBJECTS = [
   "Air Law",
   "Aircraft General Knowledge",
@@ -210,5 +247,21 @@ export const submitExam = createServerFn({ method: "POST" })
       .eq("user_id", userId);
 
     if (updateError) throw new Error("Your exam result could not be saved.");
-    return { correct, total: 10, score, passed };
+
+    let roleAssigned = false;
+    if (passed) {
+      const { data: profile, error: profileError } = await supabaseAdmin
+        .from("profiles")
+        .select("discord_id")
+        .eq("id", userId)
+        .maybeSingle();
+
+      if (profileError || !profile?.discord_id) {
+        console.error("[ATC365 exam] Could not find the member's linked Discord ID:", profileError);
+      } else {
+        roleAssigned = await assignAtplDiscordRole(profile.discord_id);
+      }
+    }
+
+    return { correct, total: 10, score, passed, roleAssigned };
   });
