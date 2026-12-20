@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 
-const ATC365_LOGO = "/atc365-logo.svg";
+const ATC365_LOGO = "/1_20261220_154729_0000.png";
 
 export function AuthShell({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
   return (
