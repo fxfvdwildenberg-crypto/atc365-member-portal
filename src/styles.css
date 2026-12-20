@@ -578,3 +578,12 @@
   .admin-inline-form { align-items: stretch; flex-direction: column; }
   .admin-list-row { align-items: flex-start; }
 }
+
+.profile-verified-icon {
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  object-fit: contain;
+  vertical-align: -0.16em;
+  margin-left: 4px;
+}
