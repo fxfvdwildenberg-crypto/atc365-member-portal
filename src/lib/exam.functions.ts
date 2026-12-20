@@ -32,11 +32,11 @@ const QUESTION_BANK = [
 
 async function assignAtplDiscordRole(discordId: string): Promise<boolean> {
   const botToken = process.env["DISCORD_BOT_TOKEN"];
-  const guildId = process.env["DISCORD_GUILD_ID"];
-  const roleId = process.env["DISCORD_ATPL_ROLE_ID"];
+  const guildId = "1490740444466909184";
+  const roleId = "1491459844685824051";
 
-  if (!botToken || !guildId || !roleId) {
-    console.error("[ATC365 exam] Discord role assignment is not configured. Set DISCORD_BOT_TOKEN, DISCORD_GUILD_ID, and DISCORD_ATPL_ROLE_ID.");
+  if (!botToken) {
+    console.error("[ATC365 exam] Discord role assignment is not configured. Set DISCORD_BOT_TOKEN in the server environment.");
     return false;
   }
 
