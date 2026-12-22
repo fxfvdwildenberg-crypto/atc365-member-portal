@@ -106,6 +106,7 @@ export interface FileRoutesByTo {
   '/exam': typeof AuthenticatedExamRoute
   '/home': typeof AuthenticatedHomeRoute
   '/rewards': typeof AuthenticatedRewardsRoute
+  '/badges': typeof AuthenticatedBadgesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
