@@ -152,7 +152,10 @@ export const submitAtcExam = createServerFn({ method: "POST" })
     if (keyError || !key || key.length !== 30) throw new Error("The ATC answer key could not be checked.");
 
     const byId = new Map(data.answers.map((answer) => [answer.questionId, answer.selectedIndex]));
-    const review = key.map((question) => {
+    const questionsById = new Map(key.map((question) => [question.id, question]));
+    const orderedKey = attemptQuestions.map((row) => questionsById.get(row.question_id)).filter((question): question is NonNullable<typeof question> => Boolean(question));
+    if (orderedKey.length !== 30) throw new Error("The ATC answer review could not be ordered.");
+    const review = orderedKey.map((question) => {
       const options = question.options as string[];
       const selectedIndex = byId.get(question.id);
       if (!Array.isArray(options) || !Number.isInteger(selectedIndex) || selectedIndex! < 0 || selectedIndex! >= options.length) {
