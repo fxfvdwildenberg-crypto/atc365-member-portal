@@ -56,6 +56,7 @@ export type Database = {
       }
       exam_attempts: {
         Row: {
+          exam_type: string
           expires_at: string
           id: string
           pass_mark: number
@@ -68,6 +69,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          exam_type?: string
           expires_at: string
           id?: string
           pass_mark?: number
@@ -79,6 +81,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          exam_type?: string
           expires_at?: string
           id?: string
           pass_mark?: number
