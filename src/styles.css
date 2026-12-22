@@ -758,3 +758,65 @@
   .topbar-menu-trigger { min-height: 38px; padding-inline: 10px; font-size: .82rem; }
   .topbar-dropdown-menu { min-width: 190px; }
 }
+
+
+/* Refined top bar: restore clean, borderless controls and a true circular avatar. */
+.portal-nav-actions .topbar-menu-trigger {
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0 !important;
+  border-radius: 8px;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: white;
+}
+.portal-nav-actions .topbar-menu-trigger:hover,
+.portal-nav-actions .topbar-menu-trigger[aria-expanded="true"] {
+  background: oklch(1 0 0 / 9%) !important;
+}
+.portal-nav-actions .profile-menu-trigger {
+  width: 42px;
+  height: 42px;
+  padding: 2px;
+  overflow: hidden;
+  border: 0 !important;
+  border-radius: 50%;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.portal-nav-actions .profile-menu-trigger:hover,
+.portal-nav-actions .profile-menu-trigger[aria-expanded="true"] {
+  background: oklch(1 0 0 / 9%) !important;
+}
+.portal-nav-actions .nav-avatar-large {
+  display: block;
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px;
+  min-height: 38px;
+  aspect-ratio: 1 / 1;
+  flex: 0 0 38px;
+  border: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center;
+}
+.portal-nav-actions .nav-avatar-placeholder {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+}
+.portal-nav-actions .play-nav-link {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: oklch(0.78 0.13 155);
+  font-size: .88rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+.portal-nav-actions .play-nav-link:hover {
+  background: oklch(0.78 0.13 155 / 12%);
+}
