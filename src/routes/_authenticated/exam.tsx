@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { startExam, submitExam } from "@/lib/exam.functions";
 
+type ExamReviewItem = { questionId: string; subject: string; prompt: string; selectedAnswer: string; correctAnswer: string; correct: boolean; explanation: string };
 type ExamQuestion = {
   id: string;
   subject: string;
@@ -29,7 +30,9 @@ function ExamPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [captureNotice, setCaptureNotice] = useState(false);
-  const [result, setResult] = useState<{ correct: number; total: number; score: number; passed: boolean; roleAssigned: boolean } | null>(null);
+  const [expiresAt, setExpiresAt] = useState<string | null>(null);
+  const [remaining, setRemaining] = useState(45 * 60);
+  const [result, setResult] = useState<{ correct: number; total: number; score: number; passed: boolean; roleAssigned: boolean; review: ExamReviewItem[] } | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -106,13 +109,15 @@ function ExamPage() {
       const exam = await start({ data: {} });
       setQuestions(exam.questions as ExamQuestion[]);
       setAttemptId(exam.attemptId);
+      setExpiresAt(exam.expiresAt);
+      setRemaining(45 * 60);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not start the exam.");
     } finally { setBusy(false); }
   }
 
   async function finishExam() {
-    if (!attemptId || Object.keys(answers).length !== 10) return;
+    if (!attemptId || Object.keys(answers).length !== 30 || remaining <= 0) return;
     setBusy(true); setError(null);
     try {
       const outcome = await submit({
@@ -123,12 +128,23 @@ function ExamPage() {
       });
       setResult(outcome);
       setAttemptId(null);
+      setExpiresAt(null);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not submit the exam.");
     } finally { setBusy(false); }
   }
 
+  useEffect(() => {
+    if (!attemptId || !expiresAt) return;
+    const update = () => setRemaining(Math.max(0, Math.ceil((new Date(expiresAt).getTime() - Date.now()) / 1000)));
+    update();
+    const timer = window.setInterval(update, 1000);
+    return () => window.clearInterval(timer);
+  }, [attemptId, expiresAt]);
+
   const question = questions[currentQuestion];
+  const mm = String(Math.floor(remaining / 60)).padStart(2, "0");
+  const ss = String(remaining % 60).padStart(2, "0");
 
   return (
     <main className="portal-main exam-main">
@@ -142,8 +158,8 @@ function ExamPage() {
           <section className="rounded-2xl border border-border bg-card p-6">
             <h2 className="text-xl font-semibold">Ready to begin?</h2>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
-              You will receive one randomly selected question from each subject. Your questions may differ from another candidate’s exam.
-              You need at least 8 correct answers out of 10 to pass.
+              You will receive 30 randomly selected questions: three from each of the 10 ATPL subjects. Your questions may differ from another candidate’s exam.
+              You have 45 minutes and need at least 80% (24/30) to pass.
             </p>
             <Button className="mt-6" onClick={beginExam} disabled={busy}>{busy ? "Preparing exam…" : "Start exam"}</Button>
           </section>
@@ -153,14 +169,15 @@ function ExamPage() {
           <section className="space-y-5">
             <div className="flex items-center justify-between rounded-xl border border-border bg-card px-4 py-3 text-sm">
               <span className="text-muted-foreground">Answered</span>
-              <strong>{Object.keys(answers).length} / 10</strong>
+              <strong>{Object.keys(answers).length} / 30</strong>
+              <strong className={remaining < 300 ? "font-mono text-amber-600" : "font-mono"}>{mm}:{ss}</strong>
             </div>
             <article className="exam-question-card relative overflow-hidden rounded-2xl border border-border bg-card p-5">
               <div className="exam-watermark" aria-hidden="true">{atcId} · ATC365</div>
               <div className="relative z-10">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-semibold uppercase tracking-wider text-primary">{question.subject}</span>
-                  <span className="text-xs text-muted-foreground">Question {question.number} of 10</span>
+                  <span className="text-xs text-muted-foreground">Question {question.number} of 30</span>
                 </div>
                 <h2 className="text-lg font-semibold">{question.prompt}</h2>
                 <div className="mt-4 grid gap-2">
@@ -186,14 +203,15 @@ function ExamPage() {
                   Next question
                 </Button>
               ) : (
-                <Button onClick={finishExam} disabled={busy || Object.keys(answers).length !== 10}>
+                <Button onClick={finishExam} disabled={busy || Object.keys(answers).length !== 30}>
                   {busy ? "Submitting…" : "Submit exam"}
                 </Button>
               )}
             </div>
             <p className="text-center text-xs text-muted-foreground">
-              {currentQuestion + 1} of 10 · {Object.keys(answers).length !== 10 ? "Answer every question before submitting." : "All questions answered."}
+              {currentQuestion + 1} of 30 · {Object.keys(answers).length !== 10 ? "Answer every question before submitting." : "All questions answered."}
             </p>
+            {remaining <= 0 && <p role="alert" className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-800">Time has expired. This attempt can no longer be submitted.</p>}
             {captureNotice && (
               <p role="status" className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-800">
                 Please do not capture or share exam questions. Screenshot blocking is not fully possible in a web browser.
@@ -220,6 +238,21 @@ function ExamPage() {
               </p>
             )}
             <Button className="mt-6" onClick={beginExam} disabled={busy}>Try another exam</Button>
+            <div className="mt-8 text-left">
+              <h3 className="text-lg font-semibold">Automatic exam review</h3>
+              <p className="mt-1 text-sm text-muted-foreground">Check your answer against the correct answer and read the explanation.</p>
+              <div className="mt-4 space-y-3">
+                {result.review.map((item, index) => (
+                  <article key={item.questionId} className={item.correct ? "rounded-xl border border-emerald-500/30 bg-emerald-50 p-4" : "rounded-xl border border-rose-500/30 bg-rose-50 p-4"}>
+                    <div className="flex justify-between gap-3"><span className="text-xs font-semibold uppercase text-muted-foreground">{index + 1}. {item.subject}</span><span className={item.correct ? "text-xs font-semibold text-emerald-700" : "text-xs font-semibold text-rose-700"}>{item.correct ? "Correct" : "Incorrect"}</span></div>
+                    <h4 className="mt-2 font-medium">{item.prompt}</h4>
+                    <p className="mt-2 text-sm text-muted-foreground">Your answer: <span className="text-foreground">{item.selectedAnswer}</span></p>
+                    {!item.correct && <p className="mt-1 text-sm font-medium text-emerald-700">Correct answer: {item.correctAnswer}</p>}
+                    <p className="mt-2 text-sm text-muted-foreground">{item.explanation}</p>
+                  </article>
+                ))}
+              </div>
+            </div>
           </section>
         )}
 
