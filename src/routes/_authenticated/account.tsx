@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { getMyMemberStats } from "@/lib/member-stats.functions";
+import { getMyRobloxAtc365Friends, verifyAndLinkRoblox } from "@/lib/roblox.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -15,7 +16,10 @@ type Profile = {
   bio: string;
   social_links: Record<string, string> | null;
   verified: boolean;
+  roblox_username: string;
 };
+
+type RobloxAtc365Friends = Awaited<ReturnType<typeof getMyRobloxAtc365Friends>>;
 
 const SOCIALS = ["youtube", "roblox", "instagram", "x"] as const;
 type MemberStats = Awaited<ReturnType<typeof getMyMemberStats>>;
@@ -27,6 +31,8 @@ export const Route = createFileRoute("/_authenticated/account")({
 
 function AccountPage() {
   const loadStats = useServerFn(getMyMemberStats);
+  const linkRoblox = useServerFn(verifyAndLinkRoblox);
+  const loadRobloxFriends = useServerFn(getMyRobloxAtc365Friends);
   const [stats, setStats] = useState<MemberStats | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [staffRole, setStaffRole] = useState("");
@@ -37,6 +43,12 @@ function AccountPage() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [shareMessage, setShareMessage] = useState("");
+  const [robloxInput, setRobloxInput] = useState("");
+  const [robloxCode, setRobloxCode] = useState("");
+  const [robloxBusy, setRobloxBusy] = useState(false);
+  const [robloxMessage, setRobloxMessage] = useState("");
+  const [robloxFriends, setRobloxFriends] = useState<RobloxAtc365Friends | null>(null);
+  const [robloxFriendsLoading, setRobloxFriendsLoading] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -48,7 +60,7 @@ function AccountPage() {
       const { data: roleData } = await (supabase as any).rpc("current_staff_role");
       if (active) setStaffRole(roleData ?? "");
       const { data } = await supabase.from("profiles")
-        .select("atc_id,discord_username,display_name,avatar_url,bio,social_links,verified")
+        .select("atc_id,discord_username,display_name,avatar_url,bio,social_links,verified,roblox_username")
         .eq("id", auth.user.id).maybeSingle();
       if (active && data) {
         const p = data as Profile;
@@ -56,6 +68,13 @@ function AccountPage() {
         setDisplayName(p.display_name ?? p.discord_username);
         setBio(p.bio ?? "");
         setLinks(p.social_links ?? {});
+        setRobloxInput(p.roblox_username ?? "");
+        if (p.roblox_username) {
+          setRobloxFriendsLoading(true);
+          void loadRobloxFriends({ data: {} }).then(setRobloxFriends).catch((error) => {
+            setRobloxMessage(error instanceof Error ? error.message : "Could not load Roblox friends.");
+          }).finally(() => setRobloxFriendsLoading(false));
+        }
       }
       if (active) setLoading(false);
     }
@@ -77,6 +96,43 @@ function AccountPage() {
     } catch {
       setShareMessage(url);
     }
+  }
+
+  function generateRobloxCode() {
+    const bytes = new Uint8Array(8);
+    crypto.getRandomValues(bytes);
+    const code = Array.from(bytes, (byte) => (byte % 36).toString(36)).join("").toUpperCase();
+    setRobloxCode(`ATC365-${code}`);
+    setRobloxMessage("Add this code to your Roblox profile About section, save it, then verify below.");
+  }
+
+  async function submitRobloxLink() {
+    if (!robloxCode || !robloxInput.trim()) return;
+    setRobloxBusy(true);
+    setRobloxMessage("");
+    try {
+      const linked = await linkRoblox({ data: { username: robloxInput.trim(), verificationCode: robloxCode } });
+      setProfile((current) => current ? { ...current, roblox_username: linked.username } : current);
+      setRobloxInput(linked.username);
+      setRobloxCode("");
+      setRobloxMessage(`Successfully linked @${linked.username}. You can now remove the verification code from your Roblox description.`);
+      setRobloxFriendsLoading(true);
+      const friends = await loadRobloxFriends({ data: {} });
+      setRobloxFriends(friends);
+    } catch (error) {
+      setRobloxMessage(error instanceof Error ? error.message : "Roblox account could not be verified.");
+    } finally {
+      setRobloxBusy(false);
+      setRobloxFriendsLoading(false);
+    }
+  }
+
+  async function refreshRobloxFriends() {
+    setRobloxFriendsLoading(true);
+    setRobloxMessage("");
+    try { setRobloxFriends(await loadRobloxFriends({ data: {} })); }
+    catch (error) { setRobloxMessage(error instanceof Error ? error.message : "Could not load Roblox friends."); }
+    finally { setRobloxFriendsLoading(false); }
   }
 
   async function save(event: React.FormEvent<HTMLFormElement>) {
@@ -122,6 +178,44 @@ function AccountPage() {
           <label htmlFor="discord-username">Discord username</label>
           <Input id="discord-username" value={profile.discord_username} readOnly />
         </div>
+        <section className="mb-6 rounded-xl border border-white/10 bg-slate-950/60 p-5">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-lg font-semibold">Roblox account</h3>
+            {profile.roblox_username && <span className="rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs text-emerald-300">Connected</span>}
+          </div>
+          {profile.roblox_username ? (
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div><p className="font-medium">{profile.roblox_username}</p><p className="text-xs text-white/55">Your Roblox account is linked.</p></div>
+              <Button type="button" variant="outline" disabled={robloxFriendsLoading} onClick={refreshRobloxFriends}>{robloxFriendsLoading ? "Refreshing…" : "Refresh ATC365 friends"}</Button>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              <p className="text-sm text-white/60">Enter your Roblox username. To prove you own the account, temporarily add a code to your Roblox profile description.</p>
+              <div className="account-field">
+                <label htmlFor="roblox-username">Roblox username</label>
+                <Input id="roblox-username" value={robloxInput} maxLength={20} placeholder="YourRobloxUsername" onChange={(e) => setRobloxInput(e.target.value)} />
+              </div>
+              {!robloxCode ? <Button type="button" variant="outline" disabled={!robloxInput.trim()} onClick={generateRobloxCode}>Generate verification code</Button> : (
+                <div className="space-y-2 rounded-lg bg-white/5 p-3">
+                  <p className="text-xs text-white/60">Add this exact code to your Roblox profile's About / Description field:</p>
+                  <div className="flex flex-wrap items-center gap-2"><code className="rounded bg-black/30 px-3 py-2 font-mono text-base">{robloxCode}</code><Button type="button" size="sm" variant="outline" onClick={() => void navigator.clipboard.writeText(robloxCode)}>Copy code</Button></div>
+                  <p className="text-xs text-white/55">Save your Roblox profile, then click Verify Roblox account. You can remove the code after linking.</p>
+                  <Button type="button" disabled={robloxBusy || !robloxInput.trim()} onClick={submitRobloxLink}>{robloxBusy ? "Checking…" : "Verify Roblox account"}</Button>
+                </div>
+              )}
+            </div>
+          )}
+          {robloxMessage && <p role="status" className="mt-3 text-sm text-white/65">{robloxMessage}</p>}
+          {profile.roblox_username && (
+            <div className="mt-5 border-t border-white/10 pt-4">
+              <div className="mb-3 flex items-center justify-between gap-2"><h4 className="font-semibold">Roblox friends on ATC365</h4>{robloxFriends?.connected && <span className="text-xs text-white/50">{robloxFriends.friends.length} matched</span>}</div>
+              {robloxFriendsLoading ? <p className="text-sm text-white/55">Checking your Roblox friends…</p> :
+                robloxFriends?.connected && robloxFriends.friends.length > 0 ? (
+                  <div className="space-y-2">{robloxFriends.friends.map((friend) => <div key={friend.atcId} className="flex items-center justify-between gap-3 rounded-lg bg-white/5 px-3 py-2"><div className="min-w-0"><p className="truncate text-sm font-medium">{friend.displayName || friend.discordUsername}</p><p className="truncate text-xs text-white/50">Roblox: {friend.robloxUsername} · {friend.atcId}</p></div><Link className="shrink-0 text-xs text-sky-300 hover:text-sky-200" to="/u/$atcId" params={{ atcId: friend.atcId }}>Profile</Link></div>)}</div>
+                ) : robloxFriends?.connected ? <p className="text-sm text-white/55">None of your Roblox friends are linked to ATC365 yet.</p> : <p className="text-sm text-white/55">Connect your Roblox account to find ATC365 friends.</p>}
+            </div>
+          )}
+        </section>
         <div className="account-field">
           <label htmlFor="display-name">Display name</label>
           <Input id="display-name" value={displayName} maxLength={40} onChange={(e) => setDisplayName(e.target.value)} />
