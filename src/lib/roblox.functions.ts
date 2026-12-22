@@ -66,7 +66,14 @@ export const verifyAndLinkRoblox = createServerFn({ method: "POST" })
         profile.pending_roblox_username?.toLowerCase() !== robloxUser.name.toLowerCase()) {
       throw new Error("Generate a verification code for this Roblox username first.");
     }
-    const response = await fetch("https://users.roblox.com/v1/users/" + robloxUser.id, { headers: { "Accept": "application/json" }, signal: AbortSignal.timeout(10000) });
+    const profileUrl = new URL("https://users.roblox.com/v1/users/" + robloxUser.id);
+    // Avoid a stale cached profile response after the user edits their Roblox About section.
+    profileUrl.searchParams.set("_atc365", String(Date.now()));
+    const response = await fetch(profileUrl, {
+      cache: "no-store",
+      headers: { "Accept": "application/json", "Cache-Control": "no-cache", "Pragma": "no-cache" },
+      signal: AbortSignal.timeout(10000),
+    });
     if (!response.ok) throw new Error("Roblox profile description could not be checked. Please try again later.");
     const description = await response.json() as { description?: string };
     if (!description.description?.includes(profile.roblox_verification_code)) {
