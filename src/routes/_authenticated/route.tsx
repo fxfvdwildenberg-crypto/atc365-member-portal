@@ -21,6 +21,7 @@ function AuthenticatedLayout(){
             </div>
           </div>
           <Link to="/play" className="elibrary-nav-link play-nav-link">Play</Link>
+          <Link to="/rewards" className="elibrary-nav-link">Rewards</Link>
           <StaffAdminLink/>
           <Link to="/account" className="account-avatar-link" aria-label="Your account"><AccountAvatar/></Link>
         </div>
