@@ -144,6 +144,7 @@ export type Database = {
           email: string | null
           id: string
           roblox_username: string
+          verified: boolean
         }
         ComputedFields: never
         Insert: {
@@ -159,6 +160,7 @@ export type Database = {
           email?: string | null
           id: string
           roblox_username: string
+          verified?: boolean
         }
         Update: {
           atc_id?: string
@@ -173,6 +175,7 @@ export type Database = {
           email?: string | null
           id?: string
           roblox_username?: string
+          verified?: boolean
         }
         Relationships: []
       }
