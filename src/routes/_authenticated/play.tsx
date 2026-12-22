@@ -29,7 +29,6 @@ function PlayPage() {
   return (
     <main className="portal-main play-main">
       <section className="play-card">
-        <p className="portal-eyebrow">ATC365 · Roblox</p>
         <h1>Play</h1>
         <p className="play-description">
           Join the ATC365 private server and take to the skies with the community.
@@ -45,7 +44,6 @@ function PlayPage() {
           {busy ? "Verifying access…" : "Play on Roblox"}
         </Button>
         {error && <p className="play-error" role="alert">{error}</p>}
-        <p className="play-footnote">Your eligibility is checked each time you join.</p>
       </section>
     </main>
   );
