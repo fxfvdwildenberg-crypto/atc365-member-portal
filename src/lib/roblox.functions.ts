@@ -91,6 +91,13 @@ export const getMyRobloxAtc365Friends = createServerFn({ method: "GET" })
     }
 
     const robloxUserId = profile.roblox_user_id ?? (await resolveRobloxUser(profile.roblox_username)).id;
+    if (!profile.roblox_user_id) {
+      const { error: idSaveError } = await supabaseAdmin
+        .from("profiles")
+        .update({ roblox_user_id: robloxUserId })
+        .eq("id", userId);
+      if (idSaveError) throw new Error("Your Roblox account ID could not be saved. Please relink your Roblox account.");
+    }
     const robloxApiKey = process.env.ROBLOX_API_KEY;
     if (!robloxApiKey) {
       throw new Error("Roblox API is not configured yet. Please contact an ATC365 administrator.");
