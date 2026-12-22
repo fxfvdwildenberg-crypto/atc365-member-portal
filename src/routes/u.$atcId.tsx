@@ -79,7 +79,7 @@ function PublicProfilePage() {
             <div className="rounded-lg bg-white/5 p-3"><strong className="block text-2xl tabular-nums">{stats.completedExams}</strong><span className="text-xs text-white/60">Exams completed</span></div>
             <div className="rounded-lg bg-white/5 p-3"><strong className="block text-2xl tabular-nums">{stats.passedExams}</strong><span className="text-xs text-white/60">Exams passed</span></div>
             <div className="rounded-lg bg-white/5 p-3"><strong className="block text-2xl tabular-nums">{stats.bestScore}%</strong><span className="text-xs text-white/60">Best exam score</span></div>
-            <div className="rounded-lg bg-white/5 p-3"><strong className="block text-2xl tabular-nums">{stats.points}</strong><span className="text-xs text-white/60">Reward points</span></div>
+            <div className="rounded-lg bg-white/5 p-3"><strong className="block text-2xl tabular-nums">{stats.badgeCount}</strong><span className="text-xs text-white/60">Badges earned</span></div>
           </div>
           <p className="mt-4 text-xs text-white/50">Member since {new Date(stats.memberSince).toLocaleDateString()} · {stats.lastExamAt ? "Last exam: " + new Date(stats.lastExamAt).toLocaleDateString() : "No completed exams yet"}</p>
         </section>}
