@@ -11,7 +11,7 @@ export const getMyMemberStats = createServerFn({ method: "GET" })
     const userId = context.userId as string;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    const [{ data: profile, error: profileError }, { data: attempts, error: attemptsError }] =
+    const [{ data: profile, error: profileError }, { data: attempts, error: attemptsError }, { data: staffAccess, error: staffError }] =
       await Promise.all([
         supabaseAdmin.from("profiles").select("created_at,verified").eq("id", userId).maybeSingle(),
         supabaseAdmin.from("exam_attempts")
@@ -19,9 +19,10 @@ export const getMyMemberStats = createServerFn({ method: "GET" })
           .eq("user_id", userId)
           .not("submitted_at", "is", null)
           .order("submitted_at", { ascending: false }),
+        supabaseAdmin.from("staff_access").select("role").eq("user_id", userId).maybeSingle(),
       ]);
 
-    if (profileError || attemptsError || !profile) {
+    if (profileError || attemptsError || staffError || !profile) {
       console.error("[ATC365 stats] Could not load member statistics:", profileError ?? attemptsError);
       throw new Error("Your member statistics could not be loaded.");
     }
@@ -29,7 +30,8 @@ export const getMyMemberStats = createServerFn({ method: "GET" })
     const completed = attempts ?? [];
     const passed = completed.filter((attempt) => attempt.passed === true);
     const bestScore = completed.reduce((best, attempt) => Math.max(best, attempt.score ?? 0), 0);
-    const points = completed.length * 25 + passed.length * 100 + (completed.length >= 5 ? 75 : 0) + (profile.verified ? 50 : 0);
+    const staffRole = staffAccess?.role ?? null;
+    const badgeCount = Number(Boolean(profile.verified)) + Number(Boolean(staffRole)) + Number(passed.length > 0) + Number(completed.length > 0) + Number(bestScore >= 100) + Number(completed.length >= 5);
 
     return {
       completedExams: completed.length,
@@ -38,7 +40,8 @@ export const getMyMemberStats = createServerFn({ method: "GET" })
       lastExamAt: completed[0]?.submitted_at ?? null,
       memberSince: profile.created_at,
       verified: profile.verified,
-      points,
+      staffRole,
+      badgeCount,
     };
   });
 
@@ -53,18 +56,21 @@ export const getPublicMemberStats = createServerFn({ method: "GET" })
       .maybeSingle();
 
     if (profileError || !profile) throw new Error("Member statistics could not be found.");
-    const { data: attempts, error: attemptsError } = await supabaseAdmin
-      .from("exam_attempts")
+    const [{ data: attempts, error: attemptsError }, { data: staffAccess, error: staffError }] = await Promise.all([
+      supabaseAdmin.from("exam_attempts")
       .select("score,passed,submitted_at")
       .eq("user_id", profile.id)
       .not("submitted_at", "is", null)
-      .order("submitted_at", { ascending: false });
+      .order("submitted_at", { ascending: false }),
+      supabaseAdmin.from("staff_access").select("role").eq("user_id", profile.id).maybeSingle(),
+    ]);
 
-    if (attemptsError) throw new Error("Member statistics could not be loaded.");
+    if (attemptsError || staffError) throw new Error("Member statistics could not be loaded.");
     const completed = attempts ?? [];
     const passed = completed.filter((attempt) => attempt.passed === true);
     const bestScore = completed.reduce((best, attempt) => Math.max(best, attempt.score ?? 0), 0);
-    const points = completed.length * 25 + passed.length * 100 + (completed.length >= 5 ? 75 : 0) + (profile.verified ? 50 : 0);
+    const staffRole = staffAccess?.role ?? null;
+    const badgeCount = Number(Boolean(profile.verified)) + Number(Boolean(staffRole)) + Number(passed.length > 0) + Number(completed.length > 0) + Number(bestScore >= 100) + Number(completed.length >= 5);
 
     return {
       completedExams: completed.length,
@@ -73,6 +79,7 @@ export const getPublicMemberStats = createServerFn({ method: "GET" })
       lastExamAt: completed[0]?.submitted_at ?? null,
       memberSince: profile.created_at,
       verified: profile.verified,
-      points,
+      staffRole,
+      badgeCount,
     };
   });
