@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { randomInt } from "node:crypto";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 type RobloxUser = { id: number; name: string; displayName?: string };
@@ -21,60 +22,67 @@ async function resolveRobloxUser(username: string): Promise<RobloxUser> {
   return user;
 }
 
-export const verifyAndLinkRoblox = createServerFn({ method: "POST" })
+export const getOrCreateRobloxVerificationCode = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => z.object({
     username: z.string().trim().min(3).max(20).regex(/^[A-Za-z0-9_]+$/),
-    verificationCode: z.string().trim().regex(/^\\d{4}$/),
+    forceNew: z.boolean().optional().default(false),
   }).parse(data))
   .handler(async ({ data, context }) => {
     const userId = context.userId as string;
     const robloxUser = await resolveRobloxUser(data.username);
-
-    const descriptionResponse = await fetch(
-      `https://users.roblox.com/v1/users/${robloxUser.id}/description`,
-      { signal: AbortSignal.timeout(10_000) },
-    );
-    if (!descriptionResponse.ok) {
-      throw new Error("Roblox profile description could not be checked. Please try again later.");
-    }
-    const description = await descriptionResponse.json() as { description?: string };
-    if (!description.description?.includes(data.verificationCode)) {
-      throw new Error("Verification code not found in your Roblox About section. Add the code, save your Roblox profile, and try again.");
-    }
-
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: profiles, error: lookupError } = await supabaseAdmin
-      .from("profiles")
-      .select("id,roblox_username,roblox_user_id");
-    if (lookupError) {
-      console.error("[ATC365 Roblox] Could not check linked accounts:", lookupError);
-      throw new Error("Roblox account linking is temporarily unavailable.");
+    const { data: profile, error } = await supabaseAdmin.from("profiles")
+      .select("roblox_verification_code,pending_roblox_username,pending_roblox_user_id")
+      .eq("id", userId).maybeSingle();
+    if (error || !profile) throw new Error("Your ATC365 profile could not be loaded.");
+    if (!data.forceNew && profile.roblox_verification_code &&
+        profile.pending_roblox_user_id === robloxUser.id &&
+        profile.pending_roblox_username?.toLowerCase() === robloxUser.name.toLowerCase()) {
+      return { code: profile.roblox_verification_code, username: robloxUser.name };
     }
-
-    const duplicate = (profiles ?? []).find((profile) =>
-      profile.id !== userId &&
-      (profile.roblox_user_id === robloxUser.id || profile.roblox_username?.toLowerCase() === robloxUser.name.toLowerCase())
-    );
-    if (duplicate) throw new Error("This Roblox account is already linked to another ATC365 account.");
-
-    const { error: updateError } = await supabaseAdmin
-      .from("profiles")
-      .update({ roblox_username: robloxUser.name, roblox_user_id: robloxUser.id })
-      .eq("id", userId);
-    if (updateError) {
-      console.error("[ATC365 Roblox] Could not save linked account:", updateError);
-      throw new Error("Your Roblox account could not be saved. Please try again.");
+    for (let attempt = 0; attempt < 12; attempt += 1) {
+      const code = String(randomInt(1000, 10000));
+      const { data: saved, error: saveError } = await supabaseAdmin.from("profiles")
+        .update({ roblox_verification_code: code, pending_roblox_username: robloxUser.name, pending_roblox_user_id: robloxUser.id })
+        .eq("id", userId).select("roblox_verification_code").maybeSingle();
+      if (!saveError && saved?.roblox_verification_code === code) return { code, username: robloxUser.name };
+      if (saveError && saveError.code !== "23505") throw new Error("Your verification code could not be saved. Please try again.");
     }
-
-    return {
-      username: robloxUser.name,
-      displayName: robloxUser.displayName ?? robloxUser.name,
-      userId: robloxUser.id,
-      avatarUrl: `https://www.roblox.com/headshot-thumbnail/image?userId=${robloxUser.id}&width=150&height=150&format=png`,
-    };
+    throw new Error("A unique verification code could not be generated. Please try again.");
   });
 
+export const verifyAndLinkRoblox = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => z.object({ username: z.string().trim().min(3).max(20).regex(/^[A-Za-z0-9_]+$/) }).parse(data))
+  .handler(async ({ data, context }) => {
+    const userId = context.userId as string;
+    const robloxUser = await resolveRobloxUser(data.username);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: profile } = await supabaseAdmin.from("profiles")
+      .select("roblox_verification_code,pending_roblox_username,pending_roblox_user_id")
+      .eq("id", userId).maybeSingle();
+    if (!profile?.roblox_verification_code || profile.pending_roblox_user_id !== robloxUser.id ||
+        profile.pending_roblox_username?.toLowerCase() !== robloxUser.name.toLowerCase()) {
+      throw new Error("Generate a verification code for this Roblox username first.");
+    }
+    const response = await fetch("https://users.roblox.com/v1/users/" + robloxUser.id + "/description", { signal: AbortSignal.timeout(10000) });
+    if (!response.ok) throw new Error("Roblox profile description could not be checked. Please try again later.");
+    const description = await response.json() as { description?: string };
+    if (!description.description?.includes(profile.roblox_verification_code)) {
+      throw new Error("Verification code not found in your Roblox About section. Add the saved 4-digit code and try again.");
+    }
+    const { data: profiles, error: lookupError } = await supabaseAdmin.from("profiles").select("id,roblox_username,roblox_user_id");
+    if (lookupError) throw new Error("Roblox account linking is temporarily unavailable.");
+    const duplicate = (profiles ?? []).find((item) => item.id !== userId &&
+      (item.roblox_user_id === robloxUser.id || item.roblox_username?.toLowerCase() === robloxUser.name.toLowerCase()));
+    if (duplicate) throw new Error("This Roblox account is already linked to another ATC365 account.");
+    const { error: updateError } = await supabaseAdmin.from("profiles")
+      .update({ roblox_username: robloxUser.name, roblox_user_id: robloxUser.id }).eq("id", userId);
+    if (updateError) throw new Error("Your Roblox account could not be saved. Please try again.");
+    return { username: robloxUser.name, displayName: robloxUser.displayName ?? robloxUser.name, userId: robloxUser.id,
+      avatarUrl: "https://www.roblox.com/headshot-thumbnail/image?userId=" + robloxUser.id + "&width=150&height=150&format=png" };
+  });
 export const getMyRobloxAtc365Friends = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => z.object({}).parse(data ?? {}))
