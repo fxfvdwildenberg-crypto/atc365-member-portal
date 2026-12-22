@@ -34,7 +34,7 @@ function BadgesPage() {
     return () => { active = false; };
   }, [loadStats]);
 
-  if (error) return <main className="portal-main"><section className="rounded-2xl border border-white/15 bg-slate-950/80 p-6"><h1 className="text-2xl font-semibold">Badges</h1><p className="mt-3 text-sm text-red-300">{error}</p></section></main>;
+  if (error) return <main className="portal-main badges-main"><section className="rounded-2xl border border-white/15 bg-slate-950/80 p-6"><h1 className="text-2xl font-semibold">Badges</h1><p className="mt-3 text-sm text-red-300">{error}</p></section></main>;
   if (!stats) return <main className="portal-main"><p className="text-white/70">Loading your badges…</p></main>;
 
   const flightMilestones = [1, 5, 25, 67, 250, 320, 777, 1000];
@@ -65,9 +65,9 @@ function BadgesPage() {
         <h1 className="mt-2 text-3xl font-semibold text-white">Badges</h1>
         <p className="mt-2 text-sm text-white/70">Collect badges as you take part in ATC365.</p>
       </div>
-      <section className="mb-7 rounded-2xl border border-white/15 bg-slate-950/80 p-6">
-        <p className="text-xs font-semibold uppercase tracking-[.16em] text-white/55">Your collection</p>
-        <div className="mt-2 flex flex-wrap items-end gap-2"><strong className="text-5xl font-semibold tabular-nums text-white">{earnedCount}</strong><span className="pb-1 text-sm text-white/60">of {badges.length} badges earned</span></div>
+      <section className="badge-summary-card mb-7">
+        <p className="badge-eyebrow">Your collection</p>
+        <div className="mt-2 flex flex-wrap items-end gap-2"><strong className="badge-count">{earnedCount}</strong><span className="badge-total">of {badges.length} badges earned</span></div>
         <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-sky-400 transition-all" style={{ width: `${earnedCount / badges.length * 100}%` }} /></div>
       </section>
       {groups.map((group) => (
@@ -76,11 +76,11 @@ function BadgesPage() {
           {group === "Flight milestones" && <p className="mb-3 text-sm text-white/55">Flight badges are prepared, but flight tracking is not connected to the member portal yet. They will unlock automatically once flights are recorded.</p>}
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {badges.filter((badge) => badge.group === group).map((badge) => (
-              <article key={badge.name} className={badge.earned ? "rounded-xl border border-sky-300/35 bg-sky-950/45 p-4" : "rounded-xl border border-white/10 bg-slate-950/65 p-4"}>
+              <article key={badge.name} className={badge.earned ? "badge-card badge-card-earned" : "badge-card"}>
                 <div className="flex items-start gap-3">
-                  <div className={badge.earned ? "grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-sky-200/40 bg-sky-300/15 text-lg font-bold text-sky-200" : "grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/5 text-lg font-bold text-white/45"}>{badge.icon}</div>
+                  <div className={badge.earned ? "badge-icon badge-icon-earned" : "badge-icon"}>{badge.icon}</div>
                   <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-semibold text-white">{badge.name}</h3><span className={badge.earned ? "text-xs font-semibold text-sky-200" : "text-xs text-white/40"}>{badge.earned ? "Earned" : badge.trackingPending ? "Coming with flight tracking" : "Locked"}</span></div>
+                    <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-semibold text-white">{badge.name}</h3><span className={badge.earned ? "badge-status badge-status-earned" : "badge-status"}>{badge.earned ? "Earned" : badge.trackingPending ? "Coming with flight tracking" : "Locked"}</span></div>
                     <p className="mt-1 text-sm text-white/55">{badge.description}</p>
                   </div>
                 </div>
