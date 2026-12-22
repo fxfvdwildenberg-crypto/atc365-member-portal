@@ -41,6 +41,7 @@ export const getMyMemberStats = createServerFn({ method: "GET" })
       lastExamAt: completed[0]?.submitted_at ?? null,
       memberSince: profile.created_at,
       verified: profile.verified,
+      robloxUsername: profile.roblox_username || null,
       staffRole,
       badgeCount,
     };
@@ -52,7 +53,7 @@ export const getPublicMemberStats = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: profile, error: profileError } = await supabaseAdmin
       .from("profiles")
-      .select("id,created_at,verified")
+      .select("id,created_at,verified,roblox_username")
       .eq("atc_id", data.atcId)
       .maybeSingle();
 
