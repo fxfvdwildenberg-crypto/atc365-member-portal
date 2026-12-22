@@ -14,7 +14,7 @@ export function DiscordSignIn() {
       const { error: authError } = await supabase.auth.signInWithOAuth({
         provider: "discord",
         options: {
-          redirectTo: `${window.location.origin}/welcome`,
+          redirectTo: `${window.location.origin}${new URLSearchParams(window.location.search).get("next") === "/welcome" ? "/welcome" : "/home"}`,
           scopes: "identify",
         },
       });
