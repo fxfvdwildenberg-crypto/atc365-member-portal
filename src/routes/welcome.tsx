@@ -27,7 +27,15 @@ const countries = [
   "Canada", "Australia", "France", "Spain", "Other",
 ];
 
-function makeVerificationCode() {\n  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";\n  const bytes = new Uint8Array(8);\n  if (typeof crypto !== "undefined" && crypto.getRandomValues) crypto.getRandomValues(bytes);\n  else for (let i = 0; i < bytes.length; i += 1) bytes[i] = Math.floor(Math.random() * 256);\n  return "ATC365-" + Array.from(bytes, (byte) => alphabet[byte % alphabet.length]).join("");\n}\n\nfunction WelcomePage() {
+function makeVerificationCode() {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const bytes = new Uint8Array(8);
+  if (typeof crypto !== "undefined" && crypto.getRandomValues) crypto.getRandomValues(bytes);
+  else for (let i = 0; i < bytes.length; i += 1) bytes[i] = Math.floor(Math.random() * 256);
+  return "ATC365-" + Array.from(bytes, (byte) => alphabet[byte % alphabet.length]).join("");
+}
+
+function WelcomePage() {
   const navigate = useNavigate();
   const verifyRoblox = useServerFn(verifyAndLinkRoblox);
   const [step, setStep] = useState(0);
