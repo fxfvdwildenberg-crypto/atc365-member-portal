@@ -63,7 +63,7 @@ function AccountPage() {
       const { data: roleData } = await (supabase as any).rpc("current_staff_role");
       if (active) setStaffRole(roleData ?? "");
       const { data } = await supabase.from("profiles")
-        .select("atc_id,discord_username,display_name,avatar_url,bio,social_links,verified,roblox_username,roblox_verification_code,pending_roblox_username")
+        .select("*")
         .eq("id", auth.user.id).maybeSingle();
       if (active && data) {
         const p = data as Profile;
@@ -128,8 +128,6 @@ function AccountPage() {
       setProfile((current) => current ? {
         ...current,
         roblox_username: linked.username,
-        roblox_verification_code: null,
-        pending_roblox_username: null,
       } : current);
       setRobloxInput(linked.username);
       setRobloxCode("");

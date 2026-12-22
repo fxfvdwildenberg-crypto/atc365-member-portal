@@ -108,9 +108,6 @@ export const verifyAndLinkRoblox = createServerFn({ method: "POST" })
       .update({
         roblox_username: robloxUser.name,
         roblox_user_id: robloxUser.id,
-        roblox_verification_code: null,
-        pending_roblox_username: null,
-        pending_roblox_user_id: null,
       })
       .eq("id", userId);
     if (updateError) throw new Error("Your Roblox account could not be saved. Please try again.");
