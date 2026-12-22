@@ -75,10 +75,20 @@ export const startAtcExam = createServerFn({ method: "POST" })
       .from("exam_questions").select("id, subject, prompt, options").eq("active", true).in("subject", subjects);
     if (poolError) throw new Error("The ATC question bank could not be loaded.");
 
+    const questionCounts: Record<string, number> = {
+      "Phraseology": 4,
+      "Separation": 4,
+      "Airspace & Rules": 4,
+      "Clearances & Procedures": 4,
+      "Emergencies": 4,
+      "Weather & Aerodrome": 5,
+      "Traffic Management": 5,
+    };
     const selected = subjects.flatMap((subject) => {
       const available = (pool ?? []).filter((question) => question.subject === subject);
-      if (available.length < 5) throw new Error(`Not enough active questions for ${subject}.`);
-      return [...available].sort(() => Math.random() - 0.5).slice(0, 5);
+      const count = questionCounts[subject] ?? 0;
+      if (available.length < count) throw new Error(`Not enough active questions for ${subject}.`);
+      return [...available].sort(() => Math.random() - 0.5).slice(0, count);
     }).sort(() => Math.random() - 0.5);
 
     if (selected.length !== 30) throw new Error("The ATC exam could not prepare 30 questions.");
