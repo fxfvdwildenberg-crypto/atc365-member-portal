@@ -1,4 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { useEffect, useState } from "react";
+import { getPublicMemberStats } from "@/lib/member-stats.functions";
 import { supabase } from "@/integrations/supabase/client";
 
 type PublicProfile = {
@@ -48,8 +51,18 @@ export const Route = createFileRoute("/u/$atcId")({
   component: PublicProfilePage,
 });
 
+type PublicStats = Awaited<ReturnType<typeof getPublicMemberStats>>;
+
 function PublicProfilePage() {
   const profile = Route.useLoaderData();
+  const loadStats = useServerFn(getPublicMemberStats);
+  const [stats, setStats] = useState<PublicStats | null>(null);
+  useEffect(() => {
+    if (!profile) return;
+    let active = true;
+    void loadStats({ data: { atcId: profile.atc_id } }).then((result) => { if (active) setStats(result); }).catch((error) => console.error("[ATC365 profile] Public stats could not be loaded:", error));
+    return () => { active = false; };
+  }, [profile?.atc_id, loadStats]);
   if (!profile) return <main className="portal-main"><section className="account-card"><h1>Profile not found</h1><p>This ATC365 profile may not exist.</p></section></main>;
   const links = Object.entries(profile.social_links ?? {}).filter(([, value]) => /^https?:\/\//i.test(value));
   return (
@@ -60,6 +73,16 @@ function PublicProfilePage() {
           <div><h1>{profile.display_name || profile.discord_username} {profile.verified && <img src="/verified.svg" alt="Verified" className="profile-verified-icon" />} {profile.staff_role === "owner" ? <span className="profile-role-tag">OWNER</span> : profile.staff_role ? <span className="profile-role-tag">STAFF</span> : null}</h1><p>@{profile.discord_username} · {profile.atc_id}</p></div>
         </div>
         <div className="public-profile-bio"><h2>About</h2><p>{profile.bio || "This member hasn't added a bio yet."}</p></div>
+        {stats && <section className="my-6 rounded-xl border border-white/10 bg-slate-950/60 p-5">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-semibold">ATC365 statistics</h2><span className="text-xs text-white/50">Member activity</span></div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="rounded-lg bg-white/5 p-3"><strong className="block text-2xl tabular-nums">{stats.completedExams}</strong><span className="text-xs text-white/60">Exams completed</span></div>
+            <div className="rounded-lg bg-white/5 p-3"><strong className="block text-2xl tabular-nums">{stats.passedExams}</strong><span className="text-xs text-white/60">Exams passed</span></div>
+            <div className="rounded-lg bg-white/5 p-3"><strong className="block text-2xl tabular-nums">{stats.bestScore}%</strong><span className="text-xs text-white/60">Best exam score</span></div>
+            <div className="rounded-lg bg-white/5 p-3"><strong className="block text-2xl tabular-nums">{stats.points}</strong><span className="text-xs text-white/60">Reward points</span></div>
+          </div>
+          <p className="mt-4 text-xs text-white/50">Member since {new Date(stats.memberSince).toLocaleDateString()} · {stats.lastExamAt ? "Last exam: " + new Date(stats.lastExamAt).toLocaleDateString() : "No completed exams yet"}</p>
+        </section>}
         {profile.atpl_passed && <div className="profile-achievement"><span>✦</span><div><strong>ATPL Exam Passed</strong><p>Successfully passed the ATC365 pilot knowledge exam.</p></div></div>}
         {links.length > 0 && <div className="public-profile-links"><h2>Social links</h2>{links.map(([name, url]) => <a key={name} href={url} target="_blank" rel="noopener noreferrer">{name[0].toUpperCase() + name.slice(1)} ↗</a>)}</div>}
       </section>
