@@ -70,7 +70,7 @@ function PublicProfilePage() {
       <section className="account-card public-profile-card">
         <div className="account-identity">
           {profile.avatar_url ? <img src={profile.avatar_url} alt="" className="account-avatar" /> : <div className="account-avatar account-avatar-fallback">{profile.discord_username.slice(0,1).toUpperCase()}</div>}
-          <div><h1>{profile.display_name || profile.discord_username} {profile.verified && <img src="/verified.svg" alt="Verified" className="profile-verified-icon" />} {profile.staff_role === "owner" ? <span className="profile-role-tag">OWNER</span> : profile.staff_role ? <span className="profile-role-tag">STAFF</span> : null}</h1><p>@{profile.discord_username} · {profile.atc_id}</p></div>
+          <div><h1>{profile.display_name || profile.discord_username} {profile.verified && <img src="/verified.svg" alt="Verified" className="profile-verified-icon" />} {profile.staff_role === "owner" ? <span className="profile-role-tag">OWNER</span> : profile.staff_role ? <span className="profile-role-tag">STAFF</span> : null}</h1><p>@{profile.discord_username} · {profile.atc_id}</p>{stats?.robloxUsername && <p className="mt-1 text-xs text-white/55">Roblox: {stats.robloxUsername}</p>}</div>
         </div>
         <div className="public-profile-bio"><h2>About</h2><p>{profile.bio || "This member hasn't added a bio yet."}</p></div>
         {stats && <section className="my-6 rounded-xl border border-white/10 bg-slate-950/60 p-5">
