@@ -46,7 +46,7 @@ export const verifyAndLinkRoblox = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: profiles, error: lookupError } = await supabaseAdmin
       .from("profiles")
-      .select("id,roblox_username");
+      .select("id,roblox_username,roblox_user_id");
     if (lookupError) {
       console.error("[ATC365 Roblox] Could not check linked accounts:", lookupError);
       throw new Error("Roblox account linking is temporarily unavailable.");
@@ -54,13 +54,13 @@ export const verifyAndLinkRoblox = createServerFn({ method: "POST" })
 
     const duplicate = (profiles ?? []).find((profile) =>
       profile.id !== userId &&
-      profile.roblox_username?.toLowerCase() === robloxUser.name.toLowerCase()
+      (profile.roblox_user_id === robloxUser.id || profile.roblox_username?.toLowerCase() === robloxUser.name.toLowerCase())
     );
     if (duplicate) throw new Error("This Roblox account is already linked to another ATC365 account.");
 
     const { error: updateError } = await supabaseAdmin
       .from("profiles")
-      .update({ roblox_username: robloxUser.name })
+      .update({ roblox_username: robloxUser.name, roblox_user_id: robloxUser.id })
       .eq("id", userId);
     if (updateError) {
       console.error("[ATC365 Roblox] Could not save linked account:", updateError);
@@ -83,14 +83,14 @@ export const getMyRobloxAtc365Friends = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: profile, error: profileError } = await supabaseAdmin
       .from("profiles")
-      .select("roblox_username")
+      .select("roblox_username,roblox_user_id")
       .eq("id", userId)
       .maybeSingle();
     if (profileError || !profile?.roblox_username) {
       return { connected: false as const, friends: [] as Array<{ atcId: string; discordUsername: string; displayName: string | null; robloxUsername: string }> };
     }
 
-    const robloxUser = await resolveRobloxUser(profile.roblox_username);
+    const robloxUserId = profile.roblox_user_id ?? (await resolveRobloxUser(profile.roblox_username)).id;
     const robloxApiKey = process.env.ROBLOX_API_KEY;
     if (!robloxApiKey) {
       throw new Error("Roblox API is not configured yet. Please contact an ATC365 administrator.");
@@ -101,7 +101,7 @@ export const getMyRobloxAtc365Friends = createServerFn({ method: "GET" })
     const allRobloxFriends: RobloxUser[] = [];
     let cursor: string | null = null;
     for (let page = 0; page < 10; page += 1) {
-      const friendsUrl = new URL(`https://friends.roblox.com/v1/users/${robloxUser.id}/friends/find`);
+      const friendsUrl = new URL(`https://friends.roblox.com/v1/users/${robloxUserId}/friends/find`);
       friendsUrl.searchParams.set("limit", "100");
       if (cursor) friendsUrl.searchParams.set("cursor", cursor);
 
