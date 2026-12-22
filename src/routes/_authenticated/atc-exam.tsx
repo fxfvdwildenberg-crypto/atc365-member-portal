@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
 import { startAtcExam, submitAtcExam } from "@/lib/atc-exam.functions";
 
 type Question = { id: string; subject: string; prompt: string; options: string[]; number: number };
@@ -27,6 +28,56 @@ function AtcExamPage() {
   const [result, setResult] = useState<Result | null>(null);
 
   useEffect(() => {
+    let active = true;
+    async function loadMemberId() {
+      const { data } = await supabase.auth.getUser();
+      if (!data.user || !active) return;
+      const { data: profile } = await supabase.from("profiles").select("atc_id").eq("id", data.user.id).maybeSingle();
+      if (active && profile?.atc_id) setAtcId(profile.atc_id);
+    }
+    void loadMemberId();
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!attemptId) return;
+    const hideWhileInactive = () => document.documentElement.classList.add("exam-window-inactive");
+    const showWhenActive = () => document.documentElement.classList.remove("exam-window-inactive");
+    const handleVisibilityChange = () => { if (document.hidden) hideWhileInactive(); else showWhenActive(); };
+    const blockContextMenu = (event: Event) => event.preventDefault();
+    const blockCopy = (event: Event) => event.preventDefault();
+    const blockSelection = (event: Event) => event.preventDefault();
+    const blockShortcuts = (event: KeyboardEvent) => {
+      const key = event.key.toLowerCase();
+      const command = event.ctrlKey || event.metaKey;
+      const blockedCommand = command && ["c", "x", "u", "s", "p"].includes(key);
+      const blockedDevTools = (command && event.shiftKey && ["i", "j", "c"].includes(key)) || key === "f12";
+      if (blockedCommand || blockedDevTools) event.preventDefault();
+      if (key === "f10") { event.preventDefault(); hideWhileInactive(); }
+      if (key === "printscreen") { event.preventDefault(); setCaptureNotice(true); }
+    };
+    window.addEventListener("blur", hideWhileInactive);
+    window.addEventListener("focus", showWhenActive);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    document.addEventListener("contextmenu", blockContextMenu);
+    document.addEventListener("copy", blockCopy);
+    document.addEventListener("cut", blockCopy);
+    document.addEventListener("selectstart", blockSelection);
+    document.addEventListener("keydown", blockShortcuts);
+    return () => {
+      window.removeEventListener("blur", hideWhileInactive);
+      window.removeEventListener("focus", showWhenActive);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      document.documentElement.classList.remove("exam-window-inactive");
+      document.removeEventListener("contextmenu", blockContextMenu);
+      document.removeEventListener("copy", blockCopy);
+      document.removeEventListener("cut", blockCopy);
+      document.removeEventListener("selectstart", blockSelection);
+      document.removeEventListener("keydown", blockShortcuts);
+    };
+  }, [attemptId]);
+
+  useEffect(() => {
     if (!attemptId || !expiresAt) return;
     const update = () => setRemaining(Math.max(0, Math.ceil((new Date(expiresAt).getTime() - Date.now()) / 1000)));
     update();
@@ -42,6 +93,7 @@ function AtcExamPage() {
       setAttemptId(exam.attemptId);
       setExpiresAt(exam.expiresAt);
       setRemaining(45 * 60);
+      setCaptureNotice(false);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not start the ATC exam.");
     } finally { setBusy(false); }
@@ -70,28 +122,30 @@ function AtcExamPage() {
   const ss = String(remaining % 60).padStart(2, "0");
 
   return (
-    <main className="portal-main">
+    <main className="portal-main exam-main">
+      <div className={attemptId ? "exam-protected" : ""}>
       <div className="mb-7">
-        <Link to="/home" className="text-sm text-white/55 hover:text-white">← Back to dashboard</Link>
+        <Link to="/home" className="text-sm text-muted-foreground hover:text-foreground">← Back to dashboard</Link>
         <p className="portal-eyebrow mt-4">Controller certification</p>
-        <h1 className="mt-2 text-3xl font-semibold text-white">ATC Exam</h1>
-        <p className="mt-2 text-sm text-white/65">A more advanced assessment covering phraseology, separation, airspace, clearances, emergencies, weather and traffic management.</p>
+        <h1 className="mt-2 text-3xl font-semibold text-foreground">ATC Exam</h1>
+        <p className="mt-2 text-sm text-muted-foreground">A more advanced assessment covering phraseology, separation, airspace, clearances, emergencies, weather and traffic management.</p>
       </div>
 
       {!attemptId && !result && (
-        <section className="rounded-2xl border border-white/15 bg-slate-950/80 p-6">
-          <h2 className="text-xl font-semibold text-white">Before you begin</h2>
+        <section className="rounded-2xl border border-border bg-card p-6">
+          <h2 className="text-xl font-semibold text-foreground">Before you begin</h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
-            <div className="rounded-xl bg-white/5 p-4"><strong className="block text-2xl text-white">30</strong><span className="text-sm text-white/55">Questions</span></div>
-            <div className="rounded-xl bg-white/5 p-4"><strong className="block text-2xl text-white">45:00</strong><span className="text-sm text-white/55">Time limit</span></div>
-            <div className="rounded-xl bg-white/5 p-4"><strong className="block text-2xl text-white">80%</strong><span className="text-sm text-white/55">Pass mark</span></div>
+            <div className="rounded-xl bg-muted p-4"><strong className="block text-2xl text-foreground">30</strong><span className="text-sm text-muted-foreground">Questions</span></div>
+            <div className="rounded-xl bg-muted p-4"><strong className="block text-2xl text-foreground">45:00</strong><span className="text-sm text-muted-foreground">Time limit</span></div>
+            <div className="rounded-xl bg-muted p-4"><strong className="block text-2xl text-foreground">80%</strong><span className="text-sm text-muted-foreground">Pass mark</span></div>
           </div>
-          <ul className="mt-5 list-disc space-y-2 pl-5 text-sm text-white/65">
+          <ul className="mt-5 list-disc space-y-2 pl-5 text-sm text-muted-foreground">
             <li>Questions are randomly selected from seven ATC subject areas.</li>
             <li>Answer every question before submitting.</li>
             <li>Your answers are automatically marked after submission.</li>
             <li>You will receive a full review showing correct answers and explanations.</li>
             <li>You can start up to 3 ATC exam attempts per day (Netherlands time).</li>
+            <li>Copy shortcuts and context menus are restricted while the exam is active. Leaving the exam window triggers a privacy screen.</li>
           </ul>
           <Button className="mt-6" onClick={begin} disabled={busy}>{busy ? "Preparing ATC exam…" : "Start ATC exam"}</Button>
         </section>
@@ -99,22 +153,23 @@ function AtcExamPage() {
 
       {attemptId && question && (
         <section className="space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/15 bg-slate-950/80 px-4 py-3">
-            <span className="text-sm text-white/60">Answered <strong className="ml-1 text-white">{Object.keys(answers).length}/30</strong></span>
-            <span className={remaining < 300 ? "font-mono text-lg font-bold text-amber-300" : "font-mono text-lg font-bold text-white"}>Time remaining {mm}:{ss}</span>
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3">
+            <span className="text-sm text-muted-foreground">Answered <strong className="ml-1 text-foreground">{Object.keys(answers).length}/30</strong></span>
+            <span className={remaining < 300 ? "font-mono text-lg font-bold text-amber-700" : "font-mono text-lg font-bold text-foreground"}>Time remaining {mm}:{ss}</span>
           </div>
-          <div className="h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full bg-sky-400" style={{ width: `${Object.keys(answers).length / 30 * 100}%` }} /></div>
-          <article className="rounded-2xl border border-white/15 bg-slate-950/80 p-5 sm:p-6">
+          <div className="h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full bg-primary" style={{ width: `${Object.keys(answers).length / 30 * 100}%` }} /></div>
+          <article className="exam-question-card relative overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-6">
+            <div className="exam-watermark" aria-hidden="true">{atcId} · ATC365</div>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <span className="rounded-full bg-sky-400/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-sky-200">{question.subject}</span>
-              <span className="text-xs text-white/45">Question {question.number} of 30</span>
+              <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-primary">{question.subject}</span>
+              <span className="text-xs text-muted-foreground">Question {question.number} of 30</span>
             </div>
-            <h2 className="text-lg font-semibold leading-7 text-white">{question.prompt}</h2>
+            <h2 className="text-lg font-semibold leading-7 text-foreground">{question.prompt}</h2>
             <div className="mt-5 grid gap-2">
               {question.options.map((option, index) => (
                 <button key={index} type="button" onClick={() => setAnswers((previous) => ({ ...previous, [question.id]: index }))}
-                  className={answers[question.id] === index ? "w-full rounded-xl border border-sky-300/60 bg-sky-400/15 px-4 py-3 text-left text-sm text-white" : "w-full rounded-xl border border-white/10 bg-white/[.03] px-4 py-3 text-left text-sm text-white/75 hover:bg-white/[.07]"}>
-                  <span className="mr-3 font-semibold text-sky-300">{String.fromCharCode(65 + index)}.</span>{option}
+                  className={answers[question.id] === index ? "w-full rounded-xl border border-primary bg-primary/10 px-4 py-3 text-left text-sm text-foreground" : "w-full rounded-xl border border-white/10 bg-background px-4 py-3 text-left text-sm text-foreground hover:bg-accent"}>
+                  <span className="mr-3 font-semibold text-primary">{String.fromCharCode(65 + index)}.</span>{option}
                 </button>
               ))}
             </div>
@@ -126,33 +181,34 @@ function AtcExamPage() {
           </div>
           <div className="flex flex-wrap gap-1.5">
             {questions.map((item, index) => <button key={item.id} type="button" aria-label={`Go to question ${index + 1}`} onClick={() => setCurrent(index)}
-              className={index === current ? "h-8 w-8 rounded-md bg-sky-400 text-xs font-bold text-slate-950" : answers[item.id] !== undefined ? "h-8 w-8 rounded-md bg-sky-400/20 text-xs text-sky-100" : "h-8 w-8 rounded-md bg-white/5 text-xs text-white/50"}>{index + 1}</button>)}
+              className={index === current ? "h-8 w-8 rounded-md bg-primary text-xs font-bold text-primary-foreground" : answers[item.id] !== undefined ? "h-8 w-8 rounded-md bg-primary/20 text-xs text-sky-100" : "h-8 w-8 rounded-md bg-muted text-xs text-muted-foreground"}>{index + 1}</button>)}
           </div>
-          {remaining <= 0 && <p role="alert" className="rounded-lg border border-amber-400/30 bg-amber-400/10 p-3 text-sm text-amber-200">Time has expired. This attempt can no longer be submitted.</p>}
+          {remaining <= 0 && <p role="alert" className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-800">Time has expired. This attempt can no longer be submitted.</p>}
+          {captureNotice && <p role="status" className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-800">Please do not capture or share exam questions. Screenshot blocking is not fully possible in a web browser. <button type="button" className="ml-2 underline" onClick={() => setCaptureNotice(false)}>Dismiss</button></p>}
         </section>
       )}
 
       {result && (
         <section className="space-y-6">
-          <div className="rounded-2xl border border-white/15 bg-slate-950/80 p-6 text-center">
-            <p className="text-xs font-semibold uppercase tracking-widest text-white/50">ATC exam result</p>
-            <h2 className="mt-3 text-2xl font-semibold text-white">{result.passed ? "ATC Exam Passed" : "Not passed — keep practising"}</h2>
-            <p className="mt-4 text-5xl font-bold tabular-nums text-white">{result.score}%</p>
-            <p className="mt-2 text-sm text-white/60">{result.correct} of {result.total} correct · Pass mark 80%</p>
-            <p className="mt-2 text-sm text-white/55">{result.attemptsRemainingToday} ATC exam attempt{result.attemptsRemainingToday === 1 ? "" : "s"} remaining today.</p>
+          <div className="rounded-2xl border border-border bg-card p-6 text-center">
+            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">ATC exam result</p>
+            <h2 className="mt-3 text-2xl font-semibold text-foreground">{result.passed ? "ATC Exam Passed" : "Not passed — keep practising"}</h2>
+            <p className="mt-4 text-5xl font-bold tabular-nums text-foreground">{result.score}%</p>
+            <p className="mt-2 text-sm text-muted-foreground">{result.correct} of {result.total} correct · Pass mark 80%</p>
+            <p className="mt-2 text-sm text-muted-foreground">{result.attemptsRemainingToday} ATC exam attempt{result.attemptsRemainingToday === 1 ? "" : "s"} remaining today.</p>
             <Button className="mt-5" onClick={begin} disabled={busy || result.attemptsRemainingToday <= 0}>{result.attemptsRemainingToday <= 0 ? "Daily limit reached" : "Retake ATC exam"}</Button>
           </div>
           <div>
-            <h2 className="mb-3 text-xl font-semibold text-white">Automatic exam review</h2>
-            <p className="mb-4 text-sm text-white/55">Review every question, your answer, the correct answer and the explanation.</p>
+            <h2 className="mb-3 text-xl font-semibold text-foreground">Automatic exam review</h2>
+            <p className="mb-4 text-sm text-muted-foreground">Review every question, your answer, the correct answer and the explanation.</p>
             <div className="space-y-3">
               {result.review.map((item, index) => (
-                <article key={item.questionId} className={item.correct ? "rounded-xl border border-emerald-400/25 bg-emerald-950/25 p-4" : "rounded-xl border border-rose-400/25 bg-rose-950/20 p-4"}>
-                  <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-xs font-semibold uppercase tracking-wide text-white/50">{index + 1}. {item.subject}</span><span className={item.correct ? "text-xs font-semibold text-emerald-300" : "text-xs font-semibold text-rose-300"}>{item.correct ? "Correct" : "Incorrect"}</span></div>
-                  <h3 className="mt-2 font-medium text-white">{item.prompt}</h3>
-                  <p className="mt-3 text-sm text-white/60">Your answer: <span className="text-white/85">{item.selectedAnswer}</span></p>
-                  {!item.correct && <p className="mt-1 text-sm text-emerald-200">Correct answer: {item.correctAnswer}</p>}
-                  <p className="mt-2 text-sm leading-6 text-white/55">{item.explanation}</p>
+                <article key={item.questionId} className={item.correct ? "rounded-xl border border-emerald-500/30 bg-emerald-50 p-4" : "rounded-xl border border-rose-500/30 bg-rose-50 p-4"}>
+                  <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{index + 1}. {item.subject}</span><span className={item.correct ? "text-xs font-semibold text-emerald-700" : "text-xs font-semibold text-rose-700"}>{item.correct ? "Correct" : "Incorrect"}</span></div>
+                  <h3 className="mt-2 font-medium text-foreground">{item.prompt}</h3>
+                  <p className="mt-3 text-sm text-muted-foreground">Your answer: <span className="text-foreground">{item.selectedAnswer}</span></p>
+                  {!item.correct && <p className="mt-1 text-sm text-emerald-700">Correct answer: {item.correctAnswer}</p>}
+                  <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.explanation}</p>
                 </article>
               ))}
             </div>
@@ -160,6 +216,7 @@ function AtcExamPage() {
         </section>
       )}
       {error && <p role="alert" className="mt-5 rounded-lg border border-rose-400/30 bg-rose-950/30 p-3 text-sm text-rose-200">{error}</p>}
+      </div>
     </main>
   );
 }
