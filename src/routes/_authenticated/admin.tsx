@@ -1,4 +1,4 @@
-import { createFileRoute, Link, redirect } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/admin")({
@@ -22,12 +22,12 @@ function StaffDashboard() {
   return <main className="portal-main elibrary-main">
     <section className="elibrary-heading"><h1>Staff</h1><p>Manage ATC365 members, staff access and documents.</p></section>
     <section className="elibrary-grid" aria-label="Staff pages">
-      {sections.map(({ title, description, to }) => <Link key={to} to={to as any} className="portal-card elibrary-card">
+      {sections.map(({ title, description, to }) => <a key={to} href={to} className="portal-card elibrary-card block cursor-pointer no-underline">
         <div className="elibrary-card-content">
           <h2>{title}</h2><p>{description}</p>
           <div className="elibrary-card-footer"><span>Staff management</span><span className="elibrary-download">Open page</span></div>
         </div>
-      </Link>)}
+      </a>)}
     </section>
   </main>;
 }
