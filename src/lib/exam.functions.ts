@@ -139,7 +139,7 @@ export const startExam = createServerFn({ method: "POST" })
     });
 
     const now = new Date();
-    const expiresAt = new Date(now.getTime() + 30 * 60 * 1000).toISOString();
+    const expiresAt = new Date(now.getTime() + 45 * 60 * 1000).toISOString();
     const { data: attempt, error: attemptError } = await supabaseAdmin
       .from("exam_attempts")
       .insert({
