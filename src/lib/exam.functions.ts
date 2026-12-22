@@ -129,7 +129,8 @@ export const startExam = createServerFn({ method: "POST" })
     const { data: pool, error: poolError } = await supabaseAdmin
       .from("exam_questions")
       .select("id, subject, prompt, options")
-      .eq("active", true);
+      .eq("active", true)
+      .in("prompt", QUESTION_BANK.map((question) => question.prompt));
 
     if (poolError) throw new Error("The exam question bank could not be loaded.");
     const questions = SUBJECTS.flatMap((subject) => {
