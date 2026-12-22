@@ -41,6 +41,23 @@ const ATC_QUESTION_BANK = [
   { subject: "Traffic Management", prompt: "Two pilots request the same departure runway at once. What should the controller consider?", options: ["Readiness, separation, runway status, wake turbulence and traffic sequence", "Which pilot has the newer aircraft", "Which callsign is shorter"], correct_index: 0, explanation: "Departure order must be based on operational conditions and applicable separation." },
 ] as const;
 
+function amsterdamDayBounds(now = new Date()) {
+  const getParts = (date: Date) => Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Amsterdam", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(date).map((part) => [part.type, part.value]));
+  const p = getParts(now);
+  const nextDate = new Date(Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day) + 1));
+  const toUtc = (parts: Record<string, string>) => Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day));
+  const startNaive = toUtc(p);
+  const offsetAt = (instant: number) => {
+    const local = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Amsterdam", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).formatToParts(new Date(instant)).map((part) => [part.type, part.value]));
+    return Date.UTC(Number(local.year), Number(local.month) - 1, Number(local.day), Number(local.hour), Number(local.minute), Number(local.second)) - instant;
+  };
+  const start = startNaive - offsetAt(startNaive);
+  const nextParts = getParts(nextDate);
+  const endNaive = toUtc(nextParts);
+  const end = endNaive - offsetAt(endNaive);
+  return { start: new Date(start).toISOString(), end: new Date(end).toISOString() };
+}
+const DAILY_ATC_ATTEMPT_LIMIT = 3;
 const startSchema = z.object({});
 const submitSchema = z.object({
   attemptId: z.string().uuid(),
@@ -55,6 +72,17 @@ export const startAtcExam = createServerFn({ method: "POST" })
   .inputValidator((data) => startSchema.parse(data ?? {}))
   .handler(async ({ context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const bounds = amsterdamDayBounds();
+    const { count: attemptsToday, error: limitError } = await supabaseAdmin.from("exam_attempts")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", context.userId as string)
+      .eq("exam_type", "atc")
+      .gte("started_at", bounds.start)
+      .lt("started_at", bounds.end);
+    if (limitError) throw new Error("Your daily ATC exam limit could not be checked.");
+    if ((attemptsToday ?? 0) >= DAILY_ATC_ATTEMPT_LIMIT) {
+      throw new Error("You have used all 3 ATC exam attempts for today. You can try again after midnight (Netherlands time).");
+    }
     const subjects = [...new Set(ATC_QUESTION_BANK.map((question) => question.subject))];
     const { data: existing, error: existingError } = await supabaseAdmin.from("exam_questions").select("subject, prompt");
     if (existingError) throw new Error("The ATC question bank could not be checked.");
@@ -115,6 +143,7 @@ export const startAtcExam = createServerFn({ method: "POST" })
     return {
       attemptId: attempt.id,
       expiresAt,
+      attemptsRemainingToday: DAILY_ATC_ATTEMPT_LIMIT - (attemptsToday ?? 0) - 1,
       questions: selected.map((question, index) => ({
         id: question.id,
         subject: question.subject,
@@ -186,5 +215,13 @@ export const submitAtcExam = createServerFn({ method: "POST" })
       .update({ score, passed, submitted_at: new Date().toISOString() }).eq("id", attempt.id).eq("user_id", context.userId as string);
     if (updateError) throw new Error("Your ATC exam result could not be saved.");
 
-    return { correct, total: 30, score, passed, review };
+    const bounds = amsterdamDayBounds();
+    const { count: attemptsToday, error: countError } = await supabaseAdmin.from("exam_attempts")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", context.userId as string)
+      .eq("exam_type", "atc")
+      .gte("started_at", bounds.start)
+      .lt("started_at", bounds.end);
+    if (countError) throw new Error("Your remaining ATC exam attempts could not be checked.");
+    return { correct, total: 30, score, passed, review, attemptsRemainingToday: Math.max(0, DAILY_ATC_ATTEMPT_LIMIT - (attemptsToday ?? 0)) };
   });
