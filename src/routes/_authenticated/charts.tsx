@@ -28,7 +28,7 @@ function ChartsPage(){
    <Input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search charts…" aria-label="Search charts"/>
    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
     <Select value={airport} onValueChange={setAirport}><SelectTrigger><SelectValue placeholder="Airport"/></SelectTrigger><SelectContent><SelectItem value="all">All airports</SelectItem>{airports.map(a=><SelectItem key={a.icao} value={a.icao}>{a.name} ({a.icao})</SelectItem>)}</SelectContent></Select>
-    <Input value={icao} onChange={e=>setIcao(e.target.value.replace(/[^a-zA-Z]/g,"").slice(0,4))} placeholder="ICAO code (e.g. EHAM)" aria-label="Filter by ICAO code" maxLength={4}/>
+    <Input value={icao} onChange={e=>setIcao(e.target.value.replace(/[^a-zA-Z]/g,"").slice(0,4))} placeholder="ICAO code (e.g. IRFD)" aria-label="Filter by ICAO code" maxLength={4}/>
     <Select value={category} onValueChange={setCategory}><SelectTrigger><SelectValue placeholder="Chart type"/></SelectTrigger><SelectContent><SelectItem value="all">All chart types</SelectItem>{categories.map(v=><SelectItem key={v} value={v}>{categoryLabel(v)}</SelectItem>)}</SelectContent></Select>
    </div>
    <div className="flex items-center justify-between gap-3"><span className="text-sm text-muted-foreground">{rows.length} matching charts</span>{hasFilters&&<Button type="button" variant="outline" size="sm" onClick={clear}>Clear filters</Button>}</div>
