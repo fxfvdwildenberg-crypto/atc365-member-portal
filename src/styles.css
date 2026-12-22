@@ -717,3 +717,44 @@
 .welcome-link span { color: oklch(0.55 0.018 255); font-size: .82rem; }
 .welcome-error { margin-top: 15px; padding: 11px 13px; border: 1px solid oklch(0.62 0.18 25 / 40%); border-radius: 8px; background: oklch(0.62 0.18 25 / 8%); color: oklch(0.55 0.18 25); font-size: .86rem; }
 @media (max-width: 680px) { .welcome-main { padding-top: 36px; } }
+
+
+/* Compact ATC365 top-bar dropdowns. */
+.topbar-dropdown { position: relative; display: flex; align-items: center; }
+.topbar-menu-trigger {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px;
+  padding: 0 13px; border: 1px solid oklch(1 0 0 / 18%); border-radius: 8px;
+  background: oklch(1 0 0 / 6%); color: white; font: inherit; font-size: .88rem;
+  font-weight: 650; cursor: pointer;
+}
+.topbar-menu-trigger:hover, .topbar-menu-trigger[aria-expanded="true"] { background: oklch(1 0 0 / 12%); }
+.topbar-chevron { display: inline-block; transition: transform 160ms ease; }
+.topbar-chevron.is-open { transform: rotate(180deg); }
+.profile-menu-trigger {
+  display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px;
+  padding: 2px; border: 1px solid oklch(1 0 0 / 25%); border-radius: 50%;
+  background: oklch(1 0 0 / 7%); cursor: pointer;
+}
+.profile-menu-trigger:hover, .profile-menu-trigger[aria-expanded="true"] { border-color: oklch(0.78 0.13 75 / 75%); }
+.topbar-dropdown-menu {
+  position: absolute; top: calc(100% + 10px); right: 0; z-index: 90;
+  display: grid; min-width: 220px; gap: 3px; padding: 7px;
+  border: 1px solid oklch(1 0 0 / 17%); border-radius: 10px;
+  background: oklch(0.11 0.03 255 / 98%);
+  box-shadow: 0 16px 38px oklch(0.02 0.02 255 / 48%);
+}
+.topbar-dropdown-menu a, .topbar-logout-item {
+  display: grid; width: 100%; gap: 3px; padding: 10px 12px;
+  border: 0; border-radius: 7px; background: transparent; color: white;
+  text-align: left; text-decoration: none; font: inherit; font-size: .87rem; cursor: pointer;
+}
+.topbar-dropdown-menu a:hover, .topbar-logout-item:hover { background: oklch(1 0 0 / 10%); }
+.topbar-dropdown-menu small { color: oklch(0.72 0.02 245); font-size: .72rem; }
+.profile-dropdown-menu { min-width: 172px; }
+.topbar-logout-item { color: #ff8b8b; }
+@media (max-width: 560px) {
+  .portal-nav-inner { gap: 8px; }
+  .portal-nav-actions { gap: 7px; }
+  .topbar-menu-trigger { min-height: 38px; padding-inline: 10px; font-size: .82rem; }
+  .topbar-dropdown-menu { min-width: 190px; }
+}
