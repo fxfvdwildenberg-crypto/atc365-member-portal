@@ -27,12 +27,22 @@ const countries = [
   "Canada", "Australia", "France", "Spain", "Other",
 ];
 
+const ROBLOX_CODE_STORAGE_KEY = "atc365-roblox-verification-code";
+
 function makeVerificationCode() {
-  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  const bytes = new Uint8Array(8);
-  if (typeof crypto !== "undefined" && crypto.getRandomValues) crypto.getRandomValues(bytes);
-  else for (let i = 0; i < bytes.length; i += 1) bytes[i] = Math.floor(Math.random() * 256);
-  return "ATC365-" + Array.from(bytes, (byte) => alphabet[byte % alphabet.length]).join("");
+  return String(Math.floor(1000 + Math.random() * 9000));
+}
+
+function getSavedVerificationCode() {
+  try {
+    const saved = window.localStorage.getItem(ROBLOX_CODE_STORAGE_KEY);
+    if (saved && /^\\d{4}$/.test(saved)) return saved;
+    const generated = makeVerificationCode();
+    window.localStorage.setItem(ROBLOX_CODE_STORAGE_KEY, generated);
+    return generated;
+  } catch {
+    return makeVerificationCode();
+  }
 }
 
 function WelcomePage() {
@@ -47,7 +57,7 @@ function WelcomePage() {
   const [robloxUsername, setRobloxUsername] = useState("");
   const [robloxBusy, setRobloxBusy] = useState(false);
   const [robloxMessage, setRobloxMessage] = useState("");
-  const [verificationCode, setVerificationCode] = useState(() => makeVerificationCode());
+  const [verificationCode, setVerificationCode] = useState(() => getSavedVerificationCode());
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -171,7 +181,7 @@ function WelcomePage() {
                 <span className="welcome-field-label">YOUR VERIFICATION CODE</span>
                 <strong className="welcome-atc-id select-all">{verificationCode}</strong>
                 <p className="welcome-hint">Copy this code into your Roblox profile's About section, save your profile, then return here.</p>
-                <button type="button" className="text-sm font-semibold text-blue-700 underline" onClick={() => { setVerificationCode(makeVerificationCode()); setRobloxMessage(""); }}>Generate a new code</button>
+                <button type="button" className="text-sm font-semibold text-blue-700 underline" onClick={() => { const nextCode = makeVerificationCode(); setVerificationCode(nextCode); try { window.localStorage.setItem(ROBLOX_CODE_STORAGE_KEY, nextCode); } catch { /* Storage may be unavailable; keep the code for this session. */ } setRobloxMessage(""); }}>Generate a new code</button>
               </div>
               <Button type="button" disabled={robloxBusy || !robloxUsername.trim()} onClick={() => void connectRoblox()}>
                 {robloxBusy ? "Verifying…" : "Verify Roblox account"}
