@@ -1,5 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { getMyMemberStats } from "@/lib/member-stats.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -16,6 +18,7 @@ type Profile = {
 };
 
 const SOCIALS = ["youtube", "roblox", "instagram", "x"] as const;
+type MemberStats = Awaited<ReturnType<typeof getMyMemberStats>>;
 
 export const Route = createFileRoute("/_authenticated/account")({
   head: () => ({ meta: [{ title: "Your account — ATC365" }] }),
@@ -23,6 +26,8 @@ export const Route = createFileRoute("/_authenticated/account")({
 });
 
 function AccountPage() {
+  const loadStats = useServerFn(getMyMemberStats);
+  const [stats, setStats] = useState<MemberStats | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [staffRole, setStaffRole] = useState("");
   const [displayName, setDisplayName] = useState("");
@@ -36,6 +41,7 @@ function AccountPage() {
 
   useEffect(() => {
     let active = true;
+    void loadStats({ data: {} }).then((result) => { if (active) setStats(result); }).catch((error) => console.error("[ATC365 profile] Stats could not be loaded:", error));
     async function load() {
       const { data: auth } = await supabase.auth.getUser();
       if (!auth.user) return;
@@ -55,7 +61,7 @@ function AccountPage() {
     }
     void load();
     return () => { active = false; };
-  }, []);
+  }, [loadStats]);
 
   async function signOut() {
     await supabase.auth.signOut();
@@ -100,6 +106,17 @@ function AccountPage() {
         <div className="account-identity">
           {profile.avatar_url ? <img src={profile.avatar_url} alt="" className="account-avatar" /> : <div className="account-avatar account-avatar-fallback">{profile.discord_username.slice(0,1).toUpperCase()}</div>}
           <div><h2>{profile.display_name || profile.discord_username} {profile.verified && <img src="/verified.svg" alt="Verified" className="profile-verified-icon" />} {staffRole === "owner" ? <span className="profile-role-tag">OWNER</span> : staffRole ? <span className="profile-role-tag">STAFF</span> : null}</h2><p>ATC365 ID · {profile.atc_id}</p></div>
+        </div>
+        <div className="mb-6 rounded-xl border border-white/10 bg-slate-950/60 p-5">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2"><h3 className="text-lg font-semibold">Your ATC365 statistics</h3><span className="text-xs text-white/50">Account activity</span></div>
+          {stats ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="rounded-lg bg-white/5 p-3"><strong className="block text-2xl tabular-nums">{stats.completedExams}</strong><span className="text-xs text-white/60">Exams completed</span></div>
+            <div className="rounded-lg bg-white/5 p-3"><strong className="block text-2xl tabular-nums">{stats.passedExams}</strong><span className="text-xs text-white/60">Exams passed</span></div>
+            <div className="rounded-lg bg-white/5 p-3"><strong className="block text-2xl tabular-nums">{stats.bestScore}%</strong><span className="text-xs text-white/60">Best exam score</span></div>
+            <div className="rounded-lg bg-white/5 p-3"><strong className="block text-2xl tabular-nums">{stats.points}</strong><span className="text-xs text-white/60">Reward points</span></div>
+          </div> : <p className="text-sm text-white/55">Loading statistics…</p>}
+          {stats && <p className="mt-4 text-xs text-white/50">Member since {new Date(stats.memberSince).toLocaleDateString()} · {stats.lastExamAt ? `Last exam: ${new Date(stats.lastExamAt).toLocaleDateString()}` : "No completed exams yet"}</p>}
+          <p className="mt-3 text-xs text-white/45">Flight hours and flight totals will appear once flight activity is recorded by the website.</p>
         </div>
         <div className="account-field">
           <label htmlFor="discord-username">Discord username</label>
