@@ -113,10 +113,10 @@ function AccountPage() {
             <div className="rounded-lg bg-white/5 p-3"><strong className="block text-2xl tabular-nums">{stats.completedExams}</strong><span className="text-xs text-white/60">Exams completed</span></div>
             <div className="rounded-lg bg-white/5 p-3"><strong className="block text-2xl tabular-nums">{stats.passedExams}</strong><span className="text-xs text-white/60">Exams passed</span></div>
             <div className="rounded-lg bg-white/5 p-3"><strong className="block text-2xl tabular-nums">{stats.bestScore}%</strong><span className="text-xs text-white/60">Best exam score</span></div>
-            <div className="rounded-lg bg-white/5 p-3"><strong className="block text-2xl tabular-nums">{stats.points}</strong><span className="text-xs text-white/60">Reward points</span></div>
+            <div className="rounded-lg bg-white/5 p-3"><strong className="block text-2xl tabular-nums">{stats.badgeCount}</strong><span className="text-xs text-white/60">Badges earned</span></div>
           </div> : <p className="text-sm text-white/55">Loading statistics…</p>}
           {stats && <p className="mt-4 text-xs text-white/50">Member since {new Date(stats.memberSince).toLocaleDateString()} · {stats.lastExamAt ? `Last exam: ${new Date(stats.lastExamAt).toLocaleDateString()}` : "No completed exams yet"}</p>}
-          <p className="mt-3 text-xs text-white/45">Flight hours and flight totals will appear once flight activity is recorded by the website.</p>
+          <div className="mt-4"><Link to="/badges" className="text-sm font-medium text-sky-300 hover:text-sky-200">View your badges →</Link></div>
         </div>
         <div className="account-field">
           <label htmlFor="discord-username">Discord username</label>
