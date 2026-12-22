@@ -1,5 +1,4 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
-import { ShieldCheck, UserPlus, BookOpen, ArrowRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/admin")({
@@ -14,19 +13,20 @@ export const Route = createFileRoute("/_authenticated/admin")({
 });
 
 const sections = [
-  { title: "Verify members", description: "Review members and manage verification badges.", to: "/admin/verify", icon: ShieldCheck },
-  { title: "Add staff", description: "Grant admin access to an existing ATC365 member.", to: "/admin/add", icon: UserPlus },
-  { title: "Documents", description: "Upload, view and manage ATC365 documents.", to: "/admin/documents", icon: BookOpen },
+  { title: "Verify members", description: "Review members and manage verification badges.", to: "/admin/verify" },
+  { title: "Add staff", description: "Grant admin access to an existing ATC365 member.", to: "/admin/add" },
+  { title: "Documents", description: "Upload, view and manage ATC365 documents.", to: "/admin/documents" },
 ];
 
 function StaffDashboard() {
-  return <main className="portal-main account-main">
-    <div className="account-heading"><div><h1>Staff</h1><p>ATC365 staff workspace</p></div><span className="profile-role-tag">STAFF</span></div>
-    <section className="portal-dashboard-grid">
-      {sections.map(({ title, description, to, icon: Icon }) => <Link key={to} to={to as any} className="portal-card group">
-        <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary"><Icon className="h-5 w-5" /></div>
-        <h2 className="text-lg font-semibold">{title}</h2><p className="mt-1 text-sm text-muted-foreground">{description}</p>
-        <div className="mt-5 flex items-center gap-2 text-sm font-medium text-primary">Open page <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></div>
+  return <main className="portal-main elibrary-main">
+    <section className="elibrary-heading"><h1>Staff</h1><p>Manage ATC365 members, staff access and documents.</p></section>
+    <section className="elibrary-grid" aria-label="Staff pages">
+      {sections.map(({ title, description, to }) => <Link key={to} to={to as any} className="portal-card elibrary-card">
+        <div className="elibrary-card-content">
+          <h2>{title}</h2><p>{description}</p>
+          <div className="elibrary-card-footer"><span>Staff management</span><span className="elibrary-download">Open page</span></div>
+        </div>
       </Link>)}
     </section>
   </main>;
