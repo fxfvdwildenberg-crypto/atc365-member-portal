@@ -2,7 +2,7 @@ import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-ro
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
-import { beginRobloxOAuth, completeRobloxOAuth } from "@/lib/roblox.oauth.functions";
+import { verifyAndLinkRoblox } from "@/lib/roblox.functions";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/welcome")({
@@ -27,10 +27,9 @@ const countries = [
   "Canada", "Australia", "France", "Spain", "Other",
 ];
 
-function WelcomePage() {
+function makeVerificationCode() {\n  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";\n  const bytes = new Uint8Array(8);\n  if (typeof crypto !== "undefined" && crypto.getRandomValues) crypto.getRandomValues(bytes);\n  else for (let i = 0; i < bytes.length; i += 1) bytes[i] = Math.floor(Math.random() * 256);\n  return "ATC365-" + Array.from(bytes, (byte) => alphabet[byte % alphabet.length]).join("");\n}\n\nfunction WelcomePage() {
   const navigate = useNavigate();
-  const startRobloxOAuth = useServerFn(beginRobloxOAuth);
-  const finishRobloxOAuth = useServerFn(completeRobloxOAuth);
+  const verifyRoblox = useServerFn(verifyAndLinkRoblox);
   const [step, setStep] = useState(0);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -40,6 +39,7 @@ function WelcomePage() {
   const [robloxUsername, setRobloxUsername] = useState("");
   const [robloxBusy, setRobloxBusy] = useState(false);
   const [robloxMessage, setRobloxMessage] = useState("");
+  const [verificationCode, setVerificationCode] = useState(() => makeVerificationCode());
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -64,40 +64,21 @@ function WelcomePage() {
     return () => { active = false; };
   }, []);
 
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const code = params.get("code");
-    const state = params.get("state");
-    const oauthError = params.get("error");
-    if (oauthError) {
-      setRobloxMessage("Roblox connection was cancelled or declined. You can try again.");
-      window.history.replaceState({}, "", window.location.pathname);
+  async function connectRoblox() {
+    const username = robloxUsername.trim();
+    if (!username) {
+      setRobloxMessage("Enter your Roblox username first.");
       return;
     }
-    if (!code || !state) return;
-
-    window.history.replaceState({}, "", window.location.pathname);
     setRobloxBusy(true);
-    setRobloxMessage("Finishing your Roblox connection…");
-    void finishRobloxOAuth({ data: { code, state } })
-      .then((result) => {
-        setRobloxUsername(result.username);
-        setRobloxMessage(`Roblox account @${result.username} connected successfully.`);
-      })
-      .catch((err) => {
-        setRobloxMessage(err instanceof Error ? err.message : "Could not connect your Roblox account. Please try again.");
-      })
-      .finally(() => setRobloxBusy(false));
-  }, [finishRobloxOAuth]);
-
-  async function connectRoblox() {
-    setRobloxBusy(true);
-    setRobloxMessage("");
+    setRobloxMessage("Checking your Roblox profile…");
     try {
-      const result = await startRobloxOAuth({ data: {} });
-      window.location.assign(result.authorizationUrl);
+      const result = await verifyRoblox({ data: { username, verificationCode } });
+      setRobloxUsername(result.username);
+      setRobloxMessage(`Roblox account @${result.username} connected successfully.`);
     } catch (err) {
-      setRobloxMessage(err instanceof Error ? err.message : "Could not start Roblox connection.");
+      setRobloxMessage(err instanceof Error ? err.message : "Could not verify your Roblox account. Please try again.");
+    } finally {
       setRobloxBusy(false);
     }
   }
@@ -169,13 +150,23 @@ function WelcomePage() {
           </div>}
 
           {step === 2 && <div className="mt-6 space-y-5">
-            {robloxUsername ? <div className="welcome-info">
+            {robloxUsername && robloxMessage.includes("connected successfully") ? <div className="welcome-info">
               <strong>Roblox account connected</strong>
               <p className="welcome-copy mt-1">@{robloxUsername}</p>
             </div> : <div className="space-y-4">
-              <p className="welcome-copy">Connect your Roblox account to show your username on your ATC365 profile. You'll securely sign in on Roblox and approve the connection. ATC365 never asks for your Roblox password.</p>
-              <Button type="button" disabled={robloxBusy} onClick={() => void connectRoblox()}>
-                {robloxBusy ? "Connecting…" : "Connect with Roblox"}
+              <p className="welcome-copy">Enter your Roblox username. We'll give you a one-time code to put in the About section of your Roblox profile. Once it is saved, ATC365 can verify that you own the account.</p>
+              <div className="grid gap-2">
+                <label htmlFor="roblox-username" className="welcome-label">Roblox username</label>
+                <input id="roblox-username" name="roblox-username" type="text" autoComplete="off" spellCheck={false} value={robloxUsername} onChange={(event) => { setRobloxUsername(event.target.value); setRobloxMessage(""); }} placeholder="Enter your Roblox username" className="welcome-select" disabled={robloxBusy} />
+              </div>
+              <div className="welcome-info space-y-2">
+                <span className="welcome-field-label">YOUR VERIFICATION CODE</span>
+                <strong className="welcome-atc-id select-all">{verificationCode}</strong>
+                <p className="welcome-hint">Copy this code into your Roblox profile's About section, save your profile, then return here.</p>
+                <button type="button" className="text-sm font-semibold text-blue-700 underline" onClick={() => { setVerificationCode(makeVerificationCode()); setRobloxMessage(""); }}>Generate a new code</button>
+              </div>
+              <Button type="button" disabled={robloxBusy || !robloxUsername.trim()} onClick={() => void connectRoblox()}>
+                {robloxBusy ? "Verifying…" : "Verify Roblox account"}
               </Button>
             </div>}
             {robloxMessage && <p role="status" className="welcome-hint">{robloxMessage}</p>}
