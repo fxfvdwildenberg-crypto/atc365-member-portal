@@ -34,7 +34,13 @@ function ChartsPage(){
    </div>
    <div className="flex items-center justify-between gap-3"><span className="text-sm text-muted-foreground">{rows.length} matching charts</span>{hasFilters&&<Button type="button" variant="outline" size="sm" onClick={clear}>Clear filters</Button>}</div>
   </section>
-  {isLoading||customQuery.isLoading?<p className="elibrary-status">Loading charts…</p>:isError||customQuery.isError||data?.ok===false?<p className="elibrary-status" role="alert">Charts could not be loaded. Please try again.</p>:rows.length===0?<p className="elibrary-status">No charts match your filters. Try changing or clearing your filters.</p>:
+  {isLoading||customQuery.isLoading?<p className="elibrary-status">Loading charts…</p>:null}
+  {((isError||data?.ok===false)||(customQuery.isError))&&<div className="elibrary-status" role="alert">
+    <p>Some charts could not be loaded.</p>
+    {isError||data?.ok===false?<p>AeroNav: {data?.error??"The AeroNav request failed. Check the server logs."}</p>:null}
+    {customQuery.isError?<p>Custom charts (Supabase): {(customQuery.error as Error)?.message??"Database request failed."}</p>:null}
+  </div>}
+  {!isLoading&&!customQuery.isLoading&&rows.length===0?<p className="elibrary-status">No charts are currently available. Check the error above, or try refreshing.</p>:
    grouped.map(([key,list])=><section className="space-y-3" key={key}><h2 className="text-lg font-semibold">{key}</h2><div className="elibrary-grid">{list.map(r=><article className="portal-card elibrary-card" key={r.icao+r.chart.id}><div className="elibrary-card-content"><h2>{r.chart.title}</h2><p>{categoryLabel(r.chart.category)} · {r.chart.id}</p><div className="elibrary-card-footer"><span>{r.icao}</span><a className="elibrary-download" href={r.chart.viewLink} target="_blank" rel="noreferrer">Open chart</a></div></div></article>)}</div></section>)
   }
   {!isLoading&&<div className="text-right"><Button variant="outline" size="sm" onClick={()=>void refetch()} disabled={isFetching}>{isFetching?"Refreshing…":"Refresh charts"}</Button></div>}
