@@ -1,3 +1,7 @@
+# Current work
+
+- [ ] Finish the Roblox bio-link check: apply the pending profile-fields migration and run the signed-in flow once the hosted database is resumed.
+
 # ATC365 exam
 
 - [ ] Add the private question bank and per-user exam attempt storage.

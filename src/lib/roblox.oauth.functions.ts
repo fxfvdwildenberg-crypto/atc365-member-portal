@@ -15,8 +15,8 @@ function randomToken(length: number): string {
 }
 
 function getOAuthConfig() {
-  const clientId = process.env.ROBLOX_CLIENT_ID;
-  const redirectUri = process.env.ROBLOX_REDIRECT_URI;
+  const clientId = process.env["ROBLOX_CLIENT_ID"];
+  const redirectUri = process.env["ROBLOX_REDIRECT_URI"];
   if (!clientId || !redirectUri) {
     throw new Error("Roblox OAuth is not configured. Ask an ATC365 administrator to add the Roblox OAuth settings in Vercel.");
   }

@@ -1,10 +1,16 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { randomInt } from "node:crypto";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { robloxBioContainsVerificationCode } from "@/lib/roblox-verification";
 
 type RobloxUser = { id: number; name: string; displayName?: string };
 type RobloxFriendsResponse = { data?: RobloxUser[]; nextPageCursor?: string | null };
+
+function generateRobloxVerificationCode(): string {
+  const values = new Uint32Array(1);
+  crypto.getRandomValues(values);
+  return String(1000 + ((values[0] ?? 0) % 9000));
+}
 
 async function resolveRobloxUser(username: string): Promise<RobloxUser> {
   const response = await fetch("https://users.roblox.com/v1/usernames/users", {
@@ -42,7 +48,7 @@ export const getOrCreateRobloxVerificationCode = createServerFn({ method: "POST"
       return { code: profile.roblox_verification_code, username: robloxUser.name };
     }
     for (let attempt = 0; attempt < 12; attempt += 1) {
-      const code = String(randomInt(1000, 10000));
+      const code = generateRobloxVerificationCode();
       const { data: saved, error: saveError } = await supabaseAdmin.from("profiles")
         .update({ roblox_verification_code: code, pending_roblox_username: robloxUser.name, pending_roblox_user_id: robloxUser.id })
         .eq("id", userId).select("roblox_verification_code").maybeSingle();
@@ -66,26 +72,47 @@ export const verifyAndLinkRoblox = createServerFn({ method: "POST" })
         profile.pending_roblox_username?.toLowerCase() !== robloxUser.name.toLowerCase()) {
       throw new Error("Generate a verification code for this Roblox username first.");
     }
-    const profileUrl = new URL("https://users.roblox.com/v1/users/" + robloxUser.id);
-    // Avoid a stale cached profile response after the user edits their Roblox About section.
-    profileUrl.searchParams.set("_atc365", String(Date.now()));
-    const response = await fetch(profileUrl, {
-      cache: "no-store",
-      headers: { "Accept": "application/json", "Cache-Control": "no-cache", "Pragma": "no-cache" },
-      signal: AbortSignal.timeout(10000),
-    });
-    if (!response.ok) throw new Error("Roblox profile description could not be checked. Please try again later.");
-    const description = await response.json() as { description?: string };
-    if (!description.description?.includes(profile.roblox_verification_code)) {
-      throw new Error("Verification code not found in your Roblox About section. Add the saved 4-digit code and try again.");
+    const robloxApiKey = process.env["ROBLOX_API_KEY"];
+    if (!robloxApiKey) {
+      throw new Error("Roblox verification is not configured yet. Please contact an ATC365 administrator.");
     }
-    const { data: profiles, error: lookupError } = await supabaseAdmin.from("profiles").select("id,roblox_username,roblox_user_id");
+
+    // Roblox removed bios from the public legacy endpoint. Open Cloud returns the
+    // user's current About text as `about` when their bio visibility allows it.
+    const response = await fetch(`https://apis.roblox.com/cloud/v2/users/${robloxUser.id}`, {
+      cache: "no-store",
+      headers: { "Accept": "application/json", "x-api-key": robloxApiKey },
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!response.ok) {
+      console.error("[ATC365 Roblox] Profile verification returned:", response.status);
+      if (response.status === 401 || response.status === 403) {
+        throw new Error("Roblox verification is not configured correctly. Please contact an ATC365 administrator.");
+      }
+      throw new Error("Your Roblox bio could not be checked. Please try again later.");
+    }
+    const robloxProfile = await response.json() as { about?: string | null };
+    if (!robloxBioContainsVerificationCode(robloxProfile.about, profile.roblox_verification_code)) {
+      throw new Error("Verification code not found in your Roblox About section. Add the saved 4-digit code, make your bio visible to everyone, and try again.");
+    }
+
+    const { data: duplicates, error: lookupError } = await supabaseAdmin.from("profiles")
+      .select("id")
+      .or(`roblox_user_id.eq.${robloxUser.id},roblox_username.ilike.${robloxUser.name}`)
+      .neq("id", userId)
+      .limit(1);
     if (lookupError) throw new Error("Roblox account linking is temporarily unavailable.");
-    const duplicate = (profiles ?? []).find((item) => item.id !== userId &&
-      (item.roblox_user_id === robloxUser.id || item.roblox_username?.toLowerCase() === robloxUser.name.toLowerCase()));
-    if (duplicate) throw new Error("This Roblox account is already linked to another ATC365 account.");
+    if (duplicates?.length) throw new Error("This Roblox account is already linked to another ATC365 account.");
+
     const { error: updateError } = await supabaseAdmin.from("profiles")
-      .update({ roblox_username: robloxUser.name, roblox_user_id: robloxUser.id }).eq("id", userId);
+      .update({
+        roblox_username: robloxUser.name,
+        roblox_user_id: robloxUser.id,
+        roblox_verification_code: null,
+        pending_roblox_username: null,
+        pending_roblox_user_id: null,
+      })
+      .eq("id", userId);
     if (updateError) throw new Error("Your Roblox account could not be saved. Please try again.");
     return { username: robloxUser.name, displayName: robloxUser.displayName ?? robloxUser.name, userId: robloxUser.id,
       avatarUrl: "https://www.roblox.com/headshot-thumbnail/image?userId=" + robloxUser.id + "&width=150&height=150&format=png" };
@@ -113,7 +140,7 @@ export const getMyRobloxAtc365Friends = createServerFn({ method: "GET" })
         .eq("id", userId);
       if (idSaveError) throw new Error("Your Roblox account ID could not be saved. Please relink your Roblox account.");
     }
-    const robloxApiKey = process.env.ROBLOX_API_KEY;
+    const robloxApiKey = process.env["ROBLOX_API_KEY"];
     if (!robloxApiKey) {
       throw new Error("Roblox API is not configured yet. Please contact an ATC365 administrator.");
     }
@@ -133,7 +160,7 @@ export const getMyRobloxAtc365Friends = createServerFn({ method: "GET" })
       });
       if (!friendsResponse.ok) {
         console.error("[ATC365 Roblox] Friends API returned:", friendsResponse.status);
-        throw new Error("Roblox friends could not be loaded. Check the API key permissions in Vercel.");
+        throw new Error("Roblox friends could not be loaded. Check the Roblox API key permissions.");
       }
 
       const friendsPayload = await friendsResponse.json() as RobloxFriendsResponse;
