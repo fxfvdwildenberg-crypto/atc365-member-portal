@@ -43,7 +43,7 @@ export const getMyMemberStats = createServerFn({ method: "GET" })
   });
 
 export const getPublicMemberStats = createServerFn({ method: "GET" })
-  .inputValidator((data) => z.object({ atcId: z.string().regex(/^ATC\\d{6}$/) }).parse(data))
+  .inputValidator((data) => z.object({ atcId: z.string().regex(/^ATC\d{6}$/) }).parse(data))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: profile, error: profileError } = await supabaseAdmin
