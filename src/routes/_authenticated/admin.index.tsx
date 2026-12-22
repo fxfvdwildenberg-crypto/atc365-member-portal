@@ -9,6 +9,7 @@ const sections = [
   { title: "Verify members", description: "Review members and manage verification badges.", to: "/admin/verify" },
   { title: "Add staff", description: "Grant admin access to an existing ATC365 member.", to: "/admin/add" },
   { title: "Documents", description: "Upload, view and manage ATC365 documents.", to: "/admin/documents" },
+  { title: "Manage charts", description: "Add and remove airport charts in the Charts library.", to: "/admin/charts" },
 ];
 
 function StaffDashboard() {
