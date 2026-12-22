@@ -215,7 +215,7 @@ function AtcExamPage() {
           </div>
         </section>
       )}
-      {error && <p role="alert" className="mt-5 rounded-lg border border-rose-400/30 bg-rose-950/30 p-3 text-sm text-rose-200">{error}</p>}
+      {error && <p role="alert" className="mt-5 rounded-lg border border-rose-500/30 bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}
       </div>
     </main>
   );
