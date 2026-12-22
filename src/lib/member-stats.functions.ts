@@ -41,7 +41,6 @@ export const getMyMemberStats = createServerFn({ method: "GET" })
       lastExamAt: completed[0]?.submitted_at ?? null,
       memberSince: profile.created_at,
       verified: profile.verified,
-      robloxUsername: profile.roblox_username || null,
       staffRole,
       badgeCount,
     };
@@ -82,6 +81,7 @@ export const getPublicMemberStats = createServerFn({ method: "GET" })
       lastExamAt: completed[0]?.submitted_at ?? null,
       memberSince: profile.created_at,
       verified: profile.verified,
+      robloxUsername: profile.roblox_username || null,
       staffRole,
       badgeCount,
     };
