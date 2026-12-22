@@ -95,6 +95,7 @@ export const startAtcExam = createServerFn({ method: "POST" })
     const expiresAt = new Date(Date.now() + 45 * 60 * 1000).toISOString();
     const { data: attempt, error: attemptError } = await supabaseAdmin.from("exam_attempts").insert({
       user_id: context.userId as string,
+      exam_type: "atc",
       expires_at: expiresAt,
       question_count: 30,
       pass_mark: 80,
