@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { getMyMemberStats } from "@/lib/member-stats.functions";
@@ -52,7 +52,6 @@ function AccountPage() {
   const [robloxMessage, setRobloxMessage] = useState("");
   const [robloxFriends, setRobloxFriends] = useState<RobloxAtc365Friends | null>(null);
   const [robloxFriendsLoading, setRobloxFriendsLoading] = useState(false);
-  const navigate = useNavigate();
 
   useEffect(() => {
     let active = true;
@@ -85,11 +84,6 @@ function AccountPage() {
     void load();
     return () => { active = false; };
   }, [loadStats]);
-
-  async function signOut() {
-    await supabase.auth.signOut();
-    navigate({ to: "/login", replace: true });
-  }
 
   async function shareProfile() {
     if (!profile) return;
@@ -252,7 +246,6 @@ function AccountPage() {
           <Button type="submit" disabled={saving}>{saving ? "Saving…" : "Save changes"}</Button>
           {message && <p role="status" className="account-message">{message}</p>}
         </div>
-        <div className="account-logout"><Button type="button" variant="outline" className="logout-button" onClick={signOut}>Log out</Button></div>
       </form>
     </main>
   );
