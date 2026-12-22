@@ -14,7 +14,6 @@ type Profile = {
   display_name: string | null;
   avatar_url: string | null;
   bio: string;
-  social_links: Record<string, string> | null;
   verified: boolean;
   roblox_username: string;
   roblox_verification_code: string | null;
@@ -23,7 +22,6 @@ type Profile = {
 
 type RobloxAtc365Friends = Awaited<ReturnType<typeof getMyRobloxAtc365Friends>>;
 
-const SOCIALS = ["youtube", "roblox", "instagram", "x"] as const;
 type MemberStats = Awaited<ReturnType<typeof getMyMemberStats>>;
 
 export const Route = createFileRoute("/_authenticated/account")({
@@ -41,7 +39,6 @@ function AccountPage() {
   const [staffRole, setStaffRole] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [bio, setBio] = useState("");
-  const [links, setLinks] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
@@ -69,7 +66,6 @@ function AccountPage() {
         setProfile(p);
         setDisplayName(p.display_name ?? p.discord_username);
         setBio(p.bio ?? "");
-        setLinks(p.social_links ?? {});
         setRobloxInput(p.roblox_username || p.pending_roblox_username || "");
         setRobloxCode(p.roblox_verification_code || "");
         if (p.roblox_username) {
@@ -151,11 +147,8 @@ function AccountPage() {
     event.preventDefault();
     if (!profile) return;
     setSaving(true); setMessage("");
-    const social_links = Object.fromEntries(
-      Object.entries(links).map(([key, value]) => [key, value.trim()]).filter(([, value]) => value)
-    );
     const { error } = await supabase.from("profiles")
-      .update({ display_name: displayName.trim(), bio: bio.trim(), social_links })
+      .update({ display_name: displayName.trim(), bio: bio.trim() })
       .eq("atc_id", profile.atc_id);
     setSaving(false);
     setMessage(error ? error.message : "Profile saved.");
@@ -175,22 +168,22 @@ function AccountPage() {
           {profile.avatar_url ? <img src={profile.avatar_url} alt="" className="account-avatar" /> : <div className="account-avatar account-avatar-fallback">{profile.discord_username.slice(0,1).toUpperCase()}</div>}
           <div><h2>{profile.display_name || profile.discord_username} {profile.verified && <img src="/verified.svg" alt="Verified" className="profile-verified-icon" />} {staffRole === "owner" ? <span className="profile-role-tag">OWNER</span> : staffRole ? <span className="profile-role-tag">STAFF</span> : null}</h2><p>ATC365 ID · {profile.atc_id}</p></div>
         </div>
-        <div className="mb-6 rounded-xl border border-white/10 bg-slate-950/60 p-5">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2"><h3 className="text-lg font-semibold">Your ATC365 statistics</h3><span className="text-xs text-white/50">Account activity</span></div>
+        <div className="account-info-panel mb-6">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2"><h3 className="text-lg font-semibold">Your ATC365 statistics</h3><span className="account-muted">Account activity</span></div>
           {stats ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-lg bg-white/5 p-3"><strong className="block text-2xl tabular-nums">{stats.completedExams}</strong><span className="text-xs text-white/60">Exams completed</span></div>
+            <div className="account-stat-tile"><strong className="block text-2xl tabular-nums">{stats.completedExams}</strong><span className="account-muted">Exams completed</span></div>
             <div className="rounded-lg bg-white/5 p-3"><strong className="block text-2xl tabular-nums">{stats.passedExams}</strong><span className="text-xs text-white/60">Exams passed</span></div>
             <div className="rounded-lg bg-white/5 p-3"><strong className="block text-2xl tabular-nums">{stats.bestScore}%</strong><span className="text-xs text-white/60">Best exam score</span></div>
             <div className="rounded-lg bg-white/5 p-3"><strong className="block text-2xl tabular-nums">{stats.badgeCount}</strong><span className="text-xs text-white/60">Badges earned</span></div>
-          </div> : <p className="text-sm text-white/55">Loading statistics…</p>}
+          </div> : <p className="account-muted">Loading statistics…</p>}
           {stats && <p className="mt-4 text-xs text-white/50">Member since {new Date(stats.memberSince).toLocaleDateString()} · {stats.lastExamAt ? `Last exam: ${new Date(stats.lastExamAt).toLocaleDateString()}` : "No completed exams yet"}</p>}
-          <div className="mt-4"><Link to="/badges" className="text-sm font-medium text-sky-300 hover:text-sky-200">View your badges →</Link></div>
+          <div className="mt-4"><Link to="/badges" className="account-inline-link">View your badges →</Link></div>
         </div>
         <div className="account-field">
           <label htmlFor="discord-username">Discord username</label>
           <Input id="discord-username" value={profile.discord_username} readOnly />
         </div>
-        <section className="mb-6 rounded-xl border border-white/10 bg-slate-950/60 p-5">
+        <section className="account-info-panel mb-6">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-lg font-semibold">Roblox account</h3>
             {profile.roblox_username && <span className="rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs text-emerald-300">Connected</span>}
@@ -219,11 +212,11 @@ function AccountPage() {
           )}
           {robloxMessage && <p role="status" className="mt-3 text-sm text-white/65">{robloxMessage}</p>}
           {profile.roblox_username && (
-            <div className="mt-5 border-t border-white/10 pt-4">
+            <div className="account-friends-section mt-5 pt-4">
               <div className="mb-3 flex items-center justify-between gap-2"><h4 className="font-semibold">Roblox friends on ATC365</h4>{robloxFriends?.connected && <span className="text-xs text-white/50">{robloxFriends.friends.length} matched</span>}</div>
               {robloxFriendsLoading ? <p className="text-sm text-white/55">Checking your Roblox friends…</p> :
                 robloxFriends?.connected && robloxFriends.friends.length > 0 ? (
-                  <div className="space-y-2">{robloxFriends.friends.map((friend) => <div key={friend.atcId} className="flex items-center justify-between gap-3 rounded-lg bg-white/5 px-3 py-2"><div className="min-w-0"><p className="truncate text-sm font-medium">{friend.displayName || friend.discordUsername}</p><p className="truncate text-xs text-white/50">Roblox: {friend.robloxUsername} · {friend.atcId}</p></div><Link className="shrink-0 text-xs text-sky-300 hover:text-sky-200" to="/u/$atcId" params={{ atcId: friend.atcId }}>Profile</Link></div>)}</div>
+                  <div className="space-y-2">{robloxFriends.friends.map((friend) => <div key={friend.atcId} className="account-friend-row flex items-center justify-between gap-3 rounded-lg px-3 py-2"><div className="min-w-0"><p className="truncate text-sm font-medium">{friend.displayName || friend.discordUsername}</p><p className="truncate text-xs text-white/50">Roblox: {friend.robloxUsername} · {friend.atcId}</p></div><Link className="shrink-0 text-xs text-sky-300 hover:text-sky-200" to="/u/$atcId" params={{ atcId: friend.atcId }}>Profile</Link></div>)}</div>
                 ) : robloxFriends?.connected ? <p className="text-sm text-white/55">None of your Roblox friends are linked to ATC365 yet.</p> : <p className="text-sm text-white/55">Connect your Roblox account to find ATC365 friends.</p>}
             </div>
           )}
@@ -235,12 +228,6 @@ function AccountPage() {
         <div className="account-field">
           <label htmlFor="bio">Bio</label>
           <Textarea id="bio" value={bio} maxLength={300} rows={4} onChange={(e) => setBio(e.target.value)} />
-        </div>
-        <div className="account-field">
-          <label>Social media links</label>
-          <div className="account-social-grid">
-            {SOCIALS.map((social) => <div key={social}><label htmlFor={social}>{social.charAt(0).toUpperCase() + social.slice(1)}</label><Input id={social} type="url" placeholder="https://…" value={links[social] ?? ""} onChange={(e) => setLinks((current) => ({ ...current, [social]: e.target.value }))} /></div>) }
-          </div>
         </div>
         <div className="account-actions">
           <Button type="submit" disabled={saving}>{saving ? "Saving…" : "Save changes"}</Button>
