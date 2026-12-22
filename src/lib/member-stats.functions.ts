@@ -23,15 +23,20 @@ export const getMyMemberStats = createServerFn({ method: "GET" })
         supabaseAdmin.from("staff_access").select("role").eq("user_id", userId).maybeSingle(),
       ]);
 
-    if (profileError || attemptsError || staffError || !profile) {
-      console.error("[ATC365 stats] Could not load member statistics:", profileError ?? attemptsError);
-      throw new Error("Your member statistics could not be loaded.");
+    if (profileError || !profile) {
+      console.error("[ATC365 stats] Could not load member profile:", profileError);
+      throw new Error("Your member profile could not be loaded. Please try again later.");
     }
 
-    const completed = attempts ?? [];
+    // Exam history and staff access are optional badge sources. If either table
+    // is not available yet, keep the rest of the badge collection usable.
+    if (attemptsError) console.error("[ATC365 stats] Could not load exam history:", attemptsError);
+    if (staffError) console.error("[ATC365 stats] Could not load staff access:", staffError);
+
+    const completed = attemptsError ? [] : (attempts ?? []);
     const passed = completed.filter((attempt) => attempt.passed === true);
     const bestScore = completed.reduce((best, attempt) => Math.max(best, attempt.score ?? 0), 0);
-    const staffRole = staffAccess?.role ?? null;
+    const staffRole = staffError ? null : (staffAccess?.role ?? null);
     const badgeCount = Number(Boolean(profile.verified)) + Number(Boolean(staffRole)) + Number(passed.length > 0) + Number(completed.length > 0) + Number(bestScore >= 100) + Number(completed.length >= 5);
 
     return {
@@ -47,7 +52,7 @@ export const getMyMemberStats = createServerFn({ method: "GET" })
   });
 
 export const getPublicMemberStats = createServerFn({ method: "GET" })
-  .inputValidator((data) => z.object({ atcId: z.string().regex(/^ATC\d{6}$/) }).parse(data))
+  .inputValidator((data) => z.object({ atcId: z.string().regex(/^ATC\\d{6}$/) }).parse(data))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: profile, error: profileError } = await supabaseAdmin
@@ -67,11 +72,12 @@ export const getPublicMemberStats = createServerFn({ method: "GET" })
       supabaseAdmin.from("staff_access").select("role").eq("user_id", profile.id).maybeSingle(),
     ]);
 
-    if (attemptsError || staffError) throw new Error("Member statistics could not be loaded.");
-    const completed = attempts ?? [];
+    if (attemptsError) console.error("[ATC365 stats] Could not load public exam history:", attemptsError);
+    if (staffError) console.error("[ATC365 stats] Could not load public staff access:", staffError);
+    const completed = attemptsError ? [] : (attempts ?? []);
     const passed = completed.filter((attempt) => attempt.passed === true);
     const bestScore = completed.reduce((best, attempt) => Math.max(best, attempt.score ?? 0), 0);
-    const staffRole = staffAccess?.role ?? null;
+    const staffRole = staffError ? null : (staffAccess?.role ?? null);
     const badgeCount = Number(Boolean(profile.verified)) + Number(Boolean(staffRole)) + Number(passed.length > 0) + Number(completed.length > 0) + Number(bestScore >= 100) + Number(completed.length >= 5);
 
     return {
