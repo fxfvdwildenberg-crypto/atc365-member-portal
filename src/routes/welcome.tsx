@@ -2,7 +2,7 @@ import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-ro
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
-import { verifyAndLinkRoblox } from "@/lib/roblox.functions";
+import { getOrCreateRobloxVerificationCode, verifyAndLinkRoblox } from "@/lib/roblox.functions";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/welcome")({
@@ -27,27 +27,10 @@ const countries = [
   "Canada", "Australia", "France", "Spain", "Other",
 ];
 
-const ROBLOX_CODE_STORAGE_KEY = "atc365-roblox-verification-code";
-
-function makeVerificationCode() {
-  return String(Math.floor(1000 + Math.random() * 9000));
-}
-
-function getSavedVerificationCode() {
-  try {
-    const saved = window.localStorage.getItem(ROBLOX_CODE_STORAGE_KEY);
-    if (saved && /^\\d{4}$/.test(saved)) return saved;
-    const generated = makeVerificationCode();
-    window.localStorage.setItem(ROBLOX_CODE_STORAGE_KEY, generated);
-    return generated;
-  } catch {
-    return makeVerificationCode();
-  }
-}
-
 function WelcomePage() {
   const navigate = useNavigate();
   const verifyRoblox = useServerFn(verifyAndLinkRoblox);
+  const getRobloxCode = useServerFn(getOrCreateRobloxVerificationCode);
   const [step, setStep] = useState(0);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -57,7 +40,7 @@ function WelcomePage() {
   const [robloxUsername, setRobloxUsername] = useState("");
   const [robloxBusy, setRobloxBusy] = useState(false);
   const [robloxMessage, setRobloxMessage] = useState("");
-  const [verificationCode, setVerificationCode] = useState(() => getSavedVerificationCode());
+  const [verificationCode, setVerificationCode] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -66,7 +49,7 @@ function WelcomePage() {
       const { data: auth } = await supabase.auth.getUser();
       if (!auth.user) { if (active) setLoading(false); return; }
       const { data: profile, error: profileError } = await supabase.from("profiles")
-        .select("atc_id,discord_username,country,roblox_username")
+        .select("atc_id,discord_username,country,roblox_username,roblox_verification_code,pending_roblox_username,pending_roblox_user_id")
         .eq("id", auth.user.id).maybeSingle();
       if (!active) return;
       if (profileError) setError("Your profile could not be loaded. Please refresh the page.");
@@ -74,7 +57,8 @@ function WelcomePage() {
         setAtcId(profile.atc_id);
         setDiscordName(profile.discord_username || auth.user.email || "your Discord account");
         setCountry(profile.country || "Netherlands");
-        setRobloxUsername(profile.roblox_username || "");
+        setRobloxUsername(profile.roblox_username || profile.pending_roblox_username || "");
+        setVerificationCode(profile.roblox_verification_code || "");
       }
       setLoading(false);
     }
@@ -82,6 +66,20 @@ function WelcomePage() {
     return () => { active = false; };
   }, []);
 
+  async function loadRobloxCode(forceNew = false) {
+    const username = robloxUsername.trim();
+    if (!username) { setRobloxMessage("Enter your Roblox username first."); return; }
+    setRobloxBusy(true);
+    setRobloxMessage("Saving your permanent verification code…");
+    try {
+      const result = await getRobloxCode({ data: { username, forceNew } });
+      setVerificationCode(result.code);
+      setRobloxUsername(result.username);
+      setRobloxMessage("Your code is saved to your ATC365 account.");
+    } catch (err) {
+      setRobloxMessage(err instanceof Error ? err.message : "Could not create your verification code.");
+    } finally { setRobloxBusy(false); }
+  }
   async function connectRoblox() {
     const username = robloxUsername.trim();
     if (!username) {
@@ -91,7 +89,7 @@ function WelcomePage() {
     setRobloxBusy(true);
     setRobloxMessage("Checking your Roblox profile…");
     try {
-      const result = await verifyRoblox({ data: { username, verificationCode } });
+      const result = await verifyRoblox({ data: { username } });
       setRobloxUsername(result.username);
       setRobloxMessage(`Roblox account @${result.username} connected successfully.`);
     } catch (err) {
@@ -175,15 +173,15 @@ function WelcomePage() {
               <p className="welcome-copy">Enter your Roblox username. We'll give you a one-time code to put in the About section of your Roblox profile. Once it is saved, ATC365 can verify that you own the account.</p>
               <div className="grid gap-2">
                 <label htmlFor="roblox-username" className="welcome-label">Roblox username</label>
-                <input id="roblox-username" name="roblox-username" type="text" autoComplete="off" spellCheck={false} value={robloxUsername} onChange={(event) => { setRobloxUsername(event.target.value); setRobloxMessage(""); }} placeholder="Enter your Roblox username" className="welcome-select" disabled={robloxBusy} />
+                <input id="roblox-username" name="roblox-username" type="text" autoComplete="off" spellCheck={false} value={robloxUsername} onChange={(event) => { setRobloxUsername(event.target.value); setVerificationCode(""); setRobloxMessage(""); }} onBlur={() => { if (robloxUsername.trim() && !verificationCode) void loadRobloxCode(false); }} placeholder="Enter your Roblox username" className="welcome-select" disabled={robloxBusy} />
               </div>
               <div className="welcome-info space-y-2">
                 <span className="welcome-field-label">YOUR VERIFICATION CODE</span>
-                <strong className="welcome-atc-id select-all">{verificationCode}</strong>
-                <p className="welcome-hint">Copy this code into your Roblox profile's About section, save your profile, then return here.</p>
-                <button type="button" className="text-sm font-semibold text-blue-700 underline" onClick={() => { const nextCode = makeVerificationCode(); setVerificationCode(nextCode); try { window.localStorage.setItem(ROBLOX_CODE_STORAGE_KEY, nextCode); } catch { /* Storage may be unavailable; keep the code for this session. */ } setRobloxMessage(""); }}>Generate a new code</button>
+                <strong className="welcome-atc-id select-all">{verificationCode || "Enter your username first"}</strong>
+                <p className="welcome-hint">This 4-digit code is saved to your ATC365 account and stays the same after refresh or login. Put it in your Roblox profile's About section.</p>
+                <button type="button" disabled={!robloxUsername.trim() || robloxBusy} className="text-sm font-semibold text-blue-700 underline disabled:opacity-50" onClick={() => void loadRobloxCode(true)}>Generate a new code</button>
               </div>
-              <Button type="button" disabled={robloxBusy || !robloxUsername.trim()} onClick={() => void connectRoblox()}>
+              <Button type="button" disabled={robloxBusy || !robloxUsername.trim() || !verificationCode} onClick={() => void connectRoblox()}>
                 {robloxBusy ? "Verifying…" : "Verify Roblox account"}
               </Button>
             </div>}
