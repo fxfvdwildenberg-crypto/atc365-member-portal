@@ -19,6 +19,7 @@ import { Route as AuthenticatedExamRouteImport } from './routes/_authenticated/e
 import { Route as AuthenticatedHomeRouteImport } from './routes/_authenticated/home'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as AuthenticatedRewardsRouteImport } from './routes/_authenticated/rewards'
+import { Route as AuthenticatedBadgesRouteImport } from './routes/_authenticated/badges'
 import { Route as PublicProfileRouteImport } from './routes/u.$atcId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -75,6 +76,11 @@ const AuthenticatedRewardsRoute = AuthenticatedRewardsRouteImport.update({
   path: '/rewards',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedBadgesRoute = AuthenticatedBadgesRouteImport.update({
+  id: '/badges',
+  path: '/badges',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -87,6 +93,7 @@ export interface FileRoutesByFullPath {
   '/exam': typeof AuthenticatedExamRoute
   '/home': typeof AuthenticatedHomeRoute
   '/rewards': typeof AuthenticatedRewardsRoute
+  '/badges': typeof AuthenticatedBadgesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -112,6 +119,7 @@ export interface FileRoutesById {
   '/_authenticated/home': typeof AuthenticatedHomeRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/_authenticated/rewards': typeof AuthenticatedRewardsRoute
+  '/_authenticated/badges': typeof AuthenticatedBadgesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -126,6 +134,7 @@ export interface FileRouteTypes {
     | '/exam'
     | '/home'
     | '/rewards'
+    | '/badges'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -136,6 +145,7 @@ export interface FileRouteTypes {
     | '/exam'
     | '/home'
     | '/rewards'
+    | '/badges'
   id:
     | '__root__'
     | '/'
@@ -148,6 +158,7 @@ export interface FileRouteTypes {
     | '/_authenticated/home'
     | '/_authenticated/account'
     | '/_authenticated/rewards'
+    | '/_authenticated/badges'
     | '/u/$atcId'
   fileRoutesById: FileRoutesById
 }
@@ -240,6 +251,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRewardsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/badges': {
+      id: '/_authenticated/badges'
+      path: '/badges'
+      fullPath: '/badges'
+      preLoaderRoute: typeof AuthenticatedBadgesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -248,6 +266,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedHomeRoute: typeof AuthenticatedHomeRoute
   AuthenticatedAccountRoute: typeof AuthenticatedAccountRoute
   AuthenticatedRewardsRoute: typeof AuthenticatedRewardsRoute
+  AuthenticatedBadgesRoute: typeof AuthenticatedBadgesRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -255,6 +274,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedHomeRoute: AuthenticatedHomeRoute,
   AuthenticatedAccountRoute: AuthenticatedAccountRoute,
   AuthenticatedRewardsRoute: AuthenticatedRewardsRoute,
+  AuthenticatedBadgesRoute: AuthenticatedBadgesRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
