@@ -9,7 +9,7 @@ export const Route = createFileRoute("/welcome")({
   ssr: false,
   beforeLoad: async () => {
     const { data, error } = await supabase.auth.getUser();
-    if (error || !data.user) throw redirect({ to: "/login" });
+    if (error || !data.user) throw redirect({ to: "/login", search: { next: "/welcome" } });
   },
   head: () => ({ meta: [{ title: "Welcome — ATC365" }] }),
   component: WelcomePage,
