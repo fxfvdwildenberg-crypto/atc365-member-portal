@@ -87,7 +87,7 @@ function AtcExamPage() {
             <div className="rounded-xl bg-white/5 p-4"><strong className="block text-2xl text-white">80%</strong><span className="text-sm text-white/55">Pass mark</span></div>
           </div>
           <ul className="mt-5 list-disc space-y-2 pl-5 text-sm text-white/65">
-            <li>Questions are randomly selected from six ATC subject areas.</li>
+            <li>Questions are randomly selected from seven ATC subject areas.</li>
             <li>Answer every question before submitting.</li>
             <li>Your answers are automatically marked after submission.</li>
             <li>You will receive a full review showing correct answers and explanations.</li>
