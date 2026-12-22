@@ -1,0 +1,176 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+const ATC_QUESTION_BANK = [
+  { subject: "Phraseology", prompt: "A pilot reads back a clearance with an incorrect runway. What should the controller do?", options: ["Accept it if the rest is correct", "Correct the readback and obtain a correct readback", "Immediately cancel the flight plan"], correct_index: 1, explanation: "A safety-critical readback error must be corrected so both parties share the same understanding." },
+  { subject: "Phraseology", prompt: "Which transmission is the clearest way to issue a heading?", options: ["Turn a bit left", "Turn left heading two four zero", "Go roughly southwest"], correct_index: 1, explanation: "Use concise, unambiguous phraseology and state the three-digit heading." },
+  { subject: "Phraseology", prompt: "What does 'stand by' mean?", options: ["The aircraft is cleared to proceed", "Wait; the controller will call you back", "The transmission was not received"], correct_index: 1, explanation: "'Stand by' instructs the recipient to wait; it is not a clearance." },
+  { subject: "Phraseology", prompt: "A pilot reports 'unable' to comply with an instruction. What is the best response?", options: ["Repeat the same instruction louder", "Ask the reason and coordinate an alternative", "Ignore the report"], correct_index: 1, explanation: "Understand the limitation and agree on a safe, workable alternative." },
+  { subject: "Phraseology", prompt: "Which item should normally be included in a traffic information call?", options: ["Traffic position, distance, direction/relative bearing and relevant level", "Only the aircraft registration", "The controller's opinion of the pilot"], correct_index: 0, explanation: "Useful traffic information is concise and describes where the traffic is relative to the recipient." },
+  { subject: "Separation", prompt: "Two aircraft are converging at the same level. What is the controller's priority?", options: ["Keep the faster aircraft ahead", "Identify the conflict early and ensure applicable separation", "Wait until the pilots report seeing each other"], correct_index: 1, explanation: "Controllers must anticipate conflicts and maintain the separation standard applicable to their airspace and simulation rules." },
+  { subject: "Separation", prompt: "What is vertical separation?", options: ["Distance between aircraft measured by altitude/level", "Distance between two runways", "Time between radio calls"], correct_index: 0, explanation: "Vertical separation is based on assigned altitude or flight level." },
+  { subject: "Separation", prompt: "Why should a controller consider wake turbulence?", options: ["It changes radio range", "A preceding aircraft can leave turbulence that affects a following aircraft", "It determines the aircraft callsign"], correct_index: 1, explanation: "Wake turbulence can affect following aircraft; applicable spacing depends on aircraft categories and procedures." },
+  { subject: "Separation", prompt: "Two aircraft are assigned the same level on intersecting routes. What should the controller do?", options: ["Assume they will miss each other", "Assess the predicted conflict and issue a suitable resolution in time", "Tell both pilots to look outside and decide"], correct_index: 1, explanation: "A controller should identify the potential conflict early and use approved instructions to resolve it." },
+  { subject: "Separation", prompt: "What does runway occupancy separation help prevent?", options: ["Aircraft entering or using a runway while it is still occupied", "Incorrect passenger manifests", "Incorrect QNH settings"], correct_index: 0, explanation: "Runway separation protects aircraft from conflicting runway use and occupancy." },
+  { subject: "Airspace & Rules", prompt: "What is a CTR?", options: ["Control zone around an aerodrome", "Cruise transition route", "Controller training record"], correct_index: 0, explanation: "A Control Zone is controlled airspace extending from the surface around an aerodrome." },
+  { subject: "Airspace & Rules", prompt: "What is the main purpose of a TMA?", options: ["Provide controlled airspace around one or more major aerodromes", "Store aircraft maintenance records", "Mark an aircraft parking stand"], correct_index: 0, explanation: "A Terminal Manoeuvring Area provides controlled airspace for arriving and departing traffic." },
+  { subject: "Airspace & Rules", prompt: "What is the difference between altitude and flight level?", options: ["Altitude is referenced to the applicable local pressure datum; flight levels use standard pressure", "They always mean exactly the same thing", "Flight levels are runway distances"], correct_index: 0, explanation: "Altitudes and flight levels use different pressure references; follow the published transition procedures." },
+  { subject: "Airspace & Rules", prompt: "When should a controller use a published SID or STAR?", options: ["When applicable and cleared/assigned according to the procedure", "Whenever a pilot asks for any heading", "Only after landing"], correct_index: 0, explanation: "Published procedures structure traffic; controllers must ensure the procedure is applicable and properly assigned." },
+  { subject: "Airspace & Rules", prompt: "What is the purpose of a restricted or prohibited area?", options: ["To identify airspace where flight is restricted or not permitted under defined conditions", "To show the shortest taxi route", "To indicate a preferred airline"], correct_index: 0, explanation: "Special-use airspace protects activities or areas through defined access restrictions." },
+  { subject: "Clearances & Procedures", prompt: "What should an IFR clearance normally communicate?", options: ["Only the destination airport", "The clearance limit and relevant route, level, departure and transponder instructions", "The aircraft's paint scheme"], correct_index: 1, explanation: "An IFR clearance contains the essential authorisation and instructions for the planned flight." },
+  { subject: "Clearances & Procedures", prompt: "What does 'line up and wait' authorise?", options: ["Enter the runway and wait; it is not take-off clearance", "Take off immediately", "Cross every runway on the aerodrome"], correct_index: 0, explanation: "Line up and wait is distinct from take-off clearance." },
+  { subject: "Clearances & Procedures", prompt: "A pilot is ready for departure but has not received take-off clearance. What should happen?", options: ["The pilot may depart if the runway looks clear", "The pilot must wait for an explicit take-off clearance", "The pilot should switch off the transponder"], correct_index: 1, explanation: "Readiness or runway appearance does not replace an explicit take-off clearance." },
+  { subject: "Clearances & Procedures", prompt: "What is a missed approach?", options: ["A published or instructed procedure followed when an approach cannot be completed to landing", "A taxi route to the terminal", "A type of departure clearance"], correct_index: 0, explanation: "The missed approach provides a defined path and instructions when landing cannot be completed." },
+  { subject: "Clearances & Procedures", prompt: "What should a controller do if a pilot requests a route that conflicts with traffic?", options: ["Approve it automatically", "Assess the request and issue an alternative if needed", "Stop communicating"], correct_index: 1, explanation: "Clearances must account for traffic, airspace, coordination and applicable procedures." },
+  { subject: "Emergencies", prompt: "An aircraft reports MAYDAY. What is the controller's first priority?", options: ["Prioritise the emergency aircraft and provide assistance/space as appropriate", "Continue routine traffic with no changes", "Ask the pilot to call back later"], correct_index: 0, explanation: "An aircraft in distress receives priority; the controller should assist and coordinate while maintaining awareness of other traffic." },
+  { subject: "Emergencies", prompt: "What does transponder code 7600 indicate?", options: ["General emergency", "Radio communication failure", "Unlawful interference"], correct_index: 1, explanation: "7600 indicates radio communication failure." },
+  { subject: "Emergencies", prompt: "A pilot reports a PAN-PAN. What does this generally indicate?", options: ["Urgency, but not necessarily grave and imminent danger", "A routine position report", "A confirmed runway clearance"], correct_index: 0, explanation: "PAN-PAN is an urgency call; MAYDAY is used for distress." },
+  { subject: "Emergencies", prompt: "A pilot reports an engine problem and requests priority landing. What should the controller do?", options: ["Keep the aircraft in the normal sequence regardless", "Acknowledge, establish intentions, coordinate and facilitate priority as appropriate", "Tell the pilot to select any runway without coordination"], correct_index: 1, explanation: "Clarify the pilot's needs and coordinate a safe priority arrival." },
+  { subject: "Emergencies", prompt: "What does squawk 7700 indicate?", options: ["Radio failure", "General emergency", "VFR flight"], correct_index: 1, explanation: "7700 is the general emergency transponder code." },
+  { subject: "Weather & Aerodrome", prompt: "In a METAR, what does CAVOK broadly indicate?", options: ["Specified good visibility/weather and no significant cloud under the defined criteria", "Heavy snow at the runway", "A closed control tower"], correct_index: 0, explanation: "CAVOK is used when visibility, weather and cloud meet specified criteria." },
+  { subject: "Weather & Aerodrome", prompt: "Why is wind direction important for runway selection?", options: ["Aircraft generally prefer to take off and land into the wind, subject to operational factors", "It determines the callsign", "It changes the runway's published length"], correct_index: 0, explanation: "Wind affects performance; runway selection also considers runway condition, traffic and local procedures." },
+  { subject: "Weather & Aerodrome", prompt: "What is wind shear?", options: ["A change in wind speed and/or direction over a short distance", "A runway lighting system", "A type of transponder code"], correct_index: 0, explanation: "Wind shear is a rapid change in wind velocity and can be hazardous, especially near the ground." },
+  { subject: "Weather & Aerodrome", prompt: "What is a runway incursion?", options: ["An incorrect presence of an aircraft, vehicle or person on a protected runway area", "A delayed baggage delivery", "A change in cruising level"], correct_index: 0, explanation: "Runway incursions are safety events involving incorrect presence in a runway-protected area." },
+  { subject: "Weather & Aerodrome", prompt: "A runway is reported contaminated. What should the controller do?", options: ["Ignore the report", "Pass relevant information and follow local coordination/procedures", "Declare every aircraft unable to land"], correct_index: 1, explanation: "Runway condition information must be communicated and handled using local procedures." },
+  { subject: "Traffic Management", prompt: "What is the purpose of sequencing arriving aircraft?", options: ["Arrange a safe and orderly landing sequence", "Make every aircraft use the same callsign", "Increase radio traffic"], correct_index: 0, explanation: "Sequencing organises arrivals while respecting separation and operational constraints." },
+  { subject: "Traffic Management", prompt: "A controller is becoming overloaded with radio calls. What is the best approach?", options: ["Speak faster and issue multiple unclear instructions", "Prioritise safety-critical traffic, use concise phraseology and coordinate/seek assistance", "Ignore readbacks"], correct_index: 1, explanation: "Workload management relies on prioritisation, clarity and timely coordination." },
+  { subject: "Traffic Management", prompt: "Why are handovers between controller positions important?", options: ["They transfer relevant traffic, clearances, restrictions and coordination information", "They reset aircraft transponders", "They replace pilot readbacks"], correct_index: 0, explanation: "A proper handover preserves situational awareness and continuity of service." },
+  { subject: "Traffic Management", prompt: "What should a controller do before transferring an aircraft to another frequency?", options: ["Ensure the receiving unit is appropriate and pass the transfer instruction at a suitable time", "Transfer every aircraft at the same instant", "Delete the flight plan"], correct_index: 0, explanation: "Frequency changes should be coordinated and timed to support safe continuity." },
+  { subject: "Traffic Management", prompt: "What is the main purpose of a ground movement plan?", options: ["Keep taxiing traffic organised and prevent conflicts on movement areas", "Choose passenger meals", "Assign cruising flight levels"], correct_index: 0, explanation: "Ground control manages movement-area traffic, routes and runway crossings under local procedures." },
+  { subject: "Traffic Management", prompt: "Two pilots request the same departure runway at once. What should the controller consider?", options: ["Readiness, separation, runway status, wake turbulence and traffic sequence", "Which pilot has the newer aircraft", "Which callsign is shorter"], correct_index: 0, explanation: "Departure order must be based on operational conditions and applicable separation." },
+] as const;
+
+const startSchema = z.object({});
+const submitSchema = z.object({
+  attemptId: z.string().uuid(),
+  answers: z.array(z.object({
+    questionId: z.string().uuid(),
+    selectedIndex: z.number().int().min(0).max(10),
+  })).length(30),
+});
+
+export const startAtcExam = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => startSchema.parse(data ?? {}))
+  .handler(async ({ context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const subjects = [...new Set(ATC_QUESTION_BANK.map((question) => question.subject))];
+    const { data: existing, error: existingError } = await supabaseAdmin.from("exam_questions").select("subject, prompt");
+    if (existingError) throw new Error("The ATC question bank could not be checked.");
+    const existingKeys = new Set((existing ?? []).map((question) => `${question.subject}::${question.prompt}`));
+    const missing = ATC_QUESTION_BANK.filter((question) => !existingKeys.has(`${question.subject}::${question.prompt}`));
+    if (missing.length) {
+      const { error } = await supabaseAdmin.from("exam_questions").insert(missing.map((question) => ({
+        subject: question.subject,
+        prompt: question.prompt,
+        options: [...question.options],
+        correct_index: question.correct_index,
+        active: true,
+      })));
+      if (error) throw new Error("The ATC question bank could not be initialized.");
+    }
+
+    const { data: pool, error: poolError } = await supabaseAdmin
+      .from("exam_questions").select("id, subject, prompt, options").eq("active", true).in("subject", subjects);
+    if (poolError) throw new Error("The ATC question bank could not be loaded.");
+
+    const selected = subjects.flatMap((subject) => {
+      const available = (pool ?? []).filter((question) => question.subject === subject);
+      if (available.length < 5) throw new Error(`Not enough active questions for ${subject}.`);
+      return [...available].sort(() => Math.random() - 0.5).slice(0, 5);
+    }).sort(() => Math.random() - 0.5);
+
+    if (selected.length !== 30) throw new Error("The ATC exam could not prepare 30 questions.");
+    const expiresAt = new Date(Date.now() + 45 * 60 * 1000).toISOString();
+    const { data: attempt, error: attemptError } = await supabaseAdmin.from("exam_attempts").insert({
+      user_id: context.userId as string,
+      expires_at: expiresAt,
+      question_count: 30,
+      pass_mark: 80,
+    }).select("id").single();
+    if (attemptError || !attempt) throw new Error("Could not start your ATC exam.");
+
+    const { error: rowsError } = await supabaseAdmin.from("exam_attempt_questions").insert(selected.map((question, position) => ({
+      attempt_id: attempt.id,
+      question_id: question.id,
+      position,
+    })));
+    if (rowsError) {
+      await supabaseAdmin.from("exam_attempts").delete().eq("id", attempt.id);
+      throw new Error("Could not prepare your ATC exam questions.");
+    }
+
+    return {
+      attemptId: attempt.id,
+      expiresAt,
+      questions: selected.map((question, index) => ({
+        id: question.id,
+        subject: question.subject,
+        prompt: question.prompt,
+        options: question.options as string[],
+        number: index + 1,
+      })),
+    };
+  });
+
+export const submitAtcExam = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => submitSchema.parse(data))
+  .handler(async ({ context, data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: attempt, error: attemptError } = await supabaseAdmin.from("exam_attempts")
+      .select("id, user_id, expires_at, submitted_at, pass_mark")
+      .eq("id", data.attemptId).eq("user_id", context.userId as string).maybeSingle();
+    if (attemptError || !attempt) throw new Error("ATC exam attempt not found.");
+    if (attempt.submitted_at) throw new Error("This ATC exam has already been submitted.");
+    if (new Date(attempt.expires_at).getTime() < Date.now()) throw new Error("Your 45-minute ATC exam time has expired.");
+
+    const { data: attemptQuestions, error: rowsError } = await supabaseAdmin.from("exam_attempt_questions")
+      .select("question_id, position").eq("attempt_id", attempt.id).order("position");
+    if (rowsError || !attemptQuestions || attemptQuestions.length !== 30) throw new Error("The ATC exam questions could not be verified.");
+
+    const validIds = new Set(attemptQuestions.map((row) => row.question_id));
+    const answerIds = new Set(data.answers.map((answer) => answer.questionId));
+    if (answerIds.size !== 30 || data.answers.some((answer) => !validIds.has(answer.questionId))) {
+      throw new Error("Submit exactly one answer for every ATC exam question.");
+    }
+
+    const { data: key, error: keyError } = await supabaseAdmin.from("exam_questions")
+      .select("id, subject, prompt, options, correct_index").in("id", [...validIds]);
+    if (keyError || !key || key.length !== 30) throw new Error("The ATC answer key could not be checked.");
+
+    const byId = new Map(data.answers.map((answer) => [answer.questionId, answer.selectedIndex]));
+    const review = key.map((question) => {
+      const options = question.options as string[];
+      const selectedIndex = byId.get(question.id);
+      if (!Array.isArray(options) || !Number.isInteger(selectedIndex) || selectedIndex! < 0 || selectedIndex! >= options.length) {
+        throw new Error("One or more selected ATC answers are invalid.");
+      }
+      const bankQuestion = ATC_QUESTION_BANK.find((item) => item.subject === question.subject && item.prompt === question.prompt);
+      return {
+        questionId: question.id,
+        subject: question.subject,
+        prompt: question.prompt,
+        selectedAnswer: options[selectedIndex!],
+        correctAnswer: options[question.correct_index],
+        correct: selectedIndex === question.correct_index,
+        explanation: bankQuestion?.explanation ?? "Review the relevant ATC training material for this topic.",
+      };
+    });
+
+    for (const answer of data.answers) {
+      const { error } = await supabaseAdmin.from("exam_attempt_questions").update({ selected_index: answer.selectedIndex })
+        .eq("attempt_id", attempt.id).eq("question_id", answer.questionId);
+      if (error) throw new Error("Your ATC answers could not be saved.");
+    }
+
+    const correct = review.filter((item) => item.correct).length;
+    const score = Math.round((correct / 30) * 100);
+    const passed = score >= Number(attempt.pass_mark);
+    const { error: updateError } = await supabaseAdmin.from("exam_attempts")
+      .update({ score, passed, submitted_at: new Date().toISOString() }).eq("id", attempt.id).eq("user_id", context.userId as string);
+    if (updateError) throw new Error("Your ATC exam result could not be saved.");
+
+    return { correct, total: 30, score, passed, review };
+  });
