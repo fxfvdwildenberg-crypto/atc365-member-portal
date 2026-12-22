@@ -18,6 +18,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedExamRouteImport } from './routes/_authenticated/exam'
 import { Route as AuthenticatedHomeRouteImport } from './routes/_authenticated/home'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
+import { Route as AuthenticatedRewardsRouteImport } from './routes/_authenticated/rewards'
 import { Route as PublicProfileRouteImport } from './routes/u.$atcId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -69,6 +70,11 @@ const AuthenticatedHomeRoute = AuthenticatedHomeRouteImport.update({
   path: '/home',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedRewardsRoute = AuthenticatedRewardsRouteImport.update({
+  id: '/rewards',
+  path: '/rewards',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -80,6 +86,7 @@ export interface FileRoutesByFullPath {
   '/account': typeof AuthenticatedAccountRoute
   '/exam': typeof AuthenticatedExamRoute
   '/home': typeof AuthenticatedHomeRoute
+  '/rewards': typeof AuthenticatedRewardsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -116,6 +123,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/exam'
     | '/home'
+    | '/rewards'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -125,6 +133,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/exam'
     | '/home'
+    | '/rewards'
   id:
     | '__root__'
     | '/'
@@ -136,6 +145,7 @@ export interface FileRouteTypes {
     | '/_authenticated/exam'
     | '/_authenticated/home'
     | '/_authenticated/account'
+    | '/_authenticated/rewards'
     | '/u/$atcId'
   fileRoutesById: FileRoutesById
 }
@@ -221,6 +231,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedHomeRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/rewards': {
+      id: '/_authenticated/rewards'
+      path: '/rewards'
+      fullPath: '/rewards'
+      preLoaderRoute: typeof AuthenticatedRewardsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -228,12 +245,14 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedExamRoute: typeof AuthenticatedExamRoute
   AuthenticatedHomeRoute: typeof AuthenticatedHomeRoute
   AuthenticatedAccountRoute: typeof AuthenticatedAccountRoute
+  AuthenticatedRewardsRoute: typeof AuthenticatedRewardsRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedExamRoute: AuthenticatedExamRoute,
   AuthenticatedHomeRoute: AuthenticatedHomeRoute,
   AuthenticatedAccountRoute: AuthenticatedAccountRoute,
+  AuthenticatedRewardsRoute: AuthenticatedRewardsRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
