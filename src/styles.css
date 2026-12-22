@@ -692,3 +692,28 @@
   .staff-admin-nav-link { padding-inline: 8px; font-size: .75rem; }
   .resources-menu { right: -24px; }
 }
+
+/* Welcome onboarding — match the signed-in member portal. */
+.welcome-main { width: min(100% - 32px, 760px); padding-top: 54px; }
+.welcome-card { padding: clamp(22px, 4vw, 38px); }
+.welcome-card .welcome-title {
+  margin-top: 9px;
+  color: oklch(0.25 0.025 255);
+  font-size: clamp(1.9rem, 4vw, 2.55rem);
+  line-height: 1.16;
+  font-weight: 650;
+  letter-spacing: -.04em;
+}
+.welcome-copy { color: oklch(0.53 0.018 255); font-size: .93rem; line-height: 1.7; }
+.welcome-label { color: oklch(0.35 0.02 255); font-size: .88rem; font-weight: 650; }
+.welcome-field-label { display: block; color: oklch(0.56 0.018 255); font-size: .68rem; font-weight: 750; letter-spacing: .12em; }
+.welcome-atc-id { display: block; margin-top: 6px; color: oklch(0.28 0.02 255); font-size: 1.5rem; letter-spacing: .03em; }
+.welcome-info { padding: 17px; border: 1px solid oklch(0.88 0.012 255); border-radius: 10px; background: oklch(0.97 0.008 250); }
+.welcome-select { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid oklch(0.86 0.012 255); border-radius: 8px; background: white; color: oklch(0.30 0.018 255); font-size: .9rem; }
+.welcome-select:focus-visible { outline: 2px solid oklch(0.59 0.17 260); outline-offset: 2px; }
+.welcome-hint { color: oklch(0.56 0.018 255); font-size: .8rem; line-height: 1.5; }
+.welcome-link { display: grid; gap: 3px; padding: 14px 16px; border: 1px solid oklch(0.88 0.012 255); border-radius: 9px; color: oklch(0.30 0.018 255); text-decoration: none; transition: border-color 140ms ease, background 140ms ease; }
+.welcome-link:hover { border-color: oklch(0.59 0.17 260); background: oklch(0.97 0.008 250); }
+.welcome-link span { color: oklch(0.55 0.018 255); font-size: .82rem; }
+.welcome-error { margin-top: 15px; padding: 11px 13px; border: 1px solid oklch(0.62 0.18 25 / 40%); border-radius: 8px; background: oklch(0.62 0.18 25 / 8%); color: oklch(0.55 0.18 25); font-size: .86rem; }
+@media (max-width: 680px) { .welcome-main { padding-top: 36px; } }
