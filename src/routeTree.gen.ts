@@ -16,6 +16,7 @@ import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedExamRouteImport } from './routes/_authenticated/exam'
+import { Route as AuthenticatedAtcExamRouteImport } from './routes/_authenticated/atc-exam'
 import { Route as AuthenticatedHomeRouteImport } from './routes/_authenticated/home'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as AuthenticatedRewardsRouteImport } from './routes/_authenticated/rewards'
@@ -50,6 +51,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAtcExamRoute = AuthenticatedAtcExamRouteImport.update({
+  id: '/atc-exam',
+  path: '/atc-exam',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedExamRoute = AuthenticatedExamRouteImport.update({
   id: '/exam',
@@ -91,6 +97,7 @@ export interface FileRoutesByFullPath {
   '/u/$atcId': typeof PublicProfileRoute
   '/account': typeof AuthenticatedAccountRoute
   '/exam': typeof AuthenticatedExamRoute
+  '/atc-exam': typeof AuthenticatedAtcExamRoute
   '/home': typeof AuthenticatedHomeRoute
   '/rewards': typeof AuthenticatedRewardsRoute
   '/badges': typeof AuthenticatedBadgesRoute
@@ -117,6 +124,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/exam': typeof AuthenticatedExamRoute
+  '/_authenticated/atc-exam': typeof AuthenticatedAtcExamRoute
   '/_authenticated/home': typeof AuthenticatedHomeRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/_authenticated/rewards': typeof AuthenticatedRewardsRoute
@@ -133,6 +141,7 @@ export interface FileRouteTypes {
     | '/u/$atcId'
     | '/account'
     | '/exam'
+    | '/atc-exam'
     | '/home'
     | '/rewards'
     | '/badges'
@@ -231,6 +240,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAccountRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/atc-exam': {
+      id: '/_authenticated/atc-exam'
+      path: '/atc-exam'
+      fullPath: '/atc-exam'
+      preLoaderRoute: typeof AuthenticatedAtcExamRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/exam': {
       id: '/_authenticated/exam'
       path: '/exam'
@@ -264,6 +280,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedExamRoute: typeof AuthenticatedExamRoute
+  AuthenticatedAtcExamRoute: typeof AuthenticatedAtcExamRoute
   AuthenticatedHomeRoute: typeof AuthenticatedHomeRoute
   AuthenticatedAccountRoute: typeof AuthenticatedAccountRoute
   AuthenticatedRewardsRoute: typeof AuthenticatedRewardsRoute
@@ -272,6 +289,7 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedExamRoute: AuthenticatedExamRoute,
+  AuthenticatedAtcExamRoute: AuthenticatedAtcExamRoute,
   AuthenticatedHomeRoute: AuthenticatedHomeRoute,
   AuthenticatedAccountRoute: AuthenticatedAccountRoute,
   AuthenticatedRewardsRoute: AuthenticatedRewardsRoute,
