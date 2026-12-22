@@ -229,7 +229,7 @@ function ExamPage() {
             <h2 className="mt-4 text-2xl font-bold">{result.passed ? "Exam passed" : "Exam not passed"}</h2>
             <p className="mt-2 text-4xl font-bold tabular-nums">{result.score}%</p>
             <p className="mt-1 text-sm text-muted-foreground">{result.correct} out of {result.total} answers correct</p>
-            <p className="mt-4 text-sm text-muted-foreground">Pass mark: 75% (at least 8/10)</p>
+            <p className="mt-4 text-sm text-muted-foreground">Pass mark: 80% (at least 24/30)</p>
             {result.passed && (
               <p className={`mt-3 text-sm ${result.roleAssigned ? "text-emerald-500" : "text-amber-500"}`}>
                 {result.roleAssigned
