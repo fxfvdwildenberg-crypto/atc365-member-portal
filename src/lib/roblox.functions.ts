@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 type RobloxUser = { id: number; name: string; displayName?: string };
-type RobloxFriendsResponse = { data?: RobloxUser[] };
+type RobloxFriendsResponse = { data?: RobloxUser[]; nextPageCursor?: string | null };
 
 async function resolveRobloxUser(username: string): Promise<RobloxUser> {
   const response = await fetch("https://users.roblox.com/v1/usernames/users", {
@@ -91,15 +91,36 @@ export const getMyRobloxAtc365Friends = createServerFn({ method: "GET" })
     }
 
     const robloxUser = await resolveRobloxUser(profile.roblox_username);
-    const friendsResponse = await fetch(
-      `https://friends.roblox.com/v1/users/${robloxUser.id}/friends`,
-      { signal: AbortSignal.timeout(15_000) },
-    );
-    if (!friendsResponse.ok) {
-      throw new Error("Roblox friends could not be loaded right now. Please try again later.");
+    const robloxApiKey = process.env.ROBLOX_API_KEY;
+    if (!robloxApiKey) {
+      throw new Error("Roblox API is not configured yet. Please contact an ATC365 administrator.");
     }
-    const friendsPayload = await friendsResponse.json() as RobloxFriendsResponse;
-    const friendNames = new Set((friendsPayload.data ?? []).map((friend) => friend.name.toLowerCase()));
+
+    // Roblox now requires authentication for friends-list requests.
+    // Use the supported API-key-authenticated friends/find endpoint.
+    const allRobloxFriends: RobloxUser[] = [];
+    let cursor: string | null = null;
+    for (let page = 0; page < 10; page += 1) {
+      const friendsUrl = new URL(`https://friends.roblox.com/v1/users/${robloxUser.id}/friends/find`);
+      friendsUrl.searchParams.set("limit", "100");
+      if (cursor) friendsUrl.searchParams.set("cursor", cursor);
+
+      const friendsResponse = await fetch(friendsUrl, {
+        headers: { "x-api-key": robloxApiKey },
+        signal: AbortSignal.timeout(15_000),
+      });
+      if (!friendsResponse.ok) {
+        console.error("[ATC365 Roblox] Friends API returned:", friendsResponse.status);
+        throw new Error("Roblox friends could not be loaded. Check the API key permissions in Vercel.");
+      }
+
+      const friendsPayload = await friendsResponse.json() as RobloxFriendsResponse;
+      allRobloxFriends.push(...(friendsPayload.data ?? []));
+      cursor = friendsPayload.nextPageCursor ?? null;
+      if (!cursor) break;
+    }
+
+    const friendNames = new Set(allRobloxFriends.map((friend) => friend.name.toLowerCase()));
     if (friendNames.size === 0) return { connected: true as const, friends: [] };
 
     const { data: members, error: membersError } = await supabaseAdmin
