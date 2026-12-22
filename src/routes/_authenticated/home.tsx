@@ -16,6 +16,10 @@ function Home() {
           <Button asChild className="mt-5"><Link to="/exam">Start exam</Link></Button>
         </article>
         <article className="portal-card portal-exam-card">
+          <h2>ATC Exam</h2><p>Take the advanced 30-question controller assessment and receive an automatic review.</p>
+          <Button asChild className="mt-5"><Link to="/atc-exam">Start ATC exam</Link></Button>
+        </article>
+        <article className="portal-card portal-exam-card">
           <h2>eLibrary</h2><p>Browse documents and resources from ATC365.</p>
           <Button asChild className="mt-5"><Link to="/elibrary">Open eLibrary</Link></Button>
         </article>
