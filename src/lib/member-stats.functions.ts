@@ -17,6 +17,7 @@ export const getMyMemberStats = createServerFn({ method: "GET" })
         supabaseAdmin.from("exam_attempts")
           .select("score,passed,submitted_at")
           .eq("user_id", userId)
+          .eq("exam_type", "pilot")
           .not("submitted_at", "is", null)
           .order("submitted_at", { ascending: false }),
         supabaseAdmin.from("staff_access").select("role").eq("user_id", userId).maybeSingle(),
@@ -60,6 +61,7 @@ export const getPublicMemberStats = createServerFn({ method: "GET" })
       supabaseAdmin.from("exam_attempts")
       .select("score,passed,submitted_at")
       .eq("user_id", profile.id)
+      .eq("exam_type", "pilot")
       .not("submitted_at", "is", null)
       .order("submitted_at", { ascending: false }),
       supabaseAdmin.from("staff_access").select("role").eq("user_id", profile.id).maybeSingle(),
