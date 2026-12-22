@@ -25,7 +25,7 @@ export const verifyAndLinkRoblox = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => z.object({
     username: z.string().trim().min(3).max(20).regex(/^[A-Za-z0-9_]+$/),
-    verificationCode: z.string().trim().regex(/^ATC365-[A-Z0-9]{8}$/),
+    verificationCode: z.string().trim().regex(/^\\d{4}$/),
   }).parse(data))
   .handler(async ({ data, context }) => {
     const userId = context.userId as string;
