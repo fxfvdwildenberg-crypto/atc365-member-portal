@@ -15,13 +15,24 @@ import { Route as ForgotIdRouteImport } from './routes/forgot-id'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
-import { Route as AuthenticatedExamRouteImport } from './routes/_authenticated/exam'
-import { Route as AuthenticatedAtcExamRouteImport } from './routes/_authenticated/atc-exam'
-import { Route as AuthenticatedHomeRouteImport } from './routes/_authenticated/home'
+import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
-import { Route as AuthenticatedRewardsRouteImport } from './routes/_authenticated/rewards'
+import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedAtcExamRouteImport } from './routes/_authenticated/atc-exam'
 import { Route as AuthenticatedBadgesRouteImport } from './routes/_authenticated/badges'
-import { Route as PublicProfileRouteImport } from './routes/u.$atcId'
+import { Route as AuthenticatedChartsRouteImport } from './routes/_authenticated/charts'
+import { Route as AuthenticatedElibraryRouteImport } from './routes/_authenticated/elibrary'
+import { Route as AuthenticatedExamRouteImport } from './routes/_authenticated/exam'
+import { Route as AuthenticatedHomeRouteImport } from './routes/_authenticated/home'
+import { Route as AuthenticatedPlayRouteImport } from './routes/_authenticated/play'
+import { Route as AuthenticatedRewardsRouteImport } from './routes/_authenticated/rewards'
+import { Route as ApiPlayRouteImport } from './routes/api.play'
+import { Route as UAtcIdRouteImport } from './routes/u.$atcId'
+import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
+import { Route as AuthenticatedAdminAddRouteImport } from './routes/_authenticated/admin.add'
+import { Route as AuthenticatedAdminChartsRouteImport } from './routes/_authenticated/admin.charts'
+import { Route as AuthenticatedAdminDocumentsRouteImport } from './routes/_authenticated/admin.documents'
+import { Route as AuthenticatedAdminVerifyRouteImport } from './routes/_authenticated/admin.verify'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -52,19 +63,9 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedAtcExamRoute = AuthenticatedAtcExamRouteImport.update({
-  id: '/atc-exam',
-  path: '/atc-exam',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedExamRoute = AuthenticatedExamRouteImport.update({
-  id: '/exam',
-  path: '/exam',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const PublicProfileRoute = PublicProfileRouteImport.update({
-  id: '/u/$atcId',
-  path: '/u/$atcId',
+const WelcomeRoute = WelcomeRouteImport.update({
+  id: '/welcome',
+  path: '/welcome',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAccountRoute = AuthenticatedAccountRouteImport.update({
@@ -72,14 +73,14 @@ const AuthenticatedAccountRoute = AuthenticatedAccountRouteImport.update({
   path: '/account',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedHomeRoute = AuthenticatedHomeRouteImport.update({
-  id: '/home',
-  path: '/home',
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedRewardsRoute = AuthenticatedRewardsRouteImport.update({
-  id: '/rewards',
-  path: '/rewards',
+const AuthenticatedAtcExamRoute = AuthenticatedAtcExamRouteImport.update({
+  id: '/atc-exam',
+  path: '/atc-exam',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedBadgesRoute = AuthenticatedBadgesRouteImport.update({
@@ -87,6 +88,74 @@ const AuthenticatedBadgesRoute = AuthenticatedBadgesRouteImport.update({
   path: '/badges',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedChartsRoute = AuthenticatedChartsRouteImport.update({
+  id: '/charts',
+  path: '/charts',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedElibraryRoute = AuthenticatedElibraryRouteImport.update({
+  id: '/elibrary',
+  path: '/elibrary',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedExamRoute = AuthenticatedExamRouteImport.update({
+  id: '/exam',
+  path: '/exam',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedHomeRoute = AuthenticatedHomeRouteImport.update({
+  id: '/home',
+  path: '/home',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPlayRoute = AuthenticatedPlayRouteImport.update({
+  id: '/play',
+  path: '/play',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedRewardsRoute = AuthenticatedRewardsRouteImport.update({
+  id: '/rewards',
+  path: '/rewards',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const ApiPlayRoute = ApiPlayRouteImport.update({
+  id: '/api/play',
+  path: '/api/play',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UAtcIdRoute = UAtcIdRouteImport.update({
+  id: '/u/$atcId',
+  path: '/u/$atcId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
+const AuthenticatedAdminAddRoute = AuthenticatedAdminAddRouteImport.update({
+  id: '/add',
+  path: '/add',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
+const AuthenticatedAdminChartsRoute =
+  AuthenticatedAdminChartsRouteImport.update({
+    id: '/charts',
+    path: '/charts',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminDocumentsRoute =
+  AuthenticatedAdminDocumentsRouteImport.update({
+    id: '/documents',
+    path: '/documents',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminVerifyRoute =
+  AuthenticatedAdminVerifyRouteImport.update({
+    id: '/verify',
+    path: '/verify',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -94,13 +163,24 @@ export interface FileRoutesByFullPath {
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/u/$atcId': typeof PublicProfileRoute
+  '/welcome': typeof WelcomeRoute
   '/account': typeof AuthenticatedAccountRoute
-  '/exam': typeof AuthenticatedExamRoute
+  '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/atc-exam': typeof AuthenticatedAtcExamRoute
-  '/home': typeof AuthenticatedHomeRoute
-  '/rewards': typeof AuthenticatedRewardsRoute
   '/badges': typeof AuthenticatedBadgesRoute
+  '/charts': typeof AuthenticatedChartsRoute
+  '/elibrary': typeof AuthenticatedElibraryRoute
+  '/exam': typeof AuthenticatedExamRoute
+  '/home': typeof AuthenticatedHomeRoute
+  '/play': typeof AuthenticatedPlayRoute
+  '/rewards': typeof AuthenticatedRewardsRoute
+  '/api/play': typeof ApiPlayRoute
+  '/u/$atcId': typeof UAtcIdRoute
+  '/admin/add': typeof AuthenticatedAdminAddRoute
+  '/admin/charts': typeof AuthenticatedAdminChartsRoute
+  '/admin/documents': typeof AuthenticatedAdminDocumentsRoute
+  '/admin/verify': typeof AuthenticatedAdminVerifyRoute
+  '/admin/': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -108,12 +188,23 @@ export interface FileRoutesByTo {
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/u/$atcId': typeof PublicProfileRoute
+  '/welcome': typeof WelcomeRoute
   '/account': typeof AuthenticatedAccountRoute
+  '/atc-exam': typeof AuthenticatedAtcExamRoute
+  '/badges': typeof AuthenticatedBadgesRoute
+  '/charts': typeof AuthenticatedChartsRoute
+  '/elibrary': typeof AuthenticatedElibraryRoute
   '/exam': typeof AuthenticatedExamRoute
   '/home': typeof AuthenticatedHomeRoute
+  '/play': typeof AuthenticatedPlayRoute
   '/rewards': typeof AuthenticatedRewardsRoute
-  '/badges': typeof AuthenticatedBadgesRoute
+  '/api/play': typeof ApiPlayRoute
+  '/u/$atcId': typeof UAtcIdRoute
+  '/admin/add': typeof AuthenticatedAdminAddRoute
+  '/admin/charts': typeof AuthenticatedAdminChartsRoute
+  '/admin/documents': typeof AuthenticatedAdminDocumentsRoute
+  '/admin/verify': typeof AuthenticatedAdminVerifyRoute
+  '/admin': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -123,12 +214,24 @@ export interface FileRoutesById {
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/_authenticated/exam': typeof AuthenticatedExamRoute
-  '/_authenticated/atc-exam': typeof AuthenticatedAtcExamRoute
-  '/_authenticated/home': typeof AuthenticatedHomeRoute
+  '/welcome': typeof WelcomeRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
-  '/_authenticated/rewards': typeof AuthenticatedRewardsRoute
+  '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
+  '/_authenticated/atc-exam': typeof AuthenticatedAtcExamRoute
   '/_authenticated/badges': typeof AuthenticatedBadgesRoute
+  '/_authenticated/charts': typeof AuthenticatedChartsRoute
+  '/_authenticated/elibrary': typeof AuthenticatedElibraryRoute
+  '/_authenticated/exam': typeof AuthenticatedExamRoute
+  '/_authenticated/home': typeof AuthenticatedHomeRoute
+  '/_authenticated/play': typeof AuthenticatedPlayRoute
+  '/_authenticated/rewards': typeof AuthenticatedRewardsRoute
+  '/api/play': typeof ApiPlayRoute
+  '/u/$atcId': typeof UAtcIdRoute
+  '/_authenticated/admin/add': typeof AuthenticatedAdminAddRoute
+  '/_authenticated/admin/charts': typeof AuthenticatedAdminChartsRoute
+  '/_authenticated/admin/documents': typeof AuthenticatedAdminDocumentsRoute
+  '/_authenticated/admin/verify': typeof AuthenticatedAdminVerifyRoute
+  '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -138,13 +241,24 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/login'
     | '/reset-password'
-    | '/u/$atcId'
+    | '/welcome'
     | '/account'
-    | '/exam'
+    | '/admin'
     | '/atc-exam'
-    | '/home'
-    | '/rewards'
     | '/badges'
+    | '/charts'
+    | '/elibrary'
+    | '/exam'
+    | '/home'
+    | '/play'
+    | '/rewards'
+    | '/api/play'
+    | '/u/$atcId'
+    | '/admin/add'
+    | '/admin/charts'
+    | '/admin/documents'
+    | '/admin/verify'
+    | '/admin/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -152,10 +266,23 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/login'
     | '/reset-password'
+    | '/welcome'
+    | '/account'
+    | '/atc-exam'
+    | '/badges'
+    | '/charts'
+    | '/elibrary'
     | '/exam'
     | '/home'
+    | '/play'
     | '/rewards'
-    | '/badges'
+    | '/api/play'
+    | '/u/$atcId'
+    | '/admin/add'
+    | '/admin/charts'
+    | '/admin/documents'
+    | '/admin/verify'
+    | '/admin'
   id:
     | '__root__'
     | '/'
@@ -164,12 +291,24 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/login'
     | '/reset-password'
+    | '/welcome'
+    | '/_authenticated/account'
+    | '/_authenticated/admin'
+    | '/_authenticated/atc-exam'
+    | '/_authenticated/badges'
+    | '/_authenticated/charts'
+    | '/_authenticated/elibrary'
     | '/_authenticated/exam'
     | '/_authenticated/home'
-    | '/_authenticated/account'
+    | '/_authenticated/play'
     | '/_authenticated/rewards'
-    | '/_authenticated/badges'
+    | '/api/play'
     | '/u/$atcId'
+    | '/_authenticated/admin/add'
+    | '/_authenticated/admin/charts'
+    | '/_authenticated/admin/documents'
+    | '/_authenticated/admin/verify'
+    | '/_authenticated/admin/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -179,7 +318,9 @@ export interface RootRouteChildren {
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
-  PublicProfileRoute: typeof PublicProfileRoute
+  WelcomeRoute: typeof WelcomeRoute
+  ApiPlayRoute: typeof ApiPlayRoute
+  UAtcIdRoute: typeof UAtcIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -226,11 +367,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/u/$atcId': {
-      id: '/u/$atcId'
-      path: '/u/$atcId'
-      fullPath: '/u/$atcId'
-      preLoaderRoute: typeof PublicProfileRouteImport
+    '/welcome': {
+      id: '/welcome'
+      path: '/welcome'
+      fullPath: '/welcome'
+      preLoaderRoute: typeof WelcomeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/account': {
@@ -240,11 +381,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAccountRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/atc-exam': {
       id: '/_authenticated/atc-exam'
       path: '/atc-exam'
       fullPath: '/atc-exam'
       preLoaderRoute: typeof AuthenticatedAtcExamRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/badges': {
+      id: '/_authenticated/badges'
+      path: '/badges'
+      fullPath: '/badges'
+      preLoaderRoute: typeof AuthenticatedBadgesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/charts': {
+      id: '/_authenticated/charts'
+      path: '/charts'
+      fullPath: '/charts'
+      preLoaderRoute: typeof AuthenticatedChartsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/elibrary': {
+      id: '/_authenticated/elibrary'
+      path: '/elibrary'
+      fullPath: '/elibrary'
+      preLoaderRoute: typeof AuthenticatedElibraryRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/exam': {
@@ -261,6 +430,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedHomeRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/play': {
+      id: '/_authenticated/play'
+      path: '/play'
+      fullPath: '/play'
+      preLoaderRoute: typeof AuthenticatedPlayRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/rewards': {
       id: '/_authenticated/rewards'
       path: '/rewards'
@@ -268,32 +444,101 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRewardsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/badges': {
-      id: '/_authenticated/badges'
-      path: '/badges'
-      fullPath: '/badges'
-      preLoaderRoute: typeof AuthenticatedBadgesRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/api/play': {
+      id: '/api/play'
+      path: '/api/play'
+      fullPath: '/api/play'
+      preLoaderRoute: typeof ApiPlayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/u/$atcId': {
+      id: '/u/$atcId'
+      path: '/u/$atcId'
+      fullPath: '/u/$atcId'
+      preLoaderRoute: typeof UAtcIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/admin/': {
+      id: '/_authenticated/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/add': {
+      id: '/_authenticated/admin/add'
+      path: '/add'
+      fullPath: '/admin/add'
+      preLoaderRoute: typeof AuthenticatedAdminAddRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/charts': {
+      id: '/_authenticated/admin/charts'
+      path: '/charts'
+      fullPath: '/admin/charts'
+      preLoaderRoute: typeof AuthenticatedAdminChartsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/documents': {
+      id: '/_authenticated/admin/documents'
+      path: '/documents'
+      fullPath: '/admin/documents'
+      preLoaderRoute: typeof AuthenticatedAdminDocumentsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/verify': {
+      id: '/_authenticated/admin/verify'
+      path: '/verify'
+      fullPath: '/admin/verify'
+      preLoaderRoute: typeof AuthenticatedAdminVerifyRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
     }
   }
 }
 
+interface AuthenticatedAdminRouteChildren {
+  AuthenticatedAdminAddRoute: typeof AuthenticatedAdminAddRoute
+  AuthenticatedAdminChartsRoute: typeof AuthenticatedAdminChartsRoute
+  AuthenticatedAdminDocumentsRoute: typeof AuthenticatedAdminDocumentsRoute
+  AuthenticatedAdminVerifyRoute: typeof AuthenticatedAdminVerifyRoute
+  AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
+}
+
+const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
+  AuthenticatedAdminAddRoute: AuthenticatedAdminAddRoute,
+  AuthenticatedAdminChartsRoute: AuthenticatedAdminChartsRoute,
+  AuthenticatedAdminDocumentsRoute: AuthenticatedAdminDocumentsRoute,
+  AuthenticatedAdminVerifyRoute: AuthenticatedAdminVerifyRoute,
+  AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
+}
+
+const AuthenticatedAdminRouteWithChildren =
+  AuthenticatedAdminRoute._addFileChildren(AuthenticatedAdminRouteChildren)
+
 interface AuthenticatedRouteRouteChildren {
-  AuthenticatedExamRoute: typeof AuthenticatedExamRoute
-  AuthenticatedAtcExamRoute: typeof AuthenticatedAtcExamRoute
-  AuthenticatedHomeRoute: typeof AuthenticatedHomeRoute
   AuthenticatedAccountRoute: typeof AuthenticatedAccountRoute
-  AuthenticatedRewardsRoute: typeof AuthenticatedRewardsRoute
+  AuthenticatedAdminRoute: typeof AuthenticatedAdminRouteWithChildren
+  AuthenticatedAtcExamRoute: typeof AuthenticatedAtcExamRoute
   AuthenticatedBadgesRoute: typeof AuthenticatedBadgesRoute
+  AuthenticatedChartsRoute: typeof AuthenticatedChartsRoute
+  AuthenticatedElibraryRoute: typeof AuthenticatedElibraryRoute
+  AuthenticatedExamRoute: typeof AuthenticatedExamRoute
+  AuthenticatedHomeRoute: typeof AuthenticatedHomeRoute
+  AuthenticatedPlayRoute: typeof AuthenticatedPlayRoute
+  AuthenticatedRewardsRoute: typeof AuthenticatedRewardsRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
-  AuthenticatedExamRoute: AuthenticatedExamRoute,
-  AuthenticatedAtcExamRoute: AuthenticatedAtcExamRoute,
-  AuthenticatedHomeRoute: AuthenticatedHomeRoute,
   AuthenticatedAccountRoute: AuthenticatedAccountRoute,
-  AuthenticatedRewardsRoute: AuthenticatedRewardsRoute,
+  AuthenticatedAdminRoute: AuthenticatedAdminRouteWithChildren,
+  AuthenticatedAtcExamRoute: AuthenticatedAtcExamRoute,
   AuthenticatedBadgesRoute: AuthenticatedBadgesRoute,
+  AuthenticatedChartsRoute: AuthenticatedChartsRoute,
+  AuthenticatedElibraryRoute: AuthenticatedElibraryRoute,
+  AuthenticatedExamRoute: AuthenticatedExamRoute,
+  AuthenticatedHomeRoute: AuthenticatedHomeRoute,
+  AuthenticatedPlayRoute: AuthenticatedPlayRoute,
+  AuthenticatedRewardsRoute: AuthenticatedRewardsRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -306,7 +551,9 @@ const rootRouteChildren: RootRouteChildren = {
   ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
   ResetPasswordRoute: ResetPasswordRoute,
-  PublicProfileRoute: PublicProfileRoute,
+  WelcomeRoute: WelcomeRoute,
+  ApiPlayRoute: ApiPlayRoute,
+  UAtcIdRoute: UAtcIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
