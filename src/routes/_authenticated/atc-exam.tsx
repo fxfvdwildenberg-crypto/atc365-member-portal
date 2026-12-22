@@ -6,7 +6,7 @@ import { startAtcExam, submitAtcExam } from "@/lib/atc-exam.functions";
 
 type Question = { id: string; subject: string; prompt: string; options: string[]; number: number };
 type ReviewItem = { questionId: string; subject: string; prompt: string; selectedAnswer: string; correctAnswer: string; correct: boolean; explanation: string };
-type Result = { correct: number; total: number; score: number; passed: boolean; review: ReviewItem[] };
+type Result = { correct: number; total: number; score: number; passed: boolean; review: ReviewItem[]; attemptsRemainingToday: number };
 
 export const Route = createFileRoute("/_authenticated/atc-exam")({
   head: () => ({ meta: [{ title: "ATC Exam — ATC365" }, { name: "description", content: "ATC365 air traffic controller knowledge exam." }] }),
@@ -91,6 +91,7 @@ function AtcExamPage() {
             <li>Answer every question before submitting.</li>
             <li>Your answers are automatically marked after submission.</li>
             <li>You will receive a full review showing correct answers and explanations.</li>
+            <li>You can start up to 3 ATC exam attempts per day (Netherlands time).</li>
           </ul>
           <Button className="mt-6" onClick={begin} disabled={busy}>{busy ? "Preparing ATC exam…" : "Start ATC exam"}</Button>
         </section>
@@ -138,7 +139,8 @@ function AtcExamPage() {
             <h2 className="mt-3 text-2xl font-semibold text-white">{result.passed ? "ATC Exam Passed" : "Not passed — keep practising"}</h2>
             <p className="mt-4 text-5xl font-bold tabular-nums text-white">{result.score}%</p>
             <p className="mt-2 text-sm text-white/60">{result.correct} of {result.total} correct · Pass mark 80%</p>
-            <Button className="mt-5" onClick={begin} disabled={busy}>Retake ATC exam</Button>
+            <p className="mt-2 text-sm text-white/55">{result.attemptsRemainingToday} ATC exam attempt{result.attemptsRemainingToday === 1 ? "" : "s"} remaining today.</p>
+            <Button className="mt-5" onClick={begin} disabled={busy || result.attemptsRemainingToday <= 0}>{result.attemptsRemainingToday <= 0 ? "Daily limit reached" : "Retake ATC exam"}</Button>
           </div>
           <div>
             <h2 className="mb-3 text-xl font-semibold text-white">Automatic exam review</h2>
