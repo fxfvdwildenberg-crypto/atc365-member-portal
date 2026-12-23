@@ -105,7 +105,13 @@ function ExamPage() {
     };
   }, [attemptId]);
 
-  async function beginIvaoLink() {\n    setBusy(true); setError(null);\n    try { const result = await connectIvao({ data: {} }); window.location.assign(result.url); }\n    catch (cause) { setError(cause instanceof Error ? cause.message : "Could not connect your IVAO account."); setBusy(false); }\n  }\n\n  async function beginExam() {
+  async function beginIvaoLink() {
+    setBusy(true); setError(null);
+    try { const result = await connectIvao({ data: {} }); window.location.assign(result.url); }
+    catch (cause) { setError(cause instanceof Error ? cause.message : "Could not connect your IVAO account."); setBusy(false); }
+  }
+
+  async function beginExam() {
     setBusy(true); setError(null); setResult(null); setAnswers({}); setCurrentQuestion(0); setCaptureNotice(false);
     try {
       const exam = await start({ data: {} });
@@ -163,7 +169,8 @@ function ExamPage() {
               You will receive 30 randomly selected questions: three from each of the 10 ATPL subjects. Your questions may differ from another candidate’s exam.
               You have 45 minutes and need at least 80% (24/30) to pass.
             </p>
-            <Button className="mt-6" onClick={beginExam} disabled={busy}>{busy ? "Preparing exam…" : "Start exam"}</Button>\n            <p className="mt-4 text-sm text-muted-foreground">Do you have an IVAO account? <button type="button" onClick={beginIvaoLink} disabled={busy} className="font-medium text-primary underline underline-offset-4 hover:opacity-80 disabled:opacity-50">Connect IVAO</button></p>
+            <Button className="mt-6" onClick={beginExam} disabled={busy}>{busy ? "Preparing exam…" : "Start exam"}</Button>
+            <p className="mt-4 text-sm text-muted-foreground">Do you have an IVAO account? <button type="button" onClick={beginIvaoLink} disabled={busy} className="font-medium text-primary underline underline-offset-4 hover:opacity-80 disabled:opacity-50">Connect IVAO</button></p>
           </section>
         )}
 
