@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { startAtcExam, submitAtcExam } from "@/lib/atc-exam.functions";
+import { startIvaoConnection } from "@/lib/ivao.functions";
 
 type Question = { id: string; subject: string; prompt: string; options: string[]; number: number };
 type ReviewItem = { questionId: string; subject: string; prompt: string; selectedAnswer: string; correctAnswer: string; correct: boolean; explanation: string };
@@ -17,6 +18,7 @@ export const Route = createFileRoute("/_authenticated/atc-exam")({
 function AtcExamPage() {
   const start = useServerFn(startAtcExam);
   const submit = useServerFn(submitAtcExam);
+  const connectIvao = useServerFn(startIvaoConnection);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [attemptId, setAttemptId] = useState<string | null>(null);
   const [expiresAt, setExpiresAt] = useState<string | null>(null);
@@ -85,7 +87,7 @@ function AtcExamPage() {
     return () => window.clearInterval(timer);
   }, [attemptId, expiresAt]);
 
-  async function begin() {
+  async function beginIvaoLink() {\n    setBusy(true); setError("");\n    try { const result = await connectIvao({ data: {} }); window.location.assign(result.url); }\n    catch (cause) { setError(cause instanceof Error ? cause.message : "Could not connect your IVAO account."); setBusy(false); }\n  }\n\n  async function begin() {
     setBusy(true); setError(""); setResult(null); setAnswers({}); setCurrent(0);
     try {
       const exam = await start({ data: {} });
@@ -147,7 +149,7 @@ function AtcExamPage() {
             <li>You can start up to 3 ATC exam attempts per day (Netherlands time).</li>
             <li>Copy shortcuts and context menus are restricted while the exam is active. Leaving the exam window triggers a privacy screen.</li>
           </ul>
-          <Button className="mt-6" onClick={begin} disabled={busy}>{busy ? "Preparing ATC exam…" : "Start ATC exam"}</Button>
+          <Button className="mt-6" onClick={begin} disabled={busy}>{busy ? "Preparing ATC exam…" : "Start ATC exam"}</Button>\n          <p className="mt-4 text-sm text-muted-foreground">Do you have an IVAO account? <button type="button" onClick={beginIvaoLink} disabled={busy} className="font-medium text-primary underline underline-offset-4 hover:opacity-80 disabled:opacity-50">Connect IVAO</button></p>
         </section>
       )}
 
