@@ -8,7 +8,7 @@ export const startIvaoConnection = createServerFn({ method: "POST" })
   .handler(async ({ context }) => {
     const clientId = process.env["IVAO_CLIENT_ID"];
     const redirectUri = process.env["IVAO_REDIRECT_URI"] ||
-      (process.env["APP_URL"] ? `${process.env["APP_URL"].replace(/\\/$/, "")}/api/ivao/callback` : "https://atc365.vercel.app/api/ivao/callback");
+      (process.env["APP_URL"] ? `${(process.env["APP_URL"].endsWith("/") ? process.env["APP_URL"].slice(0, -1) : process.env["APP_URL"])}/api/ivao/callback` : "https://atc365.vercel.app/api/ivao/callback");
     if (!clientId) throw new Error("IVAO connection is not configured yet. Please contact an ATC365 administrator.");
 
     const discoveryResponse = await fetch("https://api.ivao.aero/.well-known/openid-configuration", { cache: "no-store" });
@@ -18,9 +18,9 @@ export const startIvaoConnection = createServerFn({ method: "POST" })
 
     const state = Array.from(crypto.getRandomValues(new Uint8Array(32)), (b) => b.toString(16).padStart(2, "0")).join("");
     const verifierBytes = crypto.getRandomValues(new Uint8Array(48));
-    const verifier = btoa(String.fromCharCode(...verifierBytes)).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");
+    const verifier = btoa(String.fromCharCode(...verifierBytes)).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/g, "");
     const challengeBytes = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
-    const challenge = btoa(String.fromCharCode(...challengeBytes)).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");
+    const challenge = btoa(String.fromCharCode(...challengeBytes)).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/g, "");
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("external_network_oauth_states").insert({
