@@ -42,7 +42,8 @@ function WelcomePage() {
   const navigate = useNavigate();
   const verifyRoblox = useServerFn(verifyAndLinkRoblox);
   const getRobloxCode = useServerFn(getOrCreateRobloxVerificationCode);
-  const [step, setStep] = useState(0);\n  const [tutorialStep, setTutorialStep] = useState(0);
+  const [step, setStep] = useState(0);
+  const [tutorialStep, setTutorialStep] = useState(0);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [country, setCountry] = useState("Netherlands");
