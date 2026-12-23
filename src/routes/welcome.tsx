@@ -22,6 +22,17 @@ const steps = [
   { title: "You're ready", label: "COMPLETE" },
 ];
 
+const tutorialPages = [
+  { title: "Dashboard", path: "/home", description: "Your starting point in ATC365. From here you can see the main member sections and quickly access exams, resources and your achievements." },
+  { title: "Your account", path: "/account", description: "Manage your member profile, display name, biography and connected Roblox account. You can also view and share your public member profile." },
+  { title: "Pilot Exam", path: "/exam", description: "The first required assessment. It checks your aviation and pilot knowledge. You must pass this exam before the ATC Exam becomes available." },
+  { title: "ATC Exam", path: "/atc-exam", description: "The controller knowledge assessment. It covers ATC topics such as phraseology, clearances, separation and traffic management. You can access it after passing the Pilot Exam." },
+  { title: "Charts", path: "/charts", description: "Find airport charts by airport, ICAO code or chart type, including procedures and ground charts." },
+  { title: "eLibrary", path: "/elibrary", description: "Browse and download ATC365 documents, guides and other learning resources." },
+  { title: "Play", path: "/play", description: "Open the ATC365 Roblox server access page. Access requirements are checked before you join." },
+  { title: "Badges", path: "/badges", description: "Track your ATC365 achievements, membership badges and exam milestones." },
+] as const;
+
 const countries = [
   "Netherlands", "Belgium", "Germany", "United Kingdom", "United States",
   "Canada", "Australia", "France", "Spain", "Other",
@@ -31,7 +42,7 @@ function WelcomePage() {
   const navigate = useNavigate();
   const verifyRoblox = useServerFn(verifyAndLinkRoblox);
   const getRobloxCode = useServerFn(getOrCreateRobloxVerificationCode);
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(0);\n  const [tutorialStep, setTutorialStep] = useState(0);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [country, setCountry] = useState("Netherlands");
@@ -188,17 +199,35 @@ function WelcomePage() {
             {robloxMessage && <p role="status" className="welcome-hint">{robloxMessage}</p>}
           </div>}
 
-          {step === 3 && <div className="mt-6 space-y-3">
-            <p className="welcome-copy">Your member profile is set up. You can now explore the ATC365 portal.</p>
-            <Link to="/home" className="welcome-link"><strong>Dashboard</strong><span>Open your member dashboard.</span></Link>
-            <Link to="/account" className="welcome-link"><strong>Your account</strong><span>Manage your profile and connected accounts.</span></Link>
-            <Link to="/exam" className="welcome-link"><strong>Pilot exam</strong><span>Complete your pilot knowledge exam before taking the ATC exam.</span></Link>
+          {step === 3 && <div className="mt-6 space-y-5">
+            <p className="welcome-copy">Your account is ready! Let's take a quick guided tour of the portal. Each stop explains what the page is for. Open it in a new tab to explore while keeping this tutorial open.</p>
+            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-slate-900">
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <span className="text-xs font-semibold tracking-widest text-slate-500">PORTAL TOUR</span>
+                <span className="text-xs font-medium text-slate-500">{tutorialStep + 1} / {tutorialPages.length}</span>
+              </div>
+              <div className="mb-4 h-1.5 overflow-hidden rounded-full bg-slate-200">
+                <div className="h-full rounded-full bg-[#668df0] transition-all" style={{ width: ((tutorialStep + 1) / tutorialPages.length * 100) + "%" }} />
+              </div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">Stop {tutorialStep + 1}</p>
+              <h2 className="mt-2 text-2xl font-semibold">{tutorialPages[tutorialStep].title}</h2>
+              <p className="mt-3 text-sm leading-6 text-slate-600">{tutorialPages[tutorialStep].description}</p>
+              <a href={tutorialPages[tutorialStep].path} target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-700">
+                Open {tutorialPages[tutorialStep].title} <span className="ml-2" aria-hidden="true">↗</span>
+              </a>
+            </div>
+            <p className="text-xs text-slate-500">Tip: this tutorial stays open in the current tab while the page opens separately.</p>
           </div>}
 
           {error && <p role="alert" className="welcome-error">{error}</p>}
           <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-5">
             <Button type="button" variant="outline" disabled={step === 0 || saving || robloxBusy} onClick={() => { setError(""); setStep((current) => Math.max(0, current - 1)); }}>Back</Button>
-            {step < 3 ? <Button type="button" disabled={saving || robloxBusy || (step === 1 && !country)} onClick={() => step === 1 ? void saveCountry() : setStep((current) => Math.min(3, current + 1))}>{saving ? "Saving…" : "Continue"}</Button> : <Button type="button" onClick={() => navigate({ to: "/home", replace: true })}>Enter ATC365</Button>}
+            {step < 3 ? <Button type="button" disabled={saving || robloxBusy || (step === 1 && !country)} onClick={() => step === 1 ? void saveCountry() : setStep((current) => Math.min(3, current + 1))}>{saving ? "Saving…" : "Continue"}</Button> : <div className="flex flex-wrap gap-2">
+              <Button type="button" variant="outline" disabled={tutorialStep === 0} onClick={() => setTutorialStep((current) => Math.max(0, current - 1))}>Previous page</Button>
+              {tutorialStep < tutorialPages.length - 1
+                ? <Button type="button" onClick={() => setTutorialStep((current) => Math.min(tutorialPages.length - 1, current + 1))}>Next page</Button>
+                : <Button type="button" onClick={() => navigate({ to: "/home", replace: true })}>Finish tour · Enter ATC365</Button>}
+            </div>}
           </div>
           {step === 2 && !robloxUsername && <p className="mt-3 text-center text-xs text-slate-500">You can skip this and connect Roblox later in Account.</p>}
         </section>
