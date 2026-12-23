@@ -31,7 +31,7 @@ export const Route = createFileRoute("/api/ivao/callback")({
         const state = url.searchParams.get("state");
         const code = url.searchParams.get("code");
         const providerError = url.searchParams.get("error");
-        const appUrl = process.env["APP_URL"]?.replace(/\\/$/, "") || "https://atc365.vercel.app";
+        const appUrl = (process.env["APP_URL"]?.endsWith("/") ? process.env["APP_URL"].slice(0, -1) : process.env["APP_URL"]) || "https://atc365.vercel.app";
         const done = (status: "success" | "error", message: string) =>
           Response.redirect(new URL(`/account?ivao=${status}&message=${encodeURIComponent(message)}`, appUrl), 303);
 
@@ -42,7 +42,7 @@ export const Route = createFileRoute("/api/ivao/callback")({
         const clientSecret = process.env["IVAO_CLIENT_SECRET"];
         const apiKey = process.env["IVAO_API_KEY"];
         const redirectUri = process.env["IVAO_REDIRECT_URI"] ||
-          (process.env["APP_URL"] ? `${process.env["APP_URL"].replace(/\\/$/, "")}/api/ivao/callback` : "https://atc365.vercel.app/api/ivao/callback");
+          (process.env["APP_URL"] ? `${(process.env["APP_URL"].endsWith("/") ? process.env["APP_URL"].slice(0, -1) : process.env["APP_URL"])}/api/ivao/callback` : "https://atc365.vercel.app/api/ivao/callback");
         if (!clientId || !clientSecret) return done("error", "IVAO linking is not configured. Please contact an administrator.");
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
