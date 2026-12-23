@@ -87,7 +87,13 @@ function AtcExamPage() {
     return () => window.clearInterval(timer);
   }, [attemptId, expiresAt]);
 
-  async function beginIvaoLink() {\n    setBusy(true); setError("");\n    try { const result = await connectIvao({ data: {} }); window.location.assign(result.url); }\n    catch (cause) { setError(cause instanceof Error ? cause.message : "Could not connect your IVAO account."); setBusy(false); }\n  }\n\n  async function begin() {
+  async function beginIvaoLink() {
+    setBusy(true); setError("");
+    try { const result = await connectIvao({ data: {} }); window.location.assign(result.url); }
+    catch (cause) { setError(cause instanceof Error ? cause.message : "Could not connect your IVAO account."); setBusy(false); }
+  }
+
+  async function begin() {
     setBusy(true); setError(""); setResult(null); setAnswers({}); setCurrent(0);
     try {
       const exam = await start({ data: {} });
@@ -149,7 +155,8 @@ function AtcExamPage() {
             <li>You can start up to 3 ATC exam attempts per day (Netherlands time).</li>
             <li>Copy shortcuts and context menus are restricted while the exam is active. Leaving the exam window triggers a privacy screen.</li>
           </ul>
-          <Button className="mt-6" onClick={begin} disabled={busy}>{busy ? "Preparing ATC exam…" : "Start ATC exam"}</Button>\n          <p className="mt-4 text-sm text-muted-foreground">Do you have an IVAO account? <button type="button" onClick={beginIvaoLink} disabled={busy} className="font-medium text-primary underline underline-offset-4 hover:opacity-80 disabled:opacity-50">Connect IVAO</button></p>
+          <Button className="mt-6" onClick={begin} disabled={busy}>{busy ? "Preparing ATC exam…" : "Start ATC exam"}</Button>
+          <p className="mt-4 text-sm text-muted-foreground">Do you have an IVAO account? <button type="button" onClick={beginIvaoLink} disabled={busy} className="font-medium text-primary underline underline-offset-4 hover:opacity-80 disabled:opacity-50">Connect IVAO</button></p>
         </section>
       )}
 
