@@ -1,0 +1,116 @@
+import { createFileRoute } from "@tanstack/react-router";
+
+type JsonObject = Record<string, unknown>;
+function asObject(value: unknown): JsonObject { return value && typeof value === "object" ? value as JsonObject : {}; }
+function textValue(...values: unknown[]): string | null {
+  for (const value of values) if (typeof value === "string" && value.trim()) return value.trim();
+  return null;
+}
+function collectRatingCodes(value: unknown): string[] {
+  const found: string[] = [];
+  const visit = (item: unknown, depth = 0) => {
+    if (depth > 5 || item == null) return;
+    if (Array.isArray(item)) { for (const child of item) visit(child, depth + 1); return; }
+    if (typeof item !== "object") return;
+    const object = item as JsonObject;
+    for (const key of ["code", "rating", "ratingCode", "shortName", "name", "label"]) {
+      const candidate = object[key];
+      if (typeof candidate === "string" && /^[A-Z0-9]{2,6}$/i.test(candidate.trim())) found.push(candidate.trim().toUpperCase());
+    }
+    for (const [key, child] of Object.entries(object)) if (Array.isArray(child) || (child && typeof child === "object")) visit(child, depth + 1);
+  };
+  visit(value);
+  return [...new Set(found)];
+}
+
+export const Route = createFileRoute("/api/ivao/callback")({
+  server: {
+    handlers: {
+      GET: async ({ request }) => {
+        const url = new URL(request.url);
+        const state = url.searchParams.get("state");
+        const code = url.searchParams.get("code");
+        const providerError = url.searchParams.get("error");
+        const appUrl = process.env["APP_URL"]?.replace(/\\/$/, "") || "https://atc365.vercel.app";
+        const done = (status: "success" | "error", message: string) =>
+          Response.redirect(new URL(`/account?ivao=${status}&message=${encodeURIComponent(message)}`, appUrl), 303);
+
+        if (providerError) return done("error", "IVAO sign-in was cancelled.");
+        if (!state || !code) return done("error", "The IVAO response was incomplete.");
+
+        const clientId = process.env["IVAO_CLIENT_ID"];
+        const clientSecret = process.env["IVAO_CLIENT_SECRET"];
+        const apiKey = process.env["IVAO_API_KEY"];
+        const redirectUri = process.env["IVAO_REDIRECT_URI"] ||
+          (process.env["APP_URL"] ? `${process.env["APP_URL"].replace(/\\/$/, "")}/api/ivao/callback` : "https://atc365.vercel.app/api/ivao/callback");
+        if (!clientId || !clientSecret) return done("error", "IVAO linking is not configured. Please contact an administrator.");
+
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const { data: oauthState, error: stateError } = await supabaseAdmin
+          .from("external_network_oauth_states").select("user_id, code_verifier, expires_at")
+          .eq("state", state).eq("provider", "ivao").maybeSingle();
+        if (stateError || !oauthState || new Date(oauthState.expires_at).getTime() < Date.now()) {
+          if (oauthState) await supabaseAdmin.from("external_network_oauth_states").delete().eq("state", state);
+          return done("error", "This IVAO link has expired. Please start again.");
+        }
+        await supabaseAdmin.from("external_network_oauth_states").delete().eq("state", state);
+
+        try {
+          const discoveryResponse = await fetch("https://api.ivao.aero/.well-known/openid-configuration", { cache: "no-store" });
+          if (!discoveryResponse.ok) throw new Error("Could not load IVAO OAuth configuration.");
+          const discovery = await discoveryResponse.json() as { token_endpoint?: string; userinfo_endpoint?: string };
+          if (!discovery.token_endpoint) throw new Error("IVAO token endpoint is missing.");
+
+          const body = new URLSearchParams({
+            grant_type: "authorization_code", code, client_id: clientId, client_secret: clientSecret,
+            redirect_uri: redirectUri, code_verifier: oauthState.code_verifier || "",
+          });
+          const tokenResponse = await fetch(discovery.token_endpoint, {
+            method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" }, body,
+            cache: "no-store",
+          });
+          const tokenData = asObject(await tokenResponse.json().catch(() => ({})));
+          const accessToken = textValue(tokenData.access_token);
+          if (!tokenResponse.ok || !accessToken) throw new Error("IVAO could not verify this sign-in. Check the OAuth app redirect URL and credentials.");
+
+          const headers: Record<string, string> = { Authorization: `Bearer ${accessToken}`, Accept: "application/json" };
+          if (apiKey) headers.apiKey = apiKey;
+          const profileResponse = await fetch("https://api.ivao.aero/v2/users/me", { headers, cache: "no-store" });
+          if (!profileResponse.ok) throw new Error("IVAO sign-in worked, but ATC365 could not read your IVAO profile.");
+          const profilePayload = asObject(await profileResponse.json());
+          const profile = asObject(profilePayload.user ?? profilePayload.data ?? profilePayload);
+          const vid = textValue(profile.vid, profile.id, profile.userId, profile.userID);
+          if (!vid) throw new Error("IVAO did not return a valid user ID.");
+
+          let ratingPayload: unknown = [];
+          const ratingsResponse = await fetch(`https://api.ivao.aero/v2/training/ratings/user/${encodeURIComponent(vid)}`, { headers, cache: "no-store" });
+          if (ratingsResponse.ok) ratingPayload = await ratingsResponse.json();
+          const codes = collectRatingCodes(ratingPayload);
+          const pilotCodes = codes.filter((rating) => /^(PP|SPP|CP|ATP)$/.test(rating));
+          const atcCodes = codes.filter((rating) => /^(AS[123]|ADC|APC|ACC|SEC)$/.test(rating));
+          const pilotRating = pilotCodes.join(", ") || null;
+          const atcRating = atcCodes.join(", ") || null;
+          const pilotExempt = pilotCodes.length > 0;
+          const atcExempt = atcCodes.length > 0;
+          const username = textValue(profile.name, profile.username, profile.callsign) || vid;
+
+          const { error: saveError } = await supabaseAdmin.from("external_network_verifications").upsert({
+            user_id: oauthState.user_id, provider: "ivao", external_user_id: vid, external_username: username,
+            pilot_rating: pilotRating, atc_rating: atcRating, pilot_exempt: pilotExempt, atc_exempt: atcExempt,
+            verified_at: new Date().toISOString(), expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+            updated_at: new Date().toISOString(),
+          }, { onConflict: "user_id,provider" });
+          if (saveError) throw new Error("Your IVAO account was verified, but ATC365 could not save the link.");
+
+          const summary = pilotExempt || atcExempt
+            ? "IVAO account linked and ratings verified."
+            : "IVAO account linked. No qualifying pilot or ATC rating was found, so the exams remain required.";
+          return done("success", summary);
+        } catch (error) {
+          console.error("[ATC365 IVAO] Account linking failed:", error);
+          return done("error", error instanceof Error ? error.message : "Could not finish IVAO account linking.");
+        }
+      },
+    },
+  },
+});
