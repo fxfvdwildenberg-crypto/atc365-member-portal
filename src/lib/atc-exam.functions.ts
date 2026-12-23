@@ -72,6 +72,20 @@ export const startAtcExam = createServerFn({ method: "POST" })
   .inputValidator((data) => startSchema.parse(data ?? {}))
   .handler(async ({ context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    // The ATC exam is only available after the member has passed the Pilot Exam.
+    const { data: pilotPass, error: pilotPassError } = await supabaseAdmin
+      .from("exam_attempts")
+      .select("id")
+      .eq("user_id", context.userId as string)
+      .eq("exam_type", "pilot")
+      .eq("passed", true)
+      .not("submitted_at", "is", null)
+      .limit(1)
+      .maybeSingle();
+    if (pilotPassError) throw new Error("Your Pilot Exam result could not be checked. Please try again.");
+    if (!pilotPass) throw new Error("You must pass the Pilot Exam before you can take the ATC Exam. Complete the Pilot Exam first.");
+
     const bounds = amsterdamDayBounds();
     const { count: attemptsToday, error: limitError } = await supabaseAdmin.from("exam_attempts")
       .select("id", { count: "exact", head: true })
