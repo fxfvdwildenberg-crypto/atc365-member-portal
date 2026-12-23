@@ -101,6 +101,19 @@ export const startExam = createServerFn({ method: "POST" })
     const userId = context.userId as string;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
+    // A current IVAO pilot rating grants an immediate Pilot Exam exemption.
+    const { data: externalVerification, error: verificationError } = await supabaseAdmin
+      .from("external_network_verifications")
+      .select("pilot_exempt, expires_at")
+      .eq("user_id", userId)
+      .eq("provider", "ivao")
+      .gt("expires_at", new Date().toISOString())
+      .maybeSingle();
+    if (verificationError) throw new Error("Your IVAO verification could not be checked. Please try again.");
+    if (externalVerification?.pilot_exempt) {
+      return { exempt: true as const, reason: "Your active IVAO pilot rating has been verified." };
+    }
+
     // Seed any missing supplied questions through the server-only admin client.
     const { data: existing, error: existingError } = await supabaseAdmin
       .from("exam_questions")
