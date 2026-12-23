@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { startAtcExam, submitAtcExam } from "@/lib/atc-exam.functions";
+import { startIvaoConnection } from "@/lib/ivao.functions";
 
 type Question = { id: string; subject: string; prompt: string; options: string[]; number: number };
 type ReviewItem = { questionId: string; subject: string; prompt: string; selectedAnswer: string; correctAnswer: string; correct: boolean; explanation: string };
@@ -17,6 +18,7 @@ export const Route = createFileRoute("/_authenticated/atc-exam")({
 function AtcExamPage() {
   const start = useServerFn(startAtcExam);
   const submit = useServerFn(submitAtcExam);
+  const connectIvao = useServerFn(startIvaoConnection);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [attemptId, setAttemptId] = useState<string | null>(null);
   const [expiresAt, setExpiresAt] = useState<string | null>(null);
@@ -26,6 +28,7 @@ function AtcExamPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<Result | null>(null);
+  const [exemptionMessage, setExemptionMessage] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -85,10 +88,20 @@ function AtcExamPage() {
     return () => window.clearInterval(timer);
   }, [attemptId, expiresAt]);
 
+  async function beginIvaoLink() {
+    setBusy(true); setError("");
+    try { const result = await connectIvao({ data: {} }); window.location.assign(result.url); }
+    catch (cause) { setError(cause instanceof Error ? cause.message : "Could not connect your IVAO account."); setBusy(false); }
+  }
+
   async function begin() {
-    setBusy(true); setError(""); setResult(null); setAnswers({}); setCurrent(0);
+    setBusy(true); setError(""); setResult(null); setExemptionMessage(null); setAnswers({}); setCurrent(0);
     try {
       const exam = await start({ data: {} });
+      if ("exempt" in exam && exam.exempt) {
+        setExemptionMessage(exam.reason);
+        return;
+      }
       setQuestions(exam.questions as Question[]);
       setAttemptId(exam.attemptId);
       setExpiresAt(exam.expiresAt);
@@ -131,7 +144,7 @@ function AtcExamPage() {
         <p className="mt-2 text-sm text-muted-foreground">A more advanced assessment covering phraseology, separation, airspace, clearances, emergencies, weather and traffic management.</p>
       </div>
 
-      {!attemptId && !result && (
+      {!attemptId && !result && !exemptionMessage && (
         <section className="rounded-2xl border border-border bg-card p-6">
           <h2 className="text-xl font-semibold text-foreground">Before you begin</h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
@@ -148,6 +161,15 @@ function AtcExamPage() {
             <li>Copy shortcuts and context menus are restricted while the exam is active. Leaving the exam window triggers a privacy screen.</li>
           </ul>
           <Button className="mt-6" onClick={begin} disabled={busy}>{busy ? "Preparing ATC exam…" : "Start ATC exam"}</Button>
+          <p className="mt-4 text-sm text-muted-foreground">Do you have an IVAO account? <button type="button" onClick={beginIvaoLink} disabled={busy} className="font-medium text-primary underline underline-offset-4 hover:opacity-80 disabled:opacity-50">Connect IVAO</button></p>
+        </section>
+      )}
+
+      {exemptionMessage && (
+        <section className="rounded-2xl border border-emerald-500/30 bg-card p-6">
+          <h2 className="text-xl font-semibold text-foreground">ATC Exam exemption approved</h2>
+          <p className="mt-2 text-sm text-muted-foreground">{exemptionMessage} You do not need to take the ATC365 ATC Exam.</p>
+          <Link to="/home" className="mt-5 inline-flex text-sm font-semibold text-primary underline underline-offset-4">Return to dashboard →</Link>
         </section>
       )}
 
