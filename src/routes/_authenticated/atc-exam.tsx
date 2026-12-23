@@ -161,7 +161,6 @@ function AtcExamPage() {
             <li>Copy shortcuts and context menus are restricted while the exam is active. Leaving the exam window triggers a privacy screen.</li>
           </ul>
           <Button className="mt-6" onClick={begin} disabled={busy}>{busy ? "Preparing ATC exam…" : "Start ATC exam"}</Button>
-          <p className="mt-4 text-sm text-muted-foreground">Do you have an IVAO account? <button type="button" onClick={beginIvaoLink} disabled={busy} className="font-medium text-primary underline underline-offset-4 hover:opacity-80 disabled:opacity-50">Connect IVAO</button></p>
         </section>
       )}
 
