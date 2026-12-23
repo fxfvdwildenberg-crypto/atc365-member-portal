@@ -175,7 +175,6 @@ function ExamPage() {
               You have 45 minutes and need at least 80% (24/30) to pass.
             </p>
             <Button className="mt-6" onClick={beginExam} disabled={busy}>{busy ? "Preparing exam…" : "Start exam"}</Button>
-            <p className="mt-4 text-sm text-muted-foreground">Do you have an IVAO account? <button type="button" onClick={beginIvaoLink} disabled={busy} className="font-medium text-primary underline underline-offset-4 hover:opacity-80 disabled:opacity-50">Connect IVAO</button></p>
           </section>
         )}
 
