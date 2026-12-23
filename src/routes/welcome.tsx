@@ -192,7 +192,7 @@ function WelcomePage() {
             <p className="welcome-copy">Your member profile is set up. You can now explore the ATC365 portal.</p>
             <Link to="/home" className="welcome-link"><strong>Dashboard</strong><span>Open your member dashboard.</span></Link>
             <Link to="/account" className="welcome-link"><strong>Your account</strong><span>Manage your profile and connected accounts.</span></Link>
-            <Link to="/atc-exam" className="welcome-link"><strong>ATC exam</strong><span>Learn more about becoming an ATC.</span></Link>
+            <Link to="/exam" className="welcome-link"><strong>Pilot exam</strong><span>Complete your pilot knowledge exam before taking the ATC exam.</span></Link>
           </div>}
 
           {error && <p role="alert" className="welcome-error">{error}</p>}
