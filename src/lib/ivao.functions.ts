@@ -36,7 +36,7 @@ export const startIvaoConnection = createServerFn({ method: "POST" })
     authorization.searchParams.set("response_type", "code");
     authorization.searchParams.set("client_id", clientId);
     authorization.searchParams.set("redirect_uri", redirectUri);
-    authorization.searchParams.set("scope", "openid profile training");
+    authorization.searchParams.set("scope", "openid profile");
     authorization.searchParams.set("state", state);
     authorization.searchParams.set("code_challenge", challenge);
     authorization.searchParams.set("code_challenge_method", "S256");
