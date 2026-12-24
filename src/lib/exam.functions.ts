@@ -101,17 +101,19 @@ export const startExam = createServerFn({ method: "POST" })
     const userId = context.userId as string;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    // A current IVAO pilot rating grants an immediate Pilot Exam exemption.
-    const { data: externalVerification, error: verificationError } = await supabaseAdmin
+    // A current IVAO or VATSIM PPL-or-higher pilot rating grants an immediate Pilot Exam exemption.
+    const { data: externalVerifications, error: verificationError } = await supabaseAdmin
       .from("external_network_verifications")
-      .select("pilot_exempt, expires_at")
+      .select("provider, pilot_exempt, expires_at")
       .eq("user_id", userId)
-      .eq("provider", "ivao")
+      .in("provider", ["ivao", "vatsim"])
+      .eq("pilot_exempt", true)
       .gt("expires_at", new Date().toISOString())
-      .maybeSingle();
-    if (verificationError) throw new Error("Your IVAO verification could not be checked. Please try again.");
-    if (externalVerification?.pilot_exempt) {
-      return { exempt: true as const, reason: "Your active IVAO pilot rating has been verified." };
+      .limit(2);
+    if (verificationError) throw new Error("Your external network verification could not be checked. Please try again.");
+    if (externalVerifications?.length) {
+      const provider = externalVerifications.some((item) => item.provider === "vatsim") ? "VATSIM" : "IVAO";
+      return { exempt: true as const, reason: `Your active ${provider} pilot rating has been verified.` };
     }
 
     // Seed any missing supplied questions through the server-only admin client.
