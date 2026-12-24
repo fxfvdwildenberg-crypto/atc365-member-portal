@@ -21,7 +21,11 @@ export const startVatsimConnection = createServerFn({ method: "POST" })
     });
     if (error) throw new Error("Could not start VATSIM account linking. Please try again.");
 
-    const authorization = new URL("https://auth.vatsim.net/oauth/authorize");
+    const connectBaseUrl = process.env["VATSIM_CONNECT_BASE_URL"] || "https://auth.vatsim.net";
+    if (!["https://auth.vatsim.net", "https://auth-dev.vatsim.net"].includes(connectBaseUrl)) {
+      throw new Error("VATSIM_CONNECT_BASE_URL must be https://auth.vatsim.net or https://auth-dev.vatsim.net.");
+    }
+    const authorization = new URL("/oauth/authorize", connectBaseUrl);
     authorization.searchParams.set("response_type", "code");
     authorization.searchParams.set("client_id", clientId);
     authorization.searchParams.set("redirect_uri", redirectUri);
