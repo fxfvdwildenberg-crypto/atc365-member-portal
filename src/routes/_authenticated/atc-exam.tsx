@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { startAtcExam, submitAtcExam } from "@/lib/atc-exam.functions";
 import { startIvaoConnection } from "@/lib/ivao.functions";
+import { startVatsimConnection } from "@/lib/vatsim.functions";
 
 type Question = { id: string; subject: string; prompt: string; options: string[]; number: number };
 type ReviewItem = { questionId: string; subject: string; prompt: string; selectedAnswer: string; correctAnswer: string; correct: boolean; explanation: string };
@@ -19,6 +20,7 @@ function AtcExamPage() {
   const start = useServerFn(startAtcExam);
   const submit = useServerFn(submitAtcExam);
   const connectIvao = useServerFn(startIvaoConnection);
+  const connectVatsim = useServerFn(startVatsimConnection);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [attemptId, setAttemptId] = useState<string | null>(null);
   const [expiresAt, setExpiresAt] = useState<string | null>(null);
@@ -94,6 +96,12 @@ function AtcExamPage() {
     catch (cause) { setError(cause instanceof Error ? cause.message : "Could not connect your IVAO account."); setBusy(false); }
   }
 
+  async function beginVatsimLink() {
+    setBusy(true); setError("");
+    try { const result = await connectVatsim({ data: {} }); window.location.assign(result.url); }
+    catch (cause) { setError(cause instanceof Error ? cause.message : "Could not connect your VATSIM account."); setBusy(false); }
+  }
+
   async function begin() {
     setBusy(true); setError(""); setResult(null); setExemptionMessage(null); setAnswers({}); setCurrent(0);
     try {
@@ -161,7 +169,10 @@ function AtcExamPage() {
             <li>Copy shortcuts and context menus are restricted while the exam is active. Leaving the exam window triggers a privacy screen.</li>
           </ul>
           <Button className="mt-6" onClick={begin} disabled={busy}>{busy ? "Preparing ATC exam…" : "Start ATC exam"}</Button>
-          <p className="mt-4 text-sm text-muted-foreground">Do you have an IVAO account? <button type="button" onClick={beginIvaoLink} disabled={busy} className="font-medium text-primary underline underline-offset-4 hover:opacity-80 disabled:opacity-50">Connect IVAO</button></p>
+          <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground">
+            <span>Have an IVAO account? <button type="button" onClick={beginIvaoLink} disabled={busy} className="font-medium text-primary underline underline-offset-4 hover:opacity-80 disabled:opacity-50">Connect IVAO</button></span>
+            <span>Have a VATSIM account? <button type="button" onClick={beginVatsimLink} disabled={busy} className="font-medium text-primary underline underline-offset-4 hover:opacity-80 disabled:opacity-50">Connect VATSIM</button></span>
+          </div>
         </section>
       )}
 
