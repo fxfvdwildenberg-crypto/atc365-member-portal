@@ -60,7 +60,7 @@ export const Route = createFileRoute("/api/vatsim/callback")({
             client_secret: clientSecret,
             redirect_uri: redirectUri,
           });
-          const tokenResponse = await fetch("new URL("/oauth/token", connectBaseUrl).toString()", {
+          const tokenResponse = await fetch(new URL("/oauth/token", connectBaseUrl).toString(), {
             method: "POST",
             headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
             body,
@@ -73,7 +73,7 @@ export const Route = createFileRoute("/api/vatsim/callback")({
             throw new Error("VATSIM could not complete account verification. Please check the VATSIM Connect client configuration.");
           }
 
-          const userResponse = await fetch("new URL("/api/user", connectBaseUrl).toString()", {
+          const userResponse = await fetch(new URL("/api/user", connectBaseUrl).toString(), {
             headers: { Authorization: `Bearer ${accessToken}`, Accept: "application/json" },
             cache: "no-store",
           });
