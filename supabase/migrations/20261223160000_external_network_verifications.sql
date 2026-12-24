@@ -3,7 +3,7 @@
 CREATE TABLE IF NOT EXISTS public.external_network_verifications (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
-  provider text NOT NULL CHECK (provider IN ('vatsim', 'ivao')),
+  provider text NOT NULL CHECK (provider IN ('vatsim')),
   external_user_id text NOT NULL,
   external_username text,
   pilot_rating text,
@@ -29,7 +29,7 @@ GRANT ALL ON public.external_network_verifications TO service_role;
 CREATE TABLE IF NOT EXISTS public.external_network_oauth_states (
   state text PRIMARY KEY,
   user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
-  provider text NOT NULL CHECK (provider IN ('vatsim', 'ivao')),
+  provider text NOT NULL CHECK (provider IN ('vatsim')),
   code_verifier text,
   expires_at timestamptz NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now()
