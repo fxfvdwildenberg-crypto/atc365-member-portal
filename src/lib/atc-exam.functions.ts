@@ -90,7 +90,7 @@ export const startAtcExam = createServerFn({ method: "POST" })
     }
 
     // The ATC exam is only available after the member has passed the Pilot Exam
-    // or has a current IVAO pilot rating.
+    // or has a current IVAO or VATSIM PPL-or-higher pilot rating.
     const { data: pilotPass, error: pilotPassError } = await supabaseAdmin
       .from("exam_attempts")
       .select("id")
