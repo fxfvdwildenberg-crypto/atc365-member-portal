@@ -32,6 +32,10 @@ export const Route = createFileRoute("/api/vatsim/callback")({
         if (providerError) return done("error", "VATSIM sign-in was cancelled or rejected. Please try again.");
         if (!state || !code) return done("error", "The VATSIM response was incomplete.");
 
+        const connectBaseUrl = process.env["VATSIM_CONNECT_BASE_URL"] || "https://auth.vatsim.net";
+        if (!["https://auth.vatsim.net", "https://auth-dev.vatsim.net"].includes(connectBaseUrl)) {
+          return done("error", "VATSIM Connect base URL must be the official production or sandbox host.");
+        }
         const clientId = process.env["VATSIM_CLIENT_ID"];
         const clientSecret = process.env["VATSIM_CLIENT_SECRET"];
         const redirectUri = process.env["VATSIM_REDIRECT_URI"] ||
@@ -56,7 +60,7 @@ export const Route = createFileRoute("/api/vatsim/callback")({
             client_secret: clientSecret,
             redirect_uri: redirectUri,
           });
-          const tokenResponse = await fetch("https://auth.vatsim.net/oauth/token", {
+          const tokenResponse = await fetch("new URL("/oauth/token", connectBaseUrl).toString()", {
             method: "POST",
             headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
             body,
@@ -69,7 +73,7 @@ export const Route = createFileRoute("/api/vatsim/callback")({
             throw new Error("VATSIM could not complete account verification. Please check the VATSIM Connect client configuration.");
           }
 
-          const userResponse = await fetch("https://auth.vatsim.net/api/user", {
+          const userResponse = await fetch("new URL("/api/user", connectBaseUrl).toString()", {
             headers: { Authorization: `Bearer ${accessToken}`, Accept: "application/json" },
             cache: "no-store",
           });
