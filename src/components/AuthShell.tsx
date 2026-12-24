@@ -17,6 +17,10 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
         <div className="auth-content">{children}</div>
         <footer className="auth-footer">
           <span>© ATC365 2026, all rights reserved.</span>
+          <span aria-hidden="true">·</span>
+          <Link to="/privacy-policy">Privacy Policy</Link>
+          <span aria-hidden="true">·</span>
+          <Link to="/terms-of-use">Terms of Use</Link>
         </footer>
       </section>
     </main>
