@@ -83,7 +83,7 @@ export const startAtcExam = createServerFn({ method: "POST" })
       .maybeSingle();
     if (verificationError) throw new Error("Your VATSIM verification could not be checked. Please try again.");
     if (externalVerification?.atc_exempt) {
-      return { exempt: true as const, reason: "Your active VATSIM ATC rating has been verified." };
+      return { exempt: true as const, reason: "Your VATSIM S1 (or higher) controller rating has been verified." };
     }
 
     // The ATC exam is only available after the member has passed the Pilot Exam
@@ -99,7 +99,7 @@ export const startAtcExam = createServerFn({ method: "POST" })
       .maybeSingle();
     if (pilotPassError) throw new Error("Your Pilot Exam result could not be checked. Please try again.");
     if (!pilotPass && !externalVerification?.pilot_exempt) {
-      throw new Error("You must pass the Pilot Exam or verify an VATSIM pilot rating before you can take the ATC Exam.");
+      throw new Error("You must pass the Pilot Exam or verify a VATSIM P1 (or higher) pilot rating before you can take the ATC Exam.");
     }
 
     const bounds = amsterdamDayBounds();
