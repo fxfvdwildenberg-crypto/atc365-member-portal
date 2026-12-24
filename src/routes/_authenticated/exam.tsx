@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { startExam, submitExam } from "@/lib/exam.functions";
 import { startIvaoConnection } from "@/lib/ivao.functions";
+import { startVatsimConnection } from "@/lib/vatsim.functions";
 
 type ExamReviewItem = { questionId: string; subject: string; prompt: string; selectedAnswer: string; correctAnswer: string; correct: boolean; explanation: string };
 type ExamQuestion = {
@@ -24,6 +25,7 @@ function ExamPage() {
   const start = useServerFn(startExam);
   const submit = useServerFn(submitExam);
   const connectIvao = useServerFn(startIvaoConnection);
+  const connectVatsim = useServerFn(startVatsimConnection);
   const [questions, setQuestions] = useState<ExamQuestion[]>([]);
   const [attemptId, setAttemptId] = useState<string | null>(null);
   const [answers, setAnswers] = useState<Record<string, number>>({});
@@ -112,6 +114,12 @@ function ExamPage() {
     catch (cause) { setError(cause instanceof Error ? cause.message : "Could not connect your IVAO account."); setBusy(false); }
   }
 
+  async function beginVatsimLink() {
+    setBusy(true); setError(null);
+    try { const result = await connectVatsim({ data: {} }); window.location.assign(result.url); }
+    catch (cause) { setError(cause instanceof Error ? cause.message : "Could not connect your VATSIM account."); setBusy(false); }
+  }
+
   async function beginExam() {
     setBusy(true); setError(null); setResult(null); setExemptionMessage(null); setAnswers({}); setCurrentQuestion(0); setCaptureNotice(false);
     try {
@@ -175,7 +183,10 @@ function ExamPage() {
               You have 45 minutes and need at least 80% (24/30) to pass.
             </p>
             <Button className="mt-6" onClick={beginExam} disabled={busy}>{busy ? "Preparing exam…" : "Start exam"}</Button>
-            <p className="mt-4 text-sm text-muted-foreground">Do you have an IVAO account? <button type="button" onClick={beginIvaoLink} disabled={busy} className="font-medium text-primary underline underline-offset-4 hover:opacity-80 disabled:opacity-50">Connect IVAO</button></p>
+            <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground">
+            <span>Have an IVAO account? <button type="button" onClick={beginIvaoLink} disabled={busy} className="font-medium text-primary underline underline-offset-4 hover:opacity-80 disabled:opacity-50">Connect IVAO</button></span>
+            <span>Have a VATSIM account? <button type="button" onClick={beginVatsimLink} disabled={busy} className="font-medium text-primary underline underline-offset-4 hover:opacity-80 disabled:opacity-50">Connect VATSIM</button></span>
+          </div>
           </section>
         )}
 
