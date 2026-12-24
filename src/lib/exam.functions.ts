@@ -111,7 +111,7 @@ export const startExam = createServerFn({ method: "POST" })
       .maybeSingle();
     if (verificationError) throw new Error("Your VATSIM verification could not be checked. Please try again.");
     if (externalVerification?.pilot_exempt) {
-      return { exempt: true as const, reason: "Your active VATSIM pilot rating has been verified." };
+      return { exempt: true as const, reason: "Your VATSIM P1 (or higher) pilot rating has been verified." };
     }
 
     // Seed any missing supplied questions through the server-only admin client.
