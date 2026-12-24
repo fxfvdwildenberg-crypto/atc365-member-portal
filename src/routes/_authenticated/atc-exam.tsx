@@ -160,7 +160,11 @@ function AtcExamPage() {
             <li>You can start up to 3 ATC exam attempts per day (Netherlands time).</li>
             <li>Copy shortcuts and context menus are restricted while the exam is active. Leaving the exam window triggers a privacy screen.</li>
           </ul>
-          <Button className="mt-6" onClick={begin} disabled={busy}>{busy ? "Preparing ATC exam…" : "Start ATC exam"}</Button>
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <Button onClick={begin} disabled={busy}>{busy ? "Preparing ATC exam…" : "Start ATC exam"}</Button>
+            <Button type="button" variant="outline" onClick={beginVatsimLink} disabled={busy}>Verify VATSIM rating</Button>
+          </div>
+          <p className="mt-2 text-xs text-muted-foreground">A verified VATSIM S1 (or higher) controller rating can exempt you from this exam.</p>
         </section>
       )}
 
