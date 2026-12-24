@@ -73,21 +73,21 @@ export const startAtcExam = createServerFn({ method: "POST" })
   .handler(async ({ context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    // A current IVAO ATC rating grants an immediate ATC Exam exemption.
+    // A current VATSIM ATC rating grants an immediate ATC Exam exemption.
     const { data: externalVerification, error: verificationError } = await supabaseAdmin
       .from("external_network_verifications")
       .select("pilot_exempt, atc_exempt, expires_at")
       .eq("user_id", context.userId as string)
-      .eq("provider", "ivao")
+      .eq("provider", "vatsim")
       .gt("expires_at", new Date().toISOString())
       .maybeSingle();
-    if (verificationError) throw new Error("Your IVAO verification could not be checked. Please try again.");
+    if (verificationError) throw new Error("Your VATSIM verification could not be checked. Please try again.");
     if (externalVerification?.atc_exempt) {
-      return { exempt: true as const, reason: "Your active IVAO ATC rating has been verified." };
+      return { exempt: true as const, reason: "Your active VATSIM ATC rating has been verified." };
     }
 
     // The ATC exam is only available after the member has passed the Pilot Exam
-    // or has a current IVAO pilot rating.
+    // or has a current VATSIM pilot rating.
     const { data: pilotPass, error: pilotPassError } = await supabaseAdmin
       .from("exam_attempts")
       .select("id")
@@ -99,7 +99,7 @@ export const startAtcExam = createServerFn({ method: "POST" })
       .maybeSingle();
     if (pilotPassError) throw new Error("Your Pilot Exam result could not be checked. Please try again.");
     if (!pilotPass && !externalVerification?.pilot_exempt) {
-      throw new Error("You must pass the Pilot Exam or verify an IVAO pilot rating before you can take the ATC Exam.");
+      throw new Error("You must pass the Pilot Exam or verify an VATSIM pilot rating before you can take the ATC Exam.");
     }
 
     const bounds = amsterdamDayBounds();
