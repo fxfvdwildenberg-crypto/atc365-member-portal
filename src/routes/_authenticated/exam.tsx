@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { startExam, submitExam } from "@/lib/exam.functions";
-import { startIvaoConnection } from "@/lib/ivao.functions";
+import { startVatsimConnection } from "@/lib/vatsim.functions";
 
 type ExamReviewItem = { questionId: string; subject: string; prompt: string; selectedAnswer: string; correctAnswer: string; correct: boolean; explanation: string };
 type ExamQuestion = {
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/_authenticated/exam")({
 function ExamPage() {
   const start = useServerFn(startExam);
   const submit = useServerFn(submitExam);
-  const connectIvao = useServerFn(startIvaoConnection);
+  const connectVatsim = useServerFn(startVatsimConnection);
   const [questions, setQuestions] = useState<ExamQuestion[]>([]);
   const [attemptId, setAttemptId] = useState<string | null>(null);
   const [answers, setAnswers] = useState<Record<string, number>>({});
@@ -106,10 +106,10 @@ function ExamPage() {
     };
   }, [attemptId]);
 
-  async function beginIvaoLink() {
+  async function beginVatsimLink() {
     setBusy(true); setError(null);
-    try { const result = await connectIvao({ data: {} }); window.location.assign(result.url); }
-    catch (cause) { setError(cause instanceof Error ? cause.message : "Could not connect your IVAO account."); setBusy(false); }
+    try { const result = await connectVatsim({ data: {} }); window.location.assign(result.url); }
+    catch (cause) { setError(cause instanceof Error ? cause.message : "Could not connect your VATSIM account."); setBusy(false); }
   }
 
   async function beginExam() {
