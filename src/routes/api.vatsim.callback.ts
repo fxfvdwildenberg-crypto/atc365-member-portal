@@ -9,10 +9,6 @@ function textValue(value: unknown): string | null {
   if (typeof value === "number" && Number.isFinite(value)) return String(value);
   return null;
 }
-function ratingShort(value: unknown): string | null {
-  const rating = asObject(value);
-  return textValue(rating.short);
-}
 function ratingId(value: unknown): number | null {
   const rating = asObject(value);
   const id = rating.id;
@@ -31,7 +27,7 @@ export const Route = createFileRoute("/api/vatsim/callback")({
         const providerError = url.searchParams.get("error");
         const appUrl = (process.env["APP_URL"]?.replace(/\/$/, "")) || "https://atc365.vercel.app";
         const done = (status: "success" | "error", message: string) =>
-          Response.redirect(new URL(`/account?vatsim=${status}&message=${encodeURIComponent(message)}`, appUrl), 303);
+          Response.redirect(new URL(`/home?vatsim=${status}&message=${encodeURIComponent(message)}`, appUrl), 303);
 
         if (providerError) return done("error", "VATSIM sign-in was cancelled or rejected. Please try again.");
         if (!state || !code) return done("error", "The VATSIM response was incomplete.");
@@ -86,21 +82,13 @@ export const Route = createFileRoute("/api/vatsim/callback")({
           const vatsim = asObject(data.vatsim);
           const controllerRatingId = ratingId(vatsim.rating);
           const pilotRatingId = ratingId(vatsim.pilotrating);
-          const atcRating = ratingShort(vatsim.rating);
-          const pilotRating = ratingShort(vatsim.pilotrating);
           // S1 and higher are operational ATC ratings; OBS is not an ATC qualification.
           const atcExempt = controllerRatingId !== null && controllerRatingId >= 2 && controllerRatingId <= 12;
           const pilotExempt = pilotRatingId !== null && pilotRatingId > 0;
-          const personal = asObject(data.personal);
-          const username = textValue(personal.name_full) || cid;
-
           const { error: saveError } = await supabaseAdmin.from("external_network_verifications").upsert({
             user_id: oauthState.user_id,
             provider: "vatsim",
             external_user_id: cid,
-            external_username: username,
-            pilot_rating: pilotRating,
-            atc_rating: atcRating,
             pilot_exempt: pilotExempt,
             atc_exempt: atcExempt,
             verified_at: new Date().toISOString(),
