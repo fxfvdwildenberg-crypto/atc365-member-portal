@@ -174,7 +174,11 @@ function ExamPage() {
               You will receive 30 randomly selected questions: three from each of the 10 ATPL subjects. Your questions may differ from another candidate’s exam.
               You have 45 minutes and need at least 80% (24/30) to pass.
             </p>
-            <Button className="mt-6" onClick={beginExam} disabled={busy}>{busy ? "Preparing exam…" : "Start exam"}</Button>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <Button onClick={beginExam} disabled={busy}>{busy ? "Preparing exam…" : "Start exam"}</Button>
+              <Button type="button" variant="outline" onClick={beginVatsimLink} disabled={busy}>Verify VATSIM rating</Button>
+            </div>
+            <p className="mt-2 text-xs text-muted-foreground">A verified VATSIM P1 (or higher) pilot rating can exempt you from this exam.</p>
           </section>
         )}
 
