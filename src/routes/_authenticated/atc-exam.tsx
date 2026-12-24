@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { startAtcExam, submitAtcExam } from "@/lib/atc-exam.functions";
-import { startIvaoConnection } from "@/lib/ivao.functions";
+import { startVatsimConnection } from "@/lib/vatsim.functions";
 
 type Question = { id: string; subject: string; prompt: string; options: string[]; number: number };
 type ReviewItem = { questionId: string; subject: string; prompt: string; selectedAnswer: string; correctAnswer: string; correct: boolean; explanation: string };
@@ -18,7 +18,7 @@ export const Route = createFileRoute("/_authenticated/atc-exam")({
 function AtcExamPage() {
   const start = useServerFn(startAtcExam);
   const submit = useServerFn(submitAtcExam);
-  const connectIvao = useServerFn(startIvaoConnection);
+  const connectVatsim = useServerFn(startVatsimConnection);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [attemptId, setAttemptId] = useState<string | null>(null);
   const [expiresAt, setExpiresAt] = useState<string | null>(null);
@@ -88,10 +88,10 @@ function AtcExamPage() {
     return () => window.clearInterval(timer);
   }, [attemptId, expiresAt]);
 
-  async function beginIvaoLink() {
+  async function beginVatsimLink() {
     setBusy(true); setError("");
-    try { const result = await connectIvao({ data: {} }); window.location.assign(result.url); }
-    catch (cause) { setError(cause instanceof Error ? cause.message : "Could not connect your IVAO account."); setBusy(false); }
+    try { const result = await connectVatsim({ data: {} }); window.location.assign(result.url); }
+    catch (cause) { setError(cause instanceof Error ? cause.message : "Could not connect your VATSIM account."); setBusy(false); }
   }
 
   async function begin() {
@@ -160,8 +160,11 @@ function AtcExamPage() {
             <li>You can start up to 3 ATC exam attempts per day (Netherlands time).</li>
             <li>Copy shortcuts and context menus are restricted while the exam is active. Leaving the exam window triggers a privacy screen.</li>
           </ul>
-          <Button className="mt-6" onClick={begin} disabled={busy}>{busy ? "Preparing ATC exam…" : "Start ATC exam"}</Button>
-          <p className="mt-4 text-sm text-muted-foreground">Do you have an IVAO account? <button type="button" onClick={beginIvaoLink} disabled={busy} className="font-medium text-primary underline underline-offset-4 hover:opacity-80 disabled:opacity-50">Connect IVAO</button></p>
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <Button onClick={begin} disabled={busy}>{busy ? "Preparing ATC exam…" : "Start ATC exam"}</Button>
+            <Button type="button" variant="outline" onClick={beginVatsimLink} disabled={busy}>Verify VATSIM rating</Button>
+          </div>
+          <p className="mt-2 text-xs text-muted-foreground">A verified VATSIM S1 (or higher) controller rating can exempt you from this exam.</p>
         </section>
       )}
 
