@@ -128,6 +128,11 @@ function AuthenticatedLayout() {
         </nav>
       </header>
       <Outlet />
+      <footer className="portal-legal-footer">
+        <span>© ATC365 2026</span>
+        <Link to="/privacy-policy">Privacy Policy</Link>
+        <Link to="/terms-of-use">Terms of Use</Link>
+      </footer>
     </div>
   );
 }
