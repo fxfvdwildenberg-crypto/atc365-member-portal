@@ -73,17 +73,20 @@ export const startAtcExam = createServerFn({ method: "POST" })
   .handler(async ({ context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    // A current IVAO ATC rating grants an immediate ATC Exam exemption.
-    const { data: externalVerification, error: verificationError } = await supabaseAdmin
+    // A current IVAO or VATSIM S1-or-higher controller rating grants an immediate ATC Exam exemption.
+    const { data: externalVerifications, error: verificationError } = await supabaseAdmin
       .from("external_network_verifications")
-      .select("pilot_exempt, atc_exempt, expires_at")
+      .select("provider, pilot_exempt, atc_exempt, expires_at")
       .eq("user_id", context.userId as string)
-      .eq("provider", "ivao")
+      .in("provider", ["ivao", "vatsim"])
       .gt("expires_at", new Date().toISOString())
-      .maybeSingle();
-    if (verificationError) throw new Error("Your IVAO verification could not be checked. Please try again.");
-    if (externalVerification?.atc_exempt) {
-      return { exempt: true as const, reason: "Your active IVAO ATC rating has been verified." };
+      .limit(2);
+    if (verificationError) throw new Error("Your external network verification could not be checked. Please try again.");
+    const atcVerification = externalVerifications?.find((item) => item.atc_exempt);
+    const pilotVerification = externalVerifications?.find((item) => item.pilot_exempt);
+    if (atcVerification) {
+      const provider = atcVerification.provider === "vatsim" ? "VATSIM" : "IVAO";
+      return { exempt: true as const, reason: `Your active ${provider} ATC rating has been verified.` };
     }
 
     // The ATC exam is only available after the member has passed the Pilot Exam
@@ -98,8 +101,8 @@ export const startAtcExam = createServerFn({ method: "POST" })
       .limit(1)
       .maybeSingle();
     if (pilotPassError) throw new Error("Your Pilot Exam result could not be checked. Please try again.");
-    if (!pilotPass && !externalVerification?.pilot_exempt) {
-      throw new Error("You must pass the Pilot Exam or verify an IVAO pilot rating before you can take the ATC Exam.");
+    if (!pilotPass && !pilotVerification) {
+      throw new Error("You must pass the Pilot Exam or verify an IVAO/VATSIM PPL pilot rating before you can take the ATC Exam.");
     }
 
     const bounds = amsterdamDayBounds();
