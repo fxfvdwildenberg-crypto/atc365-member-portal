@@ -106,14 +106,7 @@ export const Route = createFileRoute("/ad")({
         content:
           "https://atc365.vercel.app/Screenshot_2026-09-24_144533.png",
       },
-    ],
-    scripts: [
-      {
-        id: "discord:component-embed",
-        type: "application/json",
-        children: JSON.stringify(discordComponentEmbed),
-      },
-    ],
+    ]
   }),
   component: AdPage,
 });
