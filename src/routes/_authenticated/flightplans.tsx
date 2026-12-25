@@ -199,7 +199,7 @@ function InteractiveRouteMap({ departure, arrival, routeText, onAddWaypoint }: {
   const viewportRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
   const routePoints = useMemo(() => {
-    const tokens = routeText.toUpperCase().split(/[\\s,]+/).filter(Boolean);
+    const tokens = routeText.toUpperCase().split(/[\s,]+/).filter(Boolean);
     const codes = [departure.toUpperCase(), ...tokens, arrival.toUpperCase()].filter(Boolean);
     const unique: string[] = [];
     for (const code of codes) {
