@@ -142,12 +142,12 @@ function FlightPlans() {
       sessionStorage.setItem("atc365-flightplan-preview", JSON.stringify(previewPlan));
       setPlan(previewPlan);
       setNotice("Saved to My Flights. Opening flight plan…");
-      window.location.assign("/flightplans/preview");
+      window.location.assign(`/flightplans/preview?id=${encodeURIComponent(previewPlan.id)}`);
     } catch (error) {
       setNotice("Could not save flight plan: " + (error instanceof Error ? error.message : "Unknown error"));
     }
   }
-  function load(item: Plan) { sessionStorage.setItem("atc365-flightplan-preview", JSON.stringify(item)); window.location.assign("/flightplans/preview"); }
+  function load(item: Plan) { sessionStorage.setItem("atc365-flightplan-preview", JSON.stringify(item)); window.location.assign(`/flightplans/preview?id=${encodeURIComponent(item.id)}`); }
   async function remove(id: string) {
     const { data: auth } = await supabase.auth.getUser();
     if (!auth.user) { setNotice("Please sign in to delete this flight plan."); return; }
