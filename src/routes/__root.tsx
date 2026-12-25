@@ -205,7 +205,45 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: ({ matches }) => ({
+  head: ({ matches }) => {
+    const profileMatch = matches.find((match) => match.routeId === "/u/$atcId");
+    const profile = profileMatch?.loaderData as {
+      atc_id: string;
+      discord_username: string;
+      display_name: string | null;
+      avatar_url: string | null;
+      bio: string | null;
+      verified: boolean;
+      staff_role: string | null;
+      atc_rank: string | null;
+    } | null | undefined;
+    const profileName = profile?.display_name || profile?.discord_username || "ATC365 Member";
+    const profileStatus = profile
+      ? [
+          profile.atc_rank ? `**ATC Rank:** ${profile.atc_rank}` : null,
+          profile.staff_role === "owner" ? "**ATC365 Position:** Owner" : profile.staff_role ? "**ATC365 Position:** Staff" : "**ATC365 Position:** Member",
+          `**Verification:** ${profile.verified ? "Verified ✓" : "Not verified"}`,
+        ].filter(Boolean).join("\\n")
+      : "";
+    const profileDiscordComponentEmbed = profile ? {
+      component: {
+        type: 17,
+        accent_color: 12223744,
+        components: [{
+          type: 9,
+          components: [{
+            type: 10,
+            content: `**${profileName}**\\n@${profile.discord_username} · ${profile.atc_id}\\n\\n**About**\\n${profile.bio?.trim() || "This member hasn't added a bio yet."}\\n\\n${profileStatus}`,
+          }],
+          accessory: {
+            type: 11,
+            media: { url: profile.avatar_url || "https://atc365.vercel.app/atc365-logo.svg" },
+            description: `${profileName} profile picture`,
+          },
+        }],
+      },
+    } : null;
+    return ({
     // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or
     // twitter:image here: every page without its own would inherit the root's preview image.
@@ -224,7 +262,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     scripts: [{
       id: "discord:component-embed",
       type: "application/json",
-      children: JSON.stringify(matches.some((match) => match.routeId === "/ad") ? adDiscordComponentEmbed : normalDiscordComponentEmbed),
+      children: JSON.stringify(profileDiscordComponentEmbed || (matches.some((match) => match.routeId === "/ad") ? adDiscordComponentEmbed : normalDiscordComponentEmbed)),
     }],
     links: [
       {
@@ -234,7 +272,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: "https://resend-attachments.s3.amazonaws.com/RxQkVgR0WJYT9L56xG7PzB/bb81a34c-1280-4215-b6f8-19fca191096f" },
       { rel: "apple-touch-icon", href: "https://resend-attachments.s3.amazonaws.com/RxQkVgR0WJYT9L56xG7PzB/bb81a34c-1280-4215-b6f8-19fca191096f" },
     ],
-  }),
+    });
+  },
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
