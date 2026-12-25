@@ -1,25 +1,21 @@
 # ATC365 Promotion System Setup
 
-## 1. Apply the Supabase migration
+## 1. Supabase migration
 
-Open the ATC365 Supabase project and go to **SQL Editor**. Run the complete migration:
+The ATC365 Supabase project must have these migrations applied:
 
-`supabase/migrations/20261225120000_atc_promotion_system.sql`
+- `20261225120000_atc_promotion_system.sql`
+- `fix_atc_rank_certification_defaults`
 
-It creates the promotion request table, row-level security policies, staff review function, and public rank field. It also leaves members without a passed ATC exam uncertified; passing the ATC exam awards S1.
+They create the promotion request table, row-level security policies, staff review function, and public rank field. Members without a passed ATC exam remain uncertified; passing the ATC exam awards S1.
 
-## 2. Configure YouTube duration verification
+## 2. Promotion video review
 
-The submission endpoint uses the YouTube Data API v3 to read the video's official duration.
+Applicants submit a YouTube video URL. The website checks that the URL is a valid YouTube video link, but it does **not** call the YouTube API or automatically check video duration or privacy.
 
-1. Open Google Cloud Console.
-2. Select or create a project.
-3. Enable **YouTube Data API v3**.
-4. Create an API key and restrict it to YouTube Data API v3.
-5. In Vercel, add the environment variable `YOUTUBE_API_KEY` with that key.
-6. Redeploy after setting the variable.
+ATC365 staff manually watch the submitted video and verify that it shows at least 30 minutes of ATC365 controlling before accepting or denying the request. Staff must provide a reason for either decision.
 
-Only public or unlisted videos are accepted. Private videos are rejected. The API checks that the duration is at least 1,800 seconds (30 minutes).
+No `YOUTUBE_API_KEY` is required.
 
 ## 3. Vercel server environment variables
 
@@ -30,7 +26,6 @@ The server routes need these variables in the Vercel project:
 - `SUPABASE_SERVICE_ROLE_KEY`
 - `DISCORD_BOT_TOKEN`
 - `DISCORD_GUILD_ID` (optional; defaults to `1490740444466909184`)
-- `YOUTUBE_API_KEY`
 
 Never expose `DISCORD_BOT_TOKEN` or `SUPABASE_SERVICE_ROLE_KEY` as `VITE_*` variables.
 
@@ -57,9 +52,9 @@ Members must have their Discord account linked to their ATC365 profile. The webs
 
 1. Sign in as a member who has not passed the ATC Exam. The Promotions page should say that S1 is required.
 2. Pass the ATC Exam. The profile should receive S1 and the bot should assign the S1 Discord role.
-3. Submit an unlisted or public YouTube video at least 30 minutes long for S2.
+3. Submit a YouTube video link for the next rank.
 4. Sign in as an existing ATC365 staff member and open **Staff → Promotion requests**.
-5. Confirm the application, video, and submitted timestamp are visible.
+5. Manually check that the video contains at least 30 minutes of ATC365 controlling.
 6. Accept or deny with a reason of at least five characters.
 7. On acceptance, confirm the website rank changes and the Discord rank role is updated. If Discord is temporarily unavailable, use **Retry Discord role sync**.
 8. Withdraw a test application and confirm it remains visible in staff history with its withdrawal timestamp.
