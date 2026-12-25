@@ -97,18 +97,43 @@ function FlightPlans() {
   const routeText = useMemo(() => [plan.sid, plan.route, plan.star].filter(Boolean).join(" ").replace(/\s+/g, " ").trim(), [plan.sid, plan.route, plan.star]);
   function set<K extends keyof Plan>(key: K, value: Plan[K]) { setPlan(p => ({ ...p, [key]: value })); setNotice(""); }
   function setExtra(key: string, value: string) { setPlan(p => ({ ...p, extra: { ...(p.extra || {}), [key]: value } })); setNotice(""); }
-  function generate() {
+  async function generate() {
     const dep = plan.departure.trim().toUpperCase(), arr = plan.arrival.trim().toUpperCase();
-    const previewPlan = { ...plan, departure: dep, arrival: arr, alternate: plan.alternate.trim().toUpperCase(), airline: plan.airline.trim().toUpperCase(), id: plan.id || (crypto.randomUUID?.() ?? String(Date.now())), savedAt: new Date().toISOString() };
+    const previewPlan = { ...plan, departure: dep, arrival: arr, alternate: plan.alternate.trim().toUpperCase(), airline: plan.airline.trim().toUpperCase(), id: plan.id || crypto.randomUUID(), savedAt: new Date().toISOString() };
+    setNotice("Saving flight plan to My Flights…");
     try {
+      const { data: auth, error: authError } = await supabase.auth.getUser();
+      if (authError || !auth.user) {
+        setNotice("Flight plan was not saved: please sign in again.");
+        return;
+      }
+      const { error: saveError } = await (supabase as any).from("flightplans").upsert({
+        id: previewPlan.id,
+        user_id: auth.user.id,
+        airline: previewPlan.airline || "",
+        flight_number: previewPlan.number || "",
+        departure: previewPlan.departure || "",
+        arrival: previewPlan.arrival || "",
+        alternate: previewPlan.alternate || "",
+        aircraft: previewPlan.aircraft || "",
+        flight_date: previewPlan.date || null,
+        departure_time: previewPlan.time || "",
+        flight_rules: previewPlan.rules || "IFR",
+        route: [previewPlan.sid, previewPlan.route, previewPlan.star].filter(Boolean).join(" "),
+        plan_data: previewPlan,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: "id" });
+      if (saveError) {
+        setNotice("Could not save to My Flights: " + saveError.message);
+        return;
+      }
       sessionStorage.setItem("atc365-flightplan-preview", JSON.stringify(previewPlan));
-    } catch {
-      setNotice("Could not prepare the flight plan. Please allow session storage in your browser.");
-      return;
+      setPlan(previewPlan);
+      setNotice("Saved to My Flights. Opening flight plan…");
+      window.location.assign("/flightplans/preview");
+    } catch (error) {
+      setNotice("Could not save flight plan: " + (error instanceof Error ? error.message : "Unknown error"));
     }
-    setPlan(previewPlan);
-    setNotice("Opening generated flight plan…");
-    window.location.assign("/flightplans/preview");
   }
   function load(item: Plan) { sessionStorage.setItem("atc365-flightplan-preview", JSON.stringify(item)); window.location.assign("/flightplans/preview"); }
   async function remove(id: string) {
