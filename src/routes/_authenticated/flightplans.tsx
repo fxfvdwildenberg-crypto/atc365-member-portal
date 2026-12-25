@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDownUp, Bookmark, Clock3, FileText, Plane, Plus, Printer, RotateCcw, RotateCw, Route as RouteIcon, Trash2, ZoomIn, ZoomOut, Maximize2 } from "lucide-react";
 import { ATC24_MAP_DATA } from "../../lib/atc24-map-data";
@@ -27,6 +27,7 @@ function FlightPlans() {
   const [tab, setTab] = useState<"new" | "saved" | "history">("new");
   const [generated, setGenerated] = useState(false);
   const [notice, setNotice] = useState("");
+  const navigate = useNavigate();
   useEffect(() => {
     try { const raw = localStorage.getItem(KEY); if (raw) setSaved(JSON.parse(raw) as Plan[]); } catch { setSaved([]); }
   }, []);
@@ -40,9 +41,11 @@ function FlightPlans() {
     const dep = plan.departure.trim().toUpperCase(), arr = plan.arrival.trim().toUpperCase();
     if (!/^[A-Z]{4}$/.test(dep) || !/^[A-Z]{4}$/.test(arr)) { setNotice("Enter valid four-letter ICAO codes for departure and arrival."); return; }
     if (dep === arr) { setNotice("Departure and arrival airports must be different."); return; }
-    setPlan(p => ({ ...p, departure: dep, arrival: arr, alternate: p.alternate.toUpperCase(), airline: p.airline.toUpperCase() }));
+    const previewPlan = { ...plan, departure: dep, arrival: arr, alternate: plan.alternate.toUpperCase(), airline: plan.airline.toUpperCase(), id: plan.id || (crypto.randomUUID?.() ?? String(Date.now())), savedAt: new Date().toISOString() };
+    try { sessionStorage.setItem("atc365-flightplan-preview", JSON.stringify(previewPlan)); } catch { setNotice("Could not open the flight plan preview."); return; }
+    setPlan(previewPlan);
     setGenerated(true);
-    setNotice("Preview generated. Route and performance data have not been operationally validated.");
+    navigate({ to: "/flightplans/preview" });
   }
   function save() {
     if (!generated) { setNotice("Generate the flight plan preview before saving."); return; }
@@ -68,7 +71,7 @@ function FlightPlans() {
     {tab==="new" && <div className="flight-workspace">
       <div className="flight-form-column">
         <section className="flight-panel">
-          <PanelHeading icon={<Plane size={17}/>} title="Flight Information" subtitle="Airline, route endpoints and departure time." number="01"/>
+          <PanelHeading icon={<Plane size={17}/>} title="Flight Information" number="01"/>
           <div className="flight-form-grid">
             <Field label="Airline ICAO" hint="Optional" value={plan.airline} placeholder="KLM" maxLength={3} onChange={v=>set("airline",v.toUpperCase())}/>
             <Field label="Flight Number" value={plan.number} placeholder="123" onChange={v=>set("number",v)}/>
@@ -80,14 +83,14 @@ function FlightPlans() {
           </div>
         </section>
         <section className="flight-panel">
-          <PanelHeading icon={<Plane size={17}/>} title="Aircraft Information" subtitle="Select your aircraft and enter its registration." number="02"/>
+          <PanelHeading icon={<Plane size={17}/>} title="Aircraft Information" number="02"/>
           <div className="flight-form-grid">
             <Field label="Aircraft type" hint="Enter the aircraft ICAO designator manually" value={plan.aircraft} placeholder="A320" onChange={v=>set("aircraft",v.toUpperCase())}/>
             <Field label="Registration" hint="Optional" value={plan.registration} placeholder="PH-AOA" onChange={v=>set("registration",v.toUpperCase())}/>
           </div>
         </section>
         <section className="flight-panel">
-          <PanelHeading icon={<FileText size={17}/>} title="Flight Settings" subtitle="Flight rules, type, speed and cruise level." number="03"/>
+          <PanelHeading icon={<FileText size={17}/>} title="Flight Settings" number="03"/>
           <div className="flight-form-grid">
             <div className="flight-field"><label>Flight rules</label><select value={plan.rules} onChange={e=>set("rules",e.target.value)}><option value="IFR">IFR — Instrument Flight Rules</option><option value="VFR">VFR — Visual Flight Rules</option><option value="Y">Y — IFR then VFR</option><option value="Z">Z — VFR then IFR</option></select></div>
             <div className="flight-field"><label>Type of flight</label><select value={plan.flightType} onChange={e=>set("flightType",e.target.value)}><option value="S">S — Scheduled air service</option><option value="N">N — Non-scheduled air transport</option><option value="G">G — General aviation</option><option value="M">M — Military</option><option value="X">X — Other</option></select></div>
@@ -96,7 +99,7 @@ function FlightPlans() {
           </div>
         </section>
         <section className="flight-panel">
-          <PanelHeading icon={<RouteIcon size={17}/>} title="Route" subtitle="Add your SID, route and STAR." number="04"/>
+          <PanelHeading icon={<RouteIcon size={17}/>} title="Route" number="04"/>
           <div className="flight-form-grid flight-form-grid-single">
             <Field label="SID" hint="Optional" value={plan.sid} placeholder="ANDIK3A" onChange={v=>set("sid",v.toUpperCase())}/>
             <div className="flight-field"><label>Route / Airways / Waypoints</label><textarea rows={4} value={plan.route} onChange={e=>set("route",e.target.value.toUpperCase())} placeholder="ANDIK L980 REDFA DCT LOGAN"/></div>
@@ -105,22 +108,22 @@ function FlightPlans() {
           <div className="flight-route-preview"><span>ROUTE PREVIEW</span><p>{routeText || "Your route will appear here…"}</p></div>
         </section>
         <section className="flight-panel">
-          <PanelHeading icon={<FileText size={17}/>} title="Additional Information" subtitle="Optional passenger, cargo and remarks." number="05"/>
+          <PanelHeading icon={<FileText size={17}/>} title="Additional Information" number="05"/>
           <div className="flight-form-grid">
             <Field label="Passengers" hint="Optional" value={plan.passengers} placeholder="150" onChange={v=>set("passengers",v)}/>
             <div className="flight-field flight-field-full"><label>Remarks</label><textarea rows={3} value={plan.remarks} onChange={e=>set("remarks",e.target.value)} placeholder="Additional information for ATC or your flight…"/></div>
           </div>
         </section>
 <details className="flight-advanced-section" open>
-<summary><span>Aircraft Details</span><small>Aircraft identification and equipment.</small></summary>
+<summary><span>Aircraft Details</span></summary>
 <div className="flight-form-grid flight-advanced-grid"><ExtraField key="atcCallsign" label="ATC callsign" value={plan.extra?.["atcCallsign"] ?? "KLM123"} onChange={v=>setExtra("atcCallsign",v)} /><ExtraField key="finNumber" label="Fin number" value={plan.extra?.["finNumber"] ?? "999"} onChange={v=>setExtra("finNumber",v)} onGenerate={()=>setExtra("finNumber",String(Math.floor(100+Math.random()*900)))}/><ExtraField key="selcal" label="SELCAL" value={plan.extra?.["selcal"] ?? "AB-CD"} onChange={v=>setExtra("selcal",v)} onGenerate={()=>{const a="ABCDEFGHJKLMPRS".split("");const p=[];while(p.length<4){const x=a[Math.floor(Math.random()*a.length)];if(!p.includes(x))p.push(x);}setExtra("selcal",p.slice(0,2).join("")+"-"+p.slice(2).join(""));}}/><ExtraField key="modeS" label="Mode-S code" value={plan.extra?.["modeS"] ?? "A1B2C3"} onChange={v=>setExtra("modeS",v)} onGenerate={()=>setExtra("modeS",Array.from({length:6},()=> "0123456789ABCDEF"[Math.floor(Math.random()*16)]).join(""))}/><ExtraField key="transponder" label="Transponder" value={plan.extra?.["transponder"] ?? "LB1"} onChange={v=>setExtra("transponder",["A","C","S","L","LB1","LB2"][Math.floor(Math.random()*6)])}/></div>
 </details>
 <details className="flight-advanced-section">
-<summary><span>Selections</span><small>OFP, AIRAC and flight options.</small></summary>
+<summary><span>Selections</span></summary>
 <div className="flight-form-grid flight-advanced-grid"><ExtraField key="taxiTime" label="Taxi time (minutes)" value={plan.extra?.["taxiTime"] ?? "20"} onChange={v=>setExtra("taxiTime",v)} /><ExtraField key="taxiOutIn" label="Taxi out / in" value={plan.extra?.["taxiOutIn"] ?? "8"} onChange={v=>setExtra("taxiOutIn",v)} /><ExtraField key="scheduledBlock" label="Scheduled block time" value={plan.extra?.["scheduledBlock"] ?? "00:00"} onChange={v=>setExtra("scheduledBlock",v)} /><ExtraField key="departureRunway" label="Departure runway" value={plan.extra?.["departureRunway"] ?? "AUTO"} onChange={v=>setExtra("departureRunway",v)} /><ExtraField key="arrivalRunway" label="Arrival runway" value={plan.extra?.["arrivalRunway"] ?? "AUTO"} onChange={v=>setExtra("arrivalRunway",v)} /><ExtraField key="altitude" label="Altitude (feet)" value={plan.extra?.["altitude"] ?? "AUTO"} onChange={v=>setExtra("altitude",v)} /><ExtraField key="alternateCount" label="Number of alternates" value={plan.extra?.["alternateCount"] ?? "1"} onChange={v=>setExtra("alternateCount",v)} /><ExtraField key="detailedNavlog" label="Detailed navlog" value={plan.extra?.["detailedNavlog"] ?? "Enabled"} onChange={v=>setExtra("detailedNavlog",v)} /><ExtraField key="includeNotams" label="Include NOTAMs" value={plan.extra?.["includeNotams"] ?? "Enabled"} onChange={v=>setExtra("includeNotams",v)} /><ExtraField key="firNotams" label="FIR NOTAMs" value={plan.extra?.["firNotams"] ?? "Enabled"} onChange={v=>setExtra("firNotams",v)} /></div>
 </details>
 <details className="flight-advanced-section">
-<summary><span>Text Entries</span><small>Pilot and crew information.</small></summary>
+<summary><span>Text Entries</span></summary>
 <div className="flight-form-grid flight-advanced-grid"><ExtraField key="pilotId" label="Pilot ID" value={plan.extra?.["pilotId"] ?? ""} onChange={v=>setExtra("pilotId",v)} /><ExtraField key="captain" label="Captain name" value={plan.extra?.["captain"] ?? ""} onChange={v=>setExtra("captain",v)} /><ExtraField key="firstOfficer" label="First officer name (optional)" value={plan.extra?.["firstOfficer"] ?? ""} onChange={v=>setExtra("firstOfficer",v)} /><ExtraField key="dispatcherRemarks" label="Dispatcher remarks" value={plan.extra?.["dispatcherRemarks"] ?? "Separate remarks with new lines"} onChange={v=>setExtra("dispatcherRemarks",v)} /></div>
 </details>
         <div className="flight-submit-row"><button className="flight-secondary-button" onClick={save}><Bookmark size={16}/> Save flight</button><button className="flight-generate-button" onClick={generate}><FileText size={17}/> Generate Flight Plan <span>→</span></button></div>
@@ -134,29 +137,9 @@ function FlightPlans() {
             routeText={routeText}
             onAddWaypoint={(code) => set("route", [plan.route, code].filter(Boolean).join(" ").trim())}
           />
-          <p className="flight-chart-caption">112 enroute waypoints · 24 airports · Select a waypoint to add it to your route.</p>
         </section>
-        <section className="flight-panel flight-side-panel">
-          <div className="flight-side-title"><span>FLIGHT SUMMARY</span><span className="flight-status-pill">{generated?"PREVIEW READY":"DRAFT"}</span></div>
-          <div className="flight-route-cities"><div><small>DEPARTURE</small><strong>{plan.departure||"----"}</strong><span>{plan.date||"Date not set"}</span></div><ArrowDownUp size={19}/><div><small>ARRIVAL</small><strong>{plan.arrival||"----"}</strong><span>{plan.time||"--:--"}Z</span></div></div>
-          <div className="flight-summary-divider"/>
-          <SummaryLine label="Flight" value={[plan.airline,plan.number].filter(Boolean).join("")||"Not set"}/>
-          <SummaryLine label="Aircraft" value={plan.aircraft}/>
-          <SummaryLine label="Rules" value={plan.rules}/>
-          <SummaryLine label="Cruise level" value={plan.level||"Not set"}/>
-          <SummaryLine label="Alternate" value={plan.alternate||"Not set"}/>
-          <SummaryLine label="Route" value={routeText?"Entered":"Not entered"}/>
-        </section>
-        <section className="flight-panel flight-side-panel flight-side-note"><h3>Dispatch information</h3><p>This page creates flight plans for ATC365 simulation and roleplay. It does not file real-world flight plans or retrieve live weather, NOTAMs, route validation or aircraft performance calculations.</p></section>
-        {generated && <section className="flight-panel flight-side-panel"><div className="flight-side-title"><span>PLAN OUTPUT</span><span className="flight-status-pill">LOCAL</span></div><p className="flight-output-copy">Your preview is ready. Save it to My Flights or print a copy for your session.</p><button className="flight-secondary-button flight-full-button" onClick={()=>window.print()}><Printer size={16}/> Print preview</button><button className="flight-generate-button flight-full-button" onClick={save}><Bookmark size={16}/> Save to My Flights</button></section>}
       </aside>
-      {generated && <section className="flight-panel flight-ofp-preview">
-        <div className="flight-ofp-header"><div><div className="flight-eyebrow">ATC365 DISPATCH</div><h2>Operational Flight Plan Preview</h2></div><span className="flight-status-pill">SIMULATION ONLY</span></div>
-        <div className="flight-ofp-route"><div><small>FROM</small><strong>{plan.departure}</strong></div><ArrowDownUp size={20}/><div><small>TO</small><strong>{plan.arrival}</strong></div><div><small>ALTERNATE</small><strong>{plan.alternate||"----"}</strong></div></div>
-        <div className="flight-ofp-grid"><SummaryLine label="Flight identification" value={[plan.airline,plan.number].filter(Boolean).join("")||"—"}/><SummaryLine label="Aircraft" value={plan.aircraft}/><SummaryLine label="Registration" value={plan.registration||"—"}/><SummaryLine label="Flight rules / type" value={plan.rules+" / "+plan.flightType}/><SummaryLine label="Cruise level" value={plan.level}/><SummaryLine label="Cruise speed" value={plan.speed}/><SummaryLine label="Departure (UTC)" value={plan.date+" "+plan.time+"Z"}/><SummaryLine label="Passengers" value={plan.passengers||"—"}/></div>
-        <div className="flight-ofp-route-text"><small>ROUTE</small><p>{routeText||"No route entered"}</p></div>{plan.remarks&&<div className="flight-ofp-route-text"><small>REMARKS</small><p>{plan.remarks}</p></div>}
-        <p className="flight-ofp-disclaimer">ATC365 simulation document. Not valid for real-world dispatch, navigation or filing.</p>
-      </section>}
+
     </div>}
     {(tab==="saved"||tab==="history") && <section className="flight-panel flight-saved-panel"><PanelHeading icon={tab==="saved"?<Bookmark size={17}/>:<Clock3 size={17}/>} title={tab==="saved"?"My Flights":"Flight History"} subtitle="Saved flight plans stored in this browser."/>
       {saved.length===0?<div className="flight-empty-state"><Plane size={28}/><h3>No saved flights yet</h3><p>Create a flight plan and select Save flight to see it here.</p><button className="flight-secondary-button" onClick={newFlight}><Plus size={16}/> Create a flight</button></div>:<div className="flight-saved-list">{saved.map(item=><article className="flight-saved-item" key={item.id}><div className="flight-saved-route"><strong>{item.departure}</strong><ArrowDownUp size={16}/><strong>{item.arrival}</strong><span>{item.airline}{item.number}</span></div><div className="flight-saved-meta"><span>{item.aircraft}</span><span>{item.date} · {item.time}Z</span><span>{item.rules}</span>{tab==="history"&&<span>Saved {new Date(item.savedAt).toLocaleString()}</span>}</div><div className="flight-saved-actions"><button className="flight-secondary-button" onClick={()=>load(item)}>{tab==="history"?"Reuse plan":"Open"}</button>{tab==="saved"&&<button className="flight-icon-button" aria-label="Delete saved flight" onClick={()=>remove(item.id)}><Trash2 size={16}/></button>}</div></article>)}</div>}
@@ -269,8 +252,8 @@ function InteractiveRouteMap({ departure, arrival, routeText, onAddWaypoint }: {
   </div>;
 }
 
-function PanelHeading({icon,title,subtitle,number}:{icon:React.ReactNode;title:string;subtitle:string;number?:string}) {
-  return <div className="flight-panel-heading"><div className="flight-section-icon">{icon}</div><div><h2>{title}</h2><p>{subtitle}</p></div>{number&&<span className="flight-section-number">{number}</span>}</div>;
+function PanelHeading({icon,title,number}:{icon:React.ReactNode;title:string;number?:string}) {
+  return <div className="flight-panel-heading"><div className="flight-section-icon">{icon}</div><div><h2>{title}</h2></div>{number&&<span className="flight-section-number">{number}</span>}</div>;
 }
 function Field({label,value,onChange,placeholder,hint,maxLength,type="text"}:{label:string;value:string;onChange:(v:string)=>void;placeholder?:string;hint?:string;maxLength?:number;type?:string}) {
   return <div className="flight-field"><label>{label}{hint&&<span>{hint}</span>}</label><input type={type} value={value} placeholder={placeholder} maxLength={maxLength} onChange={e=>onChange(e.target.value)}/></div>;
@@ -345,7 +328,6 @@ const EXTRA_HELP: Record<string, string> = {
 function ExtraField({label,value,onChange,onGenerate}:{label:string;value:string;onChange:(v:string)=>void;onGenerate?:()=>void}) {
   return <div className="flight-field flight-extra-field">
     <div className="flight-extra-label-row"><label>{label}</label>{onGenerate && <button type="button" className="flight-random-button" onClick={onGenerate}>Generate random</button>}</div>
-    <small className="flight-field-help">{EXTRA_HELP[label] ?? "Optional planning setting. This value is currently stored with your plan."}</small>
     <input value={value} onChange={e=>onChange(e.target.value)} placeholder="AUTO"/>
   </div>;
 }
