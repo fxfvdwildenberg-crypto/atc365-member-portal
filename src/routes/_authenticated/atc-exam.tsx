@@ -31,6 +31,8 @@ function AtcExamPage() {
   const [error, setError] = useState("");
   const [result, setResult] = useState<Result | null>(null);
   const [exemptionMessage, setExemptionMessage] = useState<string | null>(null);
+  const [atcId, setAtcId] = useState("ATC365 MEMBER");
+  const [captureNotice, setCaptureNotice] = useState(false);
 
   useEffect(() => {
     let active = true;
