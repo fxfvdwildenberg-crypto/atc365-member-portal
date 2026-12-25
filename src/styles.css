@@ -1087,3 +1087,40 @@
 .flight-planner-page .flight-advanced-section textarea::placeholder{color:#9aa4ac!important}
 .flight-planner-page .flight-map-zoom-label{color:#536575!important}
 .flight-planner-page .flight-chart-caption{color:#687783!important}
+
+
+/* Flight planner settings: white surfaces and readable inline explanations. */
+.flight-planner-page .flight-advanced-section,
+.flight-planner-page .flight-advanced-section > summary,
+.flight-planner-page .flight-advanced-section[open],
+.flight-planner-page .flight-advanced-section[open] > div,
+.flight-planner-page .flight-advanced-grid,
+.flight-planner-page .flight-extra-field {
+  background: #fff !important;
+  background-color: #fff !important;
+  color: #263440 !important;
+}
+.flight-planner-page .flight-advanced-section {
+  border: 1px solid #cbd3da !important;
+  box-shadow: none !important;
+}
+.flight-planner-page .flight-extra-field {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  min-width: 0;
+}
+.flight-planner-page .flight-extra-field .flight-field-help {
+  display: block;
+  color: #71808d !important;
+  font-size: 11px;
+  line-height: 1.4;
+  font-weight: 400;
+  min-height: 30px;
+}
+.flight-planner-page .flight-extra-field input {
+  background: #fff !important;
+  color: #263440 !important;
+  border: 1px solid #bfc9d1 !important;
+}
