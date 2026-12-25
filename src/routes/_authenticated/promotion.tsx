@@ -16,7 +16,7 @@ type PromotionRequest = {
   reviewed_at: string | null;
   review_reason: string | null;
   deleted_at: string | null;
-  applicant?: { atc_id: string; discord_username: string; atc_rank: Rank } | null;
+  applicant?: { atc_id: string; discord_username: string; atc_rank: Rank | null } | null;
 };
 
 const ranks: Rank[] = ["S1", "S2", "S3", "C1", "C2"];
@@ -34,7 +34,7 @@ export const Route = createFileRoute("/_authenticated/promotion")({
 
 function PromotionPage() {
   const [userId, setUserId] = useState("");
-  const [rank, setRank] = useState<Rank>("S1");
+  const [rank, setRank] = useState<Rank | null>(null);
   const [video, setVideo] = useState("");
   const [confirmed, setConfirmed] = useState(false);
   const [ownRequests, setOwnRequests] = useState<PromotionRequest[]>([]);
@@ -46,7 +46,7 @@ function PromotionPage() {
   const [message, setMessage] = useState("");
   const [showHistory, setShowHistory] = useState(false);
 
-  const nextRank = ranks[ranks.indexOf(rank) + 1] as Exclude<Rank, "S1"> | undefined;
+  const nextRank = rank ? ranks[ranks.indexOf(rank) + 1] as Exclude<Rank, "S1"> | undefined : undefined;
   const eligibleTargets = useMemo(() => nextRank ? [nextRank] : [], [nextRank]);
 
   async function load() {
@@ -60,7 +60,7 @@ function PromotionPage() {
     ]);
     const currentRank = (profile?.atc_rank ?? "S1") as Rank;
     setRank(currentRank);
-    setTargetRank((ranks[ranks.indexOf(currentRank) + 1] ?? "C2") as Exclude<Rank, "S1">);
+    setTargetRank((currentRank ? ranks[ranks.indexOf(currentRank) + 1] : "S2") as Exclude<Rank, "S1"> ?? "C2");
     setIsStaff(Boolean(staff));
     setOwnRequests((mine ?? []) as PromotionRequest[]);
     if (staff) {
@@ -160,7 +160,7 @@ function PromotionPage() {
     <main className="portal-main account-main">
       <div className="account-heading">
         <div><p className="text-sm"><Link to="/home" className="text-primary">← Dashboard</Link></p><h1>ATC Promotions</h1><p>Apply for your next ATC365 controller rank and track your review.</p></div>
-        <span className="profile-role-tag">{rank}</span>
+        <span className="profile-role-tag">{rank ?? "Not certified"}</span>
       </div>
 
       <section className="account-card">
@@ -203,7 +203,7 @@ function PromotionPage() {
         <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-semibold">Staff promotion review</h2><p className="account-muted mt-1">Review requests submitted by ATC365 controllers.</p></div><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={showHistory} onChange={(e) => setShowHistory(e.target.checked)} /> Include withdrawn requests</label></div>
         <div className="mt-4 space-y-4">
           {visibleStaffRequests.map((request) => <article key={request.id} className="rounded-lg border border-white/10 p-4">
-            <div className="flex flex-wrap items-start justify-between gap-2"><div><strong>{request.applicant?.discord_username ?? "Unknown member"}</strong><p className="account-muted text-xs">{request.applicant?.atc_id ?? "No ATC ID"} · Current rank {request.applicant?.atc_rank ?? "S1"}</p></div><span className="profile-role-tag">{statusText[request.status]}</span></div>
+            <div className="flex flex-wrap items-start justify-between gap-2"><div><strong>{request.applicant?.discord_username ?? "Unknown member"}</strong><p className="account-muted text-xs">{request.applicant?.atc_id ?? "No ATC ID"} · Current rank {request.applicant?.atc_rank ?? "Not certified"}</p></div><span className="profile-role-tag">{statusText[request.status]}</span></div>
             <p className="mt-3 text-sm">Applying for: <strong>{request.target_rank}</strong></p>
             <a className="account-inline-link mt-1 inline-block" href={request.youtube_url} target="_blank" rel="noreferrer">Watch YouTube submission ↗</a>
             <p className="account-muted mt-2 text-xs">Submitted: {new Date(request.submitted_at).toLocaleString()}</p>
