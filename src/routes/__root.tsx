@@ -13,6 +13,137 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
+const normalDiscordComponentEmbed = {
+  "component": {
+    "type": 17,
+    "accent_color": 12223744,
+    "components": [
+      {
+        "type": 12,
+        "items": [
+          {
+            "media": {
+              "url": "https://atc365.vercel.app/Screenshot_2026-09-24_144533.png"
+            }
+          }
+        ]
+      },
+      {
+        "type": 10,
+        "content": "**ATC365** is a realistic ATC server in PTFS that has studied ICAO to give you the most realistic ATC experience"
+      },
+      {
+        "type": 12,
+        "items": [
+          {
+            "media": {
+              "url": "https://atc365.vercel.app/20261221_103737_0000.png"
+            }
+          }
+        ]
+      },
+      {
+        "type": 1,
+        "components": [
+          {
+            "type": 2,
+            "style": 5,
+            "label": "Discord",
+            "url": "https://discord.gg/Ahsgnwa5KT"
+          },
+          {
+            "type": 2,
+            "style": 5,
+            "label": "Website",
+            "url": "https://atc365.vercel.app"
+          }
+        ]
+      },
+      {
+        "type": 12,
+        "items": [
+          {
+            "media": {
+              "url": "https://atc365.vercel.app/20261220_112117_0000.png"
+            }
+          }
+        ]
+      }
+    ]
+  }
+};
+
+const adDiscordComponentEmbed = {
+  "component": {
+    "type": 17,
+    "accent_color": 12223744,
+    "components": [
+      {
+        "type": 12,
+        "items": [
+          {
+            "media": {
+              "url": "https://atc365.vercel.app/Screenshot_2026-09-24_144533.png"
+            }
+          }
+        ]
+      },
+      {
+        "type": 10,
+        "content": "    **ATC365**\n\n> We strive to become the most realistic ATC server in PTFS. Inspired by flight simulation networks such as VATSIM and IVAO, alongside real-world aviation phraseology and procedures, we aim to deliver an authentic aviation experience."
+      },
+      {
+        "type": 14,
+        "divider": true,
+        "spacing": 1
+      },
+      {
+        "type": 10,
+        "content": "> Ever wanted a more realistic alternative to ATC24?"
+      },
+      {
+        "type": 14,
+        "divider": true,
+        "spacing": 1
+      },
+      {
+        "type": 10,
+        "content": "> Then ATC365 might just be the perfect server for you!"
+      },
+      {
+        "type": 14,
+        "divider": true,
+        "spacing": 1
+      },
+      {
+        "type": 9,
+        "components": [
+          {
+            "type": 10,
+            "content": "  **ATC365**\n*“Smooth Operations.”*"
+          }
+        ],
+        "accessory": {
+          "type": 2,
+          "style": 5,
+          "label": "Discord",
+          "url": "https://discord.gg/Ahsgnwa5KT"
+        }
+      },
+      {
+        "type": 12,
+        "items": [
+          {
+            "media": {
+              "url": "https://atc365.vercel.app/20261220_112117_0000.png"
+            }
+          }
+        ]
+      }
+    ]
+  }
+};
+
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -74,7 +205,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => ({
+  head: ({ matches }) => ({
     // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or
     // twitter:image here: every page without its own would inherit the root's preview image.
@@ -90,6 +221,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary_large_image" },
       
     ],
+    scripts: [{
+      id: "discord:component-embed",
+      type: "application/json",
+      children: JSON.stringify(matches.some((match) => match.routeId === "/ad") ? adDiscordComponentEmbed : normalDiscordComponentEmbed),
+    }],
     links: [
       {
         rel: "stylesheet",
