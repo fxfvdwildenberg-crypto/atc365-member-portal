@@ -1125,3 +1125,98 @@
   border: 1px solid #bfc9d1 !important;
 }
 
+
+
+/* Flight planner cleanup and separate print-document page. */
+.flight-planner-page .flight-side-column {
+  position: static !important;
+  top: auto !important;
+  align-self: start !important;
+  min-width: 0;
+}
+.flight-planner-page .flight-side-column .flight-chart-panel {
+  margin: 0 !important;
+}
+.flight-planner-page .flight-panel-heading p,
+.flight-planner-page .flight-extra-field .flight-field-help,
+.flight-planner-page .flight-advanced-section > summary small {
+  display: none !important;
+}
+.flight-preview-page {
+  max-width: 1050px !important;
+}
+.flight-preview-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.flight-preview-actions > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.flight-print-document {
+  padding: 34px 42px;
+  border: 1px solid #cbd3da;
+  border-radius: 4px;
+  background: #fff;
+  color: #202a35;
+  box-shadow: 0 2px 8px rgba(20,35,48,.08);
+}
+.flight-print-document header {
+  padding-bottom: 18px;
+  margin-bottom: 20px;
+  border-bottom: 2px solid #263d50;
+  text-align: center;
+}
+.flight-print-brand {
+  color: #526b7e;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .2em;
+}
+.flight-print-title {
+  margin-top: 7px;
+  color: #202a35;
+  font-size: 25px;
+  font-weight: 750;
+  letter-spacing: .08em;
+}
+.flight-print-meta {
+  margin-top: 6px;
+  color: #687783;
+  font-size: 10px;
+  letter-spacing: .12em;
+}
+.flight-print-document pre {
+  margin: 0;
+  color: #202a35;
+  background: transparent;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 12px/1.72 "Courier New", Courier, monospace;
+}
+@media (max-width: 640px) {
+  .flight-preview-actions { align-items: stretch; flex-direction: column; }
+  .flight-preview-actions > div { display: grid; grid-template-columns: 1fr 1fr; }
+  .flight-print-document { padding: 22px 16px; }
+  .flight-print-document pre { font-size: 10px; }
+}
+@media print {
+  body, .portal-shell { background: #fff !important; color: #111 !important; }
+  .portal-nav, .portal-legal-footer, .flight-preview-actions, .flight-notice { display: none !important; }
+  .flight-preview-page { width: 100% !important; max-width: none !important; margin: 0 !important; padding: 0 !important; }
+  .flight-print-document {
+    display: block !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    color: #111 !important;
+    background: #fff !important;
+  }
+  .flight-print-document header { border-color: #222 !important; }
+  .flight-print-document pre { color: #111 !important; font-size: 10pt !important; line-height: 1.55 !important; }
+}
