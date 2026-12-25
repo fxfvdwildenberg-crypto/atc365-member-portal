@@ -297,391 +297,88 @@ function Field({label,value,onChange,placeholder,hint,maxLength,type="text"}:{la
   return <div className="flight-field"><label>{label}{hint&&<span>{hint}</span>}</label><input type={type} value={value} placeholder={placeholder} maxLength={maxLength} onChange={e=>onChange(e.target.value)}/></div>;
 }
 
-const EXTRA_HELP: Record<string, { what: string; how: string; example: string }> = {
-  "Airframe": {
-    "what": "Welke uitvoering van het vliegtuig je gebruikt.",
-    "how": "Vul het vliegtuigtype en eventueel de motorvariant in.",
-    "example": "A320-214"
-  },
-  "Climb profile": {
-    "what": "Hoe het vliegtuig tijdens het opstijgen hoger klimt.",
-    "how": "Laat AUTO staan als je geen eigen profiel gebruikt.",
-    "example": "AUTO"
-  },
-  "Cruise profile": {
-    "what": "Hoe het vliegtuig tijdens het lange rechte stuk vliegt.",
-    "how": "Gebruik AUTO of een profielnaam als je die kent.",
-    "example": "AUTO"
-  },
-  "Descent profile": {
-    "what": "Hoe het vliegtuig daalt richting de bestemming.",
-    "how": "Laat AUTO staan als je geen eigen profiel hebt.",
-    "example": "AUTO"
-  },
-  "ATC callsign": {
-    "what": "De naam die de verkeersleider op de radio gebruikt.",
-    "how": "Vul de roepnaam in die bij je vlucht hoort.",
-    "example": "KLM123"
-  },
-  "Fuel factor": {
-    "what": "Een instelling voor het brandstofverbruik in de planner.",
-    "how": "Laat de standaardwaarde staan als je geen eigen waarde hebt.",
-    "example": "P00"
-  },
-  "Fin number": {
-    "what": "Een intern nummer waarmee de maatschappij een vliegtuig herkent.",
-    "how": "Vul het vlootnummer in als je dat weet.",
-    "example": "999"
-  },
-  "SELCAL": {
-    "what": "Een code waarmee een vliegtuig op lange radioverbindingen kan worden opgeroepen.",
-    "how": "Vul de vier letters in als je vliegtuig een code heeft.",
-    "example": "ABCD"
-  },
-  "Mode-S code": {
-    "what": "Een unieke code die bij de transponder van het vliegtuig hoort.",
-    "how": "Vul de hex-code in als je die voor je simulatie hebt.",
-    "example": "A1B2C3"
-  },
-  "ICAO equipment": {
-    "what": "Codes die aangeven welke radio- en navigatieapparatuur het vliegtuig heeft.",
-    "how": "Gebruik alleen codes die bij jouw gekozen vliegtuig horen.",
-    "example": "SDFGHRWY"
-  },
-  "Transponder": {
-    "what": "Een code voor de transpondermogelijkheden van het vliegtuig.",
-    "how": "Laat de voorbeeldwaarde staan als je de codes niet kent.",
-    "example": "LB1"
-  },
-  "PBN capability": {
-    "what": "Codes die aangeven welke moderne navigatieroutes het vliegtuig kan volgen.",
-    "how": "Vul alleen de mogelijkheden in die je voor je simulatie gebruikt.",
-    "example": "A1B1C1D1L1O1S1"
-  },
-  "OFP layout": {
-    "what": "Hoe het vluchtplan-document eruit moet zien.",
-    "how": "Kies een lay-outnaam die je prettig vindt.",
-    "example": "LIDO"
-  },
-  "AIRAC cycle": {
-    "what": "De versie van de navigatiegegevens, zoals routes en waypoints.",
-    "how": "Vul de cyclus in die je kaart gebruikt.",
-    "example": "AIRAC 2601"
-  },
-  "Units": {
-    "what": "Welke meeteenheden de planner moet tonen.",
-    "how": "Kies bijvoorbeeld kilogrammen of pounds.",
-    "example": "Kilograms"
-  },
-  "Flight maps": {
-    "what": "Hoe uitgebreid de kaarten bij het vluchtplan moeten zijn.",
-    "how": "Kies een kaartniveau.",
-    "example": "Detailed"
-  },
-  "Taxi time (minutes)": {
-    "what": "Hoeveel minuten je rekent voor taxiën op de grond.",
-    "how": "Vul een aantal minuten in.",
-    "example": "20"
-  },
-  "Taxi out / in": {
-    "what": "De tijd voor taxiën vóór vertrek en na aankomst.",
-    "how": "Vul de tijd in minuten in.",
-    "example": "8"
-  },
-  "Scheduled block time": {
-    "what": "De geplande totale tijd van vertrekhek tot aankomsthek.",
-    "how": "Gebruik uren:minuten.",
-    "example": "02:15"
-  },
-  "Departure runway": {
-    "what": "De startbaan die je voor de simulatie kiest.",
-    "how": "Vul het baannummer in of laat AUTO staan.",
-    "example": "18R"
-  },
-  "Arrival runway": {
-    "what": "De landingsbaan die je voor de simulatie kiest.",
-    "how": "Vul het baannummer in of laat AUTO staan.",
-    "example": "27"
-  },
-  "Altitude (feet)": {
-    "what": "De geplande hoogte in feet.",
-    "how": "Vul een hoogte in feet in of gebruik AUTO.",
-    "example": "35000"
-  },
-  "Number of alternates": {
-    "what": "Hoeveel reserve-luchthavens je wilt noteren.",
-    "how": "Vul een aantal in.",
-    "example": "1"
-  },
-  "Detailed navlog": {
-    "what": "Of het plan een uitgebreid overzicht van de routepunten toont.",
-    "how": "Gebruik Enabled voor aan of Disabled voor uit.",
-    "example": "Enabled"
-  },
-  "ETOPS planning": {
-    "what": "Of je ETOPS-informatie voor een lange route wilt opnemen.",
-    "how": "Gebruik Enabled of Disabled; dit wordt hier niet echt berekend.",
-    "example": "Disabled"
-  },
-  "Plan stepclimbs": {
-    "what": "Of het plan meerdere hoogtes tijdens de route mag tonen.",
-    "how": "Gebruik Enabled of Disabled.",
-    "example": "Enabled"
-  },
-  "Runway analysis": {
-    "what": "Of je een baan-overzicht wilt opnemen.",
-    "how": "Gebruik Enabled of Disabled; de website berekent de baan niet.",
-    "example": "Enabled"
-  },
-  "Include NOTAMs": {
-    "what": "Of belangrijke luchthavenmeldingen in het plan moeten staan.",
-    "how": "Gebruik Enabled of Disabled. Er worden hier geen live NOTAMs opgehaald.",
-    "example": "Enabled"
-  },
-  "FIR NOTAMs": {
-    "what": "Of meldingen voor gebieden met luchtverkeersleiding moeten worden meegenomen.",
-    "how": "Gebruik Enabled of Disabled. Live gegevens zijn niet gekoppeld.",
-    "example": "Enabled"
-  },
-  "Passengers": {
-    "what": "Het aantal passagiers in het vliegtuig.",
-    "how": "Vul een aantal in.",
-    "example": "150"
-  },
-  "Freight (kg)": {
-    "what": "Het gewicht van de vracht in kilogram.",
-    "how": "Vul het gewicht in of NONE als er geen vracht is.",
-    "example": "1200"
-  },
-  "Payload (kg)": {
-    "what": "Het totale gewicht van passagiers, bagage en vracht.",
-    "how": "Vul het totale gewicht in kilogram in, of AUTO.",
-    "example": "AUTO"
-  },
-  "ZFW (kg)": {
-    "what": "Het gewicht van vliegtuig en lading zonder brandstof.",
-    "how": "Vul een gewicht in kilogram in, of AUTO.",
-    "example": "AUTO"
-  },
-  "Contingency fuel policy": {
-    "what": "Een extra brandstofmarge voor onverwachte verschillen tijdens de vlucht.",
-    "how": "Gebruik AUTO als je geen eigen simulatie-instelling hebt.",
-    "example": "Auto"
-  },
-  "Reserve fuel policy": {
-    "what": "Brandstof die als reserve apart wordt gehouden.",
-    "how": "Gebruik AUTO als je dit niet zelf instelt.",
-    "example": "Auto"
-  },
-  "Taxi fuel (kg)": {
-    "what": "De brandstof die je voor het taxiën reserveert.",
-    "how": "Vul een hoeveelheid in kilogram in, of AUTO.",
-    "example": "AUTO"
-  },
-  "FOB (kg)": {
-    "what": "Fuel On Board: de totale brandstof aan boord.",
-    "how": "Vul de hoeveelheid in kilogram in, of AUTO.",
-    "example": "AUTO"
-  },
-  "FOD (kg)": {
-    "what": "Een extra brandstofveld uit het oorspronkelijke formulier; de afkorting is hier niet duidelijk.",
-    "how": "Laat de standaardwaarde staan als je niet weet waarvoor dit veld bedoeld is.",
-    "example": "AUTO"
-  },
-  "MEL fuel (kg)": {
-    "what": "Een extra brandstofwaarde die gekoppeld kan zijn aan een defect of beperking.",
-    "how": "Vul alleen een simulatiegetal in als je dit bewust gebruikt.",
-    "example": "0"
-  },
-  "ATC fuel (kg)": {
-    "what": "Extra brandstof die je in de simulatie reserveert voor vertraging door ATC.",
-    "how": "Vul extra kilogrammen in, of 0 als je niets toevoegt.",
-    "example": "0"
-  },
-  "WXX fuel (kg)": {
-    "what": "Extra brandstof die je in de simulatie reserveert voor slecht weer.",
-    "how": "Vul extra kilogrammen in, of 0 als je niets toevoegt.",
-    "example": "0"
-  },
-  "Extra fuel (kg)": {
-    "what": "Een andere extra hoeveelheid brandstof.",
-    "how": "Vul extra kilogrammen in, of 0.",
-    "example": "0"
-  },
-  "Tankering fuel (kg)": {
-    "what": "Extra brandstof die je meeneemt in plaats van later bij te tanken.",
-    "how": "Vul extra kilogrammen in, of 0.",
-    "example": "0"
-  },
-  "Pilot ID": {
-    "what": "De gebruikersnaam of het ID van de piloot.",
-    "how": "Vul je ATC365- of simulator-ID in.",
-    "example": "ATC503563"
-  },
-  "Captain name": {
-    "what": "De naam van de gezagvoerder in je simulatie.",
-    "how": "Vul de naam van de captain in.",
-    "example": "Alex Smith"
-  },
-  "First officer name": {
-    "what": "De naam van de tweede piloot in je simulatie.",
-    "how": "Vul de naam in of laat leeg.",
-    "example": "Jordan Lee"
-  },
-  "Dispatcher name": {
-    "what": "De naam van degene die het vluchtplan heeft gemaakt.",
-    "how": "Vul je eigen naam of dispatchernaam in.",
-    "example": "ATC365 Dispatch"
-  },
-  "Dispatcher remarks": {
-    "what": "Extra notities van degene die het plan maakt.",
-    "how": "Schrijf hier korte opmerkingen; meerdere regels mogen.",
-    "example": "Check route before session"
-  },
-  "Route type": {
-    "what": "Wat voor soort route je wilt gebruiken.",
-    "how": "Vul een voorkeur in; routevoorstellen worden nog niet automatisch gemaakt.",
-    "example": "Standard"
-  },
-  "Estimated altitude (feet)": {
-    "what": "De hoogte die als uitgangspunt voor een routevoorstel dient.",
-    "how": "Vul een hoogte in feet in.",
-    "example": "36000"
-  },
-  "Oceanic tracks": {
-    "what": "Of oceaanroutes in de voorkeuren mogen voorkomen.",
-    "how": "Gebruik Enabled of Disabled; er wordt geen actuele track opgehaald.",
-    "example": "Enabled"
-  },
-  "Force track": {
-    "what": "Een specifieke oceaanroute die je zelf wilt noemen.",
-    "how": "Vul de tracknaam in of laat AUTO staan.",
-    "example": "AUTO"
-  },
-  "Avoid airways / fixes / SIDs / STARs / FIRs": {
-    "what": "Routes, punten of gebieden die je liever wilt vermijden.",
-    "how": "Zet de namen of codes achter elkaar, gescheiden door spaties.",
-    "example": "DCT REDFA"
-  },
-  "Include fixes / segments": {
-    "what": "Punten of routegedeelten die je juist wilt opnemen.",
-    "how": "Vul de waypointnamen of segmenten in.",
-    "example": "ANDIK REDFA"
-  },
-  "Distance (NM)": {
-    "what": "De gewenste maximale afstand tot een uitwijkluchthaven.",
-    "how": "Vul de afstand in zeemijlen in.",
-    "example": "400"
-  },
-  "Ceiling (ft)": {
-    "what": "De minimale hoogte van de wolkenbasis die je als voorkeur noteert.",
-    "how": "Vul de hoogte in feet in.",
-    "example": "600"
-  },
-  "Visibility (m)": {
-    "what": "De minimale zichtafstand die je als voorkeur noteert.",
-    "how": "Vul de afstand in meters in.",
-    "example": "3000"
-  },
-  "Runway length (ft)": {
-    "what": "De gewenste minimale baanlengte voor een uitwijkluchthaven.",
-    "how": "Vul de lengte in feet in.",
-    "example": "7000"
-  },
-  "Avoid airports (ICAO)": {
-    "what": "Luchthavens die je niet wilt gebruiken als uitwijkluchthaven.",
-    "how": "Vul ICAO-codes in, gescheiden door spaties.",
-    "example": "EGLL EHAM"
-  },
-  "Avoid TS / FG": {
-    "what": "Of luchthavens met onweer of mist vermeden moeten worden.",
-    "how": "Gebruik Enabled of Disabled.",
-    "example": "Enabled"
-  },
-  "Alternate route": {
-    "what": "De routevoorkeur naar je uitwijkluchthaven.",
-    "how": "Vul DCT in voor direct of een route die je zelf wilt gebruiken.",
-    "example": "DCT"
-  },
-  "Threshold time": {
-    "what": "De tijdsgrens die je in een ETOPS-simulatiescenario gebruikt.",
-    "how": "Vul een tijd in minuten in; dit veld rekent niets uit.",
-    "example": "60 minutes"
-  },
-  "Target scenario": {
-    "what": "Het ETOPS-scenario dat je wilt beschrijven.",
-    "how": "Vul een korte naam in of laat AUTO staan.",
-    "example": "AUTO"
-  },
-  "Exclude airports": {
-    "what": "Luchthavens die niet als ETOPS-uitwijkpunt mogen worden genoemd.",
-    "how": "Vul ICAO-codes in, gescheiden door spaties.",
-    "example": "EGLL LFPG"
-  },
-  "Entry airport": {
-    "what": "De luchthaven waar het ETOPS-deel van je scenario begint.",
-    "how": "Vul een ICAO-code in of laat AUTO staan.",
-    "example": "AUTO"
-  },
-  "Exit airport": {
-    "what": "De luchthaven waar het ETOPS-deel van je scenario eindigt.",
-    "how": "Vul een ICAO-code in of laat AUTO staan.",
-    "example": "AUTO"
-  },
-  "Alternate 1": {
-    "what": "Je eerste mogelijke ETOPS-uitwijkluchthaven.",
-    "how": "Vul een ICAO-code in of NONE.",
-    "example": "NONE"
-  },
-  "Alternate 2": {
-    "what": "Je tweede mogelijke ETOPS-uitwijkluchthaven.",
-    "how": "Vul een ICAO-code in of NONE.",
-    "example": "NONE"
-  },
-  "Alternate 3": {
-    "what": "Je derde mogelijke ETOPS-uitwijkluchthaven.",
-    "how": "Vul een ICAO-code in of NONE.",
-    "example": "NONE"
-  },
-  "Alternate 4": {
-    "what": "Je vierde mogelijke ETOPS-uitwijkluchthaven.",
-    "how": "Vul een ICAO-code in of NONE.",
-    "example": "NONE"
-  },
-  "Alternate 5": {
-    "what": "Je vijfde mogelijke ETOPS-uitwijkluchthaven.",
-    "how": "Vul een ICAO-code in of NONE.",
-    "example": "NONE"
-  },
-  "Alternate 6": {
-    "what": "Je zesde mogelijke ETOPS-uitwijkluchthaven.",
-    "how": "Vul een ICAO-code in of NONE.",
-    "example": "NONE"
-  },
-  "Historical weather": {
-    "what": "Of je weer uit een eerdere datum wilt gebruiken.",
-    "how": "Gebruik Enabled of Disabled; er is geen live weerkoppeling.",
-    "example": "Disabled"
-  },
-  "Latest snapshot": {
-    "what": "Verwijzing naar de laatst opgeslagen weersituatie.",
-    "how": "Vul een datum of naam in als je zelf een snapshot hebt.",
-    "example": "No snapshot on file"
-  },
-  "Weather source": {
-    "what": "Waar de weersinformatie vandaan zou komen.",
-    "how": "Vul een bronnaam in; deze website haalt hier nog geen weergegevens op.",
-    "example": "Default simulation weather"
-  }
+const EXTRA_HELP: Record<string, string> = {
+  "Airframe": "Exact aircraft variant or engine configuration, for example A320-214.",
+  "Climb profile": "Climb performance profile. AUTO leaves the choice to the planner.",
+  "Cruise profile": "Cruise performance or cost-index profile.",
+  "Descent profile": "Descent performance profile.",
+  "ATC callsign": "Radio callsign that ATC should use for this flight.",
+  "Fuel factor": "Adjustment to the aircraft's baseline fuel consumption.",
+  "Fin number": "Airline fleet or tail-number identifier used internally.",
+  "SELCAL": "Selective Calling code used for long-range radio alerting.",
+  "Mode-S code": "Aircraft's six-character Mode-S hexadecimal address.",
+  "ICAO equipment": "ICAO flight-plan codes describing navigation and communication equipment.",
+  "Transponder": "ICAO surveillance/transponder capability code.",
+  "PBN capability": "Performance Based Navigation approvals carried by the aircraft.",
+  "OFP layout": "Preferred layout or format for the operational flight plan.",
+  "AIRAC cycle": "Navigation-data cycle used for procedures and waypoint data.",
+  "Units": "Units used for fuel, mass, distance and other values.",
+  "Flight maps": "Map detail to include with the flight-plan output.",
+  "Taxi time (minutes)": "Estimated time spent taxiing before departure.",
+  "Taxi out / in": "Taxi allowance in minutes for outbound and inbound taxi.",
+  "Scheduled block time": "Planned gate-to-gate time.",
+  "Departure runway": "Runway planned for take-off. AUTO means not specified.",
+  "Arrival runway": "Runway planned for landing. AUTO means not specified.",
+  "Altitude (feet)": "Requested or planned cruise altitude in feet.",
+  "Number of alternates": "How many alternate airports to consider.",
+  "Detailed navlog": "Whether to include a detailed navigation log.",
+  "ETOPS planning": "Whether to include extended-range twin-engine planning.",
+  "Plan stepclimbs": "Allow planned altitude increases as the aircraft becomes lighter.",
+  "Runway analysis": "Request runway suitability/performance analysis; not calculated by this demo.",
+  "Include NOTAMs": "Whether NOTAM information should be included when available.",
+  "FIR NOTAMs": "Whether to include notices affecting the relevant flight information regions.",
+  "Passengers": "Number of people on board.",
+  "Freight (kg)": "Freight mass carried, in kilograms.",
+  "Payload (kg)": "Combined passenger, baggage and cargo load.",
+  "ZFW (kg)": "Zero Fuel Weight: aircraft mass without usable fuel.",
+  "Contingency fuel policy": "Extra fuel policy for unexpected route or wind variations.",
+  "Reserve fuel policy": "Fuel reserved for the required final reserve.",
+  "Taxi fuel (kg)": "Fuel planned for engine start and taxi.",
+  "FOB (kg)": "Fuel On Board: total fuel available on the aircraft.",
+  "FOD (kg)": "Additional fuel quantity field from the original form; confirm its intended meaning before use.",
+  "MEL fuel (kg)": "Fuel adjustment associated with a Minimum Equipment List restriction.",
+  "ATC fuel (kg)": "Extra fuel allowance requested for ATC-related delay or routing.",
+  "WXX fuel (kg)": "Extra fuel allowance for weather-related conditions.",
+  "Extra fuel (kg)": "Any other discretionary additional fuel.",
+  "Tankering fuel (kg)": "Extra fuel carried to reduce or avoid refuelling at the destination.",
+  "Pilot ID": "Identifier of the pilot filing this simulation flight plan.",
+  "Captain name": "Name of the pilot in command.",
+  "First officer name": "Name of the second pilot.",
+  "Dispatcher name": "Person preparing or dispatching the plan.",
+  "Dispatcher remarks": "Additional notes from the dispatcher.",
+  "Route type": "Preference for the kind of route to generate.",
+  "Estimated altitude (feet)": "Altitude to use as a starting point for route suggestions.",
+  "Oceanic tracks": "Allow routes to use published oceanic track systems when relevant.",
+  "Force track": "Specify a particular oceanic track instead of choosing automatically.",
+  "Avoid airways / fixes / SIDs / STARs / FIRs": "Items the route planner should avoid, if route generation is implemented.",
+  "Include fixes / segments": "Waypoints or route segments you want included.",
+  "Distance (NM)": "Maximum or preferred distance to an alternate airport, in nautical miles.",
+  "Ceiling (ft)": "Minimum forecast cloud ceiling for an alternate, in feet.",
+  "Visibility (m)": "Minimum visibility requirement for an alternate, in metres.",
+  "Runway length (ft)": "Minimum runway length for an alternate, in feet.",
+  "Avoid airports (ICAO)": "ICAO codes of airports that should not be selected.",
+  "Avoid TS / FG": "Avoid airports affected by thunderstorms or fog.",
+  "Alternate route": "Preferred routing style to the alternate airport.",
+  "Threshold time": "ETOPS diversion-time threshold used for the scenario.",
+  "Target scenario": "ETOPS scenario or diversion case to evaluate.",
+  "Exclude airports": "Airports that must not be considered as ETOPS alternates.",
+  "Entry airport": "Airport where the aircraft enters the ETOPS area.",
+  "Exit airport": "Airport where the aircraft leaves the ETOPS area.",
+  "Alternate 1": "First candidate ETOPS diversion airport.",
+  "Alternate 2": "Second candidate ETOPS diversion airport.",
+  "Alternate 3": "Third candidate ETOPS diversion airport.",
+  "Alternate 4": "Fourth candidate ETOPS diversion airport.",
+  "Alternate 5": "Fifth candidate ETOPS diversion airport.",
+  "Alternate 6": "Sixth candidate ETOPS diversion airport.",
+  "Historical weather": "Use weather from a past date rather than current simulation weather.",
+  "Latest snapshot": "Reference or timestamp for the latest saved weather snapshot.",
+  "Weather source": "Where the weather data should come from."
 };
 
 function ExtraField({label,value,onChange}:{label:string;value:string;onChange:(v:string)=>void}) {
-  const help = EXTRA_HELP[label] ?? { what: "Extra instelling voor je simulatievlucht.", how: "Laat de standaardwaarde staan als je niet zeker weet wat je moet invullen.", example: "AUTO" };
   return <div className="flight-field flight-extra-field">
     <label>{label}</label>
-    <small className="flight-field-help">{help.what}</small>
-    <small className="flight-field-howto"><strong>Invullen:</strong> {help.how}</small>
-    <small className="flight-field-example"><strong>Voorbeeld:</strong> {help.example}</small>
+    <small className="flight-field-help">{EXTRA_HELP[label] ?? "Optional planning setting. This value is currently stored with your plan."}</small>
     <input value={value} onChange={e=>onChange(e.target.value)} placeholder="AUTO"/>
   </div>;
 }
