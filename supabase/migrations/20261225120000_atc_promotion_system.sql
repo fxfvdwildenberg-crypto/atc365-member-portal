@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS public.promotion_requests (
   applicant_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
   target_rank text NOT NULL CHECK (target_rank IN ('S2','S3','C1','C2')),
   youtube_url text NOT NULL CHECK (
-    youtube_url ~* '^https?://(www\.)?(youtube\.com/watch\?v=|youtu\.be/)[A-Za-z0-9_-]{11}([&?][^[:space:]]*)?$'
+    youtube_url ~* '^https?://(www\.)?(youtube\.com/(watch\?v=|embed/|live/|shorts/)|youtu\.be/)[A-Za-z0-9_-]{11}([&?][^[:space:]]*)?$'
   ),
   status text NOT NULL DEFAULT 'in_review'
     CHECK (status IN ('in_review','accepted','denied')),
