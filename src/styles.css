@@ -1,3 +1,25 @@
+
+/* Dedicated saved-flight detail page */
+.flight-detail-overview{
+  margin:0 0 16px;
+  padding:22px 24px;
+  border:1px solid #cbd3da;
+  border-radius:4px;
+  background:#fff;
+  color:#263440;
+}
+.flight-detail-callsign{font-size:12px;font-weight:800;letter-spacing:.14em;color:#526b7e}
+.flight-detail-route{display:flex;align-items:center;gap:22px;padding:20px 0;border-bottom:1px solid #e1e6ea}
+.flight-detail-route>div{display:flex;flex-direction:column;gap:5px}
+.flight-detail-route small,.flight-detail-stats small{font-size:10px;letter-spacing:.09em;color:#71808d;font-weight:700}
+.flight-detail-route strong{font-size:30px;line-height:1.1;color:#263c4f;letter-spacing:-.03em}
+.flight-detail-route>span{font-size:23px;color:#7a8c9a}
+.flight-detail-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding-top:17px}
+.flight-detail-stats>div{display:flex;flex-direction:column;gap:5px;min-width:0}
+.flight-detail-stats strong{font-size:13px;color:#344653;overflow-wrap:anywhere}
+.flight-preview-actions>div{align-items:center}
+@media(max-width:650px){.flight-detail-overview{padding:16px}.flight-detail-route{gap:12px}.flight-detail-route strong{font-size:23px}.flight-detail-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}}
+
 /*
  * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
  * - Keep every @import in this top block, above @theme and the rest of the file. Install an
