@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowDownUp, Bookmark, Clock3, FileText, Plane, Plus, Printer, RotateCcw, RotateCw, Route as RouteIcon, Trash2, ZoomIn, ZoomOut, Maximize2 } from "lucide-react";
+import { Bookmark, Clock3, FileText, Plane, Plus, RotateCcw, RotateCw, Route as RouteIcon, Trash2, ZoomIn, ZoomOut, Maximize2 } from "lucide-react";
 import { ATC24_MAP_DATA } from "../../lib/atc24-map-data";
 
 export const Route = createFileRoute("/_authenticated/flightplans")({
@@ -25,7 +25,6 @@ function FlightPlans() {
   const [plan, setPlan] = useState<Plan>(freshPlan);
   const [saved, setSaved] = useState<Plan[]>([]);
   const [tab, setTab] = useState<"new" | "saved" | "history">("new");
-  const [generated, setGenerated] = useState(false);
   const [notice, setNotice] = useState("");
   const navigate = useNavigate();
   useEffect(() => {
@@ -35,7 +34,7 @@ function FlightPlans() {
     try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch { setNotice("Could not save plans in this browser."); }
   }, [saved]);
   const routeText = useMemo(() => [plan.sid, plan.route, plan.star].filter(Boolean).join(" ").replace(/\s+/g, " ").trim(), [plan.sid, plan.route, plan.star]);
-  function set<K extends keyof Plan>(key: K, value: Plan[K]) { setPlan(p => ({ ...p, [key]: value })); setGenerated(false); setNotice(""); }
+  function set<K extends keyof Plan>(key: K, value: Plan[K]) { setPlan(p => ({ ...p, [key]: value })); setNotice(""); }
   function setExtra(key: string, value: string) { setPlan(p => ({ ...p, extra: { ...(p.extra || {}), [key]: value } })); setGenerated(false); setNotice(""); }
   function generate() {
     const dep = plan.departure.trim().toUpperCase(), arr = plan.arrival.trim().toUpperCase();
@@ -44,16 +43,9 @@ function FlightPlans() {
     const previewPlan = { ...plan, departure: dep, arrival: arr, alternate: plan.alternate.toUpperCase(), airline: plan.airline.toUpperCase(), id: plan.id || (crypto.randomUUID?.() ?? String(Date.now())), savedAt: new Date().toISOString() };
     try { sessionStorage.setItem("atc365-flightplan-preview", JSON.stringify(previewPlan)); } catch { setNotice("Could not open the flight plan preview."); return; }
     setPlan(previewPlan);
-    setGenerated(true);
     navigate({ to: "/flightplans/preview" });
   }
-  function save() {
-    if (!generated) { setNotice("Generate the flight plan preview before saving."); return; }
-    const item = { ...plan, id: plan.id || (crypto.randomUUID?.() ?? String(Date.now())), savedAt: new Date().toISOString() };
-    setSaved(items => [item, ...items.filter(x => x.id !== item.id)]);
-    setPlan(item); setNotice("Flight plan saved on this device.");
-  }
-  function load(item: Plan) { setPlan(item); setGenerated(true); setTab("new"); setNotice("Saved flight plan loaded."); }
+  function load(item: Plan) { setPlan(item); setTab("new"); setNotice("Saved flight plan loaded."); }
   function remove(id: string) { setSaved(items => items.filter(x => x.id !== id)); setNotice("Flight plan removed from this device."); }
   function newFlight() { setPlan(freshPlan()); setGenerated(false); setNotice(""); setTab("new"); }
 
@@ -126,7 +118,7 @@ function FlightPlans() {
 <summary><span>Text Entries</span></summary>
 <div className="flight-form-grid flight-advanced-grid"><ExtraField key="pilotId" label="Pilot ID" value={plan.extra?.["pilotId"] ?? ""} onChange={v=>setExtra("pilotId",v)} /><ExtraField key="captain" label="Captain name" value={plan.extra?.["captain"] ?? ""} onChange={v=>setExtra("captain",v)} /><ExtraField key="firstOfficer" label="First officer name (optional)" value={plan.extra?.["firstOfficer"] ?? ""} onChange={v=>setExtra("firstOfficer",v)} /><ExtraField key="dispatcherRemarks" label="Dispatcher remarks" value={plan.extra?.["dispatcherRemarks"] ?? "Separate remarks with new lines"} onChange={v=>setExtra("dispatcherRemarks",v)} /></div>
 </details>
-        <div className="flight-submit-row"><button className="flight-secondary-button" onClick={save}><Bookmark size={16}/> Save flight</button><button className="flight-generate-button" onClick={generate}><FileText size={17}/> Generate Flight Plan <span>→</span></button></div>
+        <div className="flight-submit-row"><button className="flight-generate-button" onClick={generate}><FileText size={17}/> Generate Flight Plan <span>→</span></button></div>
       </div>
       <aside className="flight-side-column">
         <section className="flight-panel flight-chart-panel">
@@ -259,71 +251,7 @@ function Field({label,value,onChange,placeholder,hint,maxLength,type="text"}:{la
   return <div className="flight-field"><label>{label}{hint&&<span>{hint}</span>}</label><input type={type} value={value} placeholder={placeholder} maxLength={maxLength} onChange={e=>onChange(e.target.value)}/></div>;
 }
 
-const EXTRA_HELP: Record<string, string> = {
-  "ATC callsign": "Radio callsign that ATC should use for this flight.",
-  "Fin number": "Airline fleet or tail-number identifier used internally.",
-  "SELCAL": "Selective Calling code used for long-range radio alerting.",
-  "Mode-S code": "Aircraft's six-character Mode-S hexadecimal address.",
-  "ICAO equipment": "ICAO flight-plan codes describing navigation and communication equipment.",
-  "Transponder": "ICAO surveillance/transponder capability code.",
-  "Units": "Units used for fuel, mass, distance and other values.",
-  "Flight maps": "Map detail to include with the flight-plan output.",
-  "Taxi time (minutes)": "Estimated time spent taxiing before departure.",
-  "Taxi out / in": "Taxi allowance in minutes for outbound and inbound taxi.",
-  "Scheduled block time": "Planned gate-to-gate time.",
-  "Departure runway": "Runway planned for take-off. AUTO means not specified.",
-  "Arrival runway": "Runway planned for landing. AUTO means not specified.",
-  "Altitude (feet)": "Requested or planned cruise altitude in feet.",
-  "Number of alternates": "How many alternate airports to consider.",
-  "Detailed navlog": "Whether to include a detailed navigation log.",
-  "Include NOTAMs": "Whether NOTAM information should be included when available.",
-  "FIR NOTAMs": "Whether to include notices affecting the relevant flight information regions.",
-  "Passengers": "Number of people on board.",
-  "Freight (kg)": "Freight mass carried, in kilograms.",
-  "Payload (kg)": "Combined passenger, baggage and cargo load.",
-  "ZFW (kg)": "Zero Fuel Weight: aircraft mass without usable fuel.",
-  "Contingency fuel policy": "Extra fuel policy for unexpected route or wind variations.",
-  "Reserve fuel policy": "Fuel reserved for the required final reserve.",
-  "Taxi fuel (kg)": "Fuel planned for engine start and taxi.",
-  "FOB (kg)": "Fuel On Board: total fuel available on the aircraft.",
-  "FOD (kg)": "Additional fuel quantity field from the original form; confirm its intended meaning before use.",
-  "MEL fuel (kg)": "Fuel adjustment associated with a Minimum Equipment List restriction.",
-  "ATC fuel (kg)": "Extra fuel allowance requested for ATC-related delay or routing.",
-  "WXX fuel (kg)": "Extra fuel allowance for weather-related conditions.",
-  "Extra fuel (kg)": "Any other discretionary additional fuel.",
-  "Tankering fuel (kg)": "Extra fuel carried to reduce or avoid refuelling at the destination.",
-  "Pilot ID": "Identifier of the pilot filing this simulation flight plan.",
-  "Captain name": "Name of the pilot in command.",
-  "First officer name": "Name of the second pilot.",
-  "Dispatcher remarks": "Additional notes from the dispatcher.",
-  "Route type": "Preference for the kind of route to generate.",
-  "Estimated altitude (feet)": "Altitude to use as a starting point for route suggestions.",
-  "Oceanic tracks": "Allow routes to use published oceanic track systems when relevant.",
-  "Force track": "Specify a particular oceanic track instead of choosing automatically.",
-  "Avoid airways / fixes / SIDs / STARs / FIRs": "Items the route planner should avoid, if route generation is implemented.",
-  "Include fixes / segments": "Waypoints or route segments you want included.",
-  "Distance (NM)": "Maximum or preferred distance to an alternate airport, in nautical miles.",
-  "Ceiling (ft)": "Minimum forecast cloud ceiling for an alternate, in feet.",
-  "Visibility (m)": "Minimum visibility requirement for an alternate, in metres.",
-  "Runway length (ft)": "Minimum runway length for an alternate, in feet.",
-  "Avoid airports (ICAO)": "ICAO codes of airports that should not be selected.",
-  "Avoid TS / FG": "Avoid airports affected by thunderstorms or fog.",
-  "Alternate route": "Preferred routing style to the alternate airport.",
-  "Threshold time": "ETOPS diversion-time threshold used for the scenario.",
-  "Target scenario": "ETOPS scenario or diversion case to evaluate.",
-  "Exclude airports": "Airports that must not be considered as ETOPS alternates.",
-  "Entry airport": "Airport where the aircraft enters the ETOPS area.",
-  "Exit airport": "Airport where the aircraft leaves the ETOPS area.",
-  "Alternate 1": "First candidate ETOPS diversion airport.",
-  "Alternate 2": "Second candidate ETOPS diversion airport.",
-  "Alternate 3": "Third candidate ETOPS diversion airport.",
-  "Alternate 4": "Fourth candidate ETOPS diversion airport.",
-  "Alternate 5": "Fifth candidate ETOPS diversion airport.",
-  "Alternate 6": "Sixth candidate ETOPS diversion airport.",
-  "Historical weather": "Use weather from a past date rather than current simulation weather.",
-  "Latest snapshot": "Reference or timestamp for the latest saved weather snapshot.",
-  "Weather source": "Where the weather data should come from."
-};
+
 
 function ExtraField({label,value,onChange,onGenerate}:{label:string;value:string;onChange:(v:string)=>void;onGenerate?:()=>void}) {
   return <div className="flight-field flight-extra-field">
@@ -331,4 +259,3 @@ function ExtraField({label,value,onChange,onGenerate}:{label:string;value:string
     <input value={value} onChange={e=>onChange(e.target.value)} placeholder="AUTO"/>
   </div>;
 }
-function SummaryLine({label,value}:{label:string;value:string}) { return <div className="flight-summary-line"><span>{label}</span><strong>{value}</strong></div>; }
