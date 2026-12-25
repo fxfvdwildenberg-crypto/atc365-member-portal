@@ -43,7 +43,7 @@ function FlightPlans() {
     const previewPlan = { ...plan, departure: dep, arrival: arr, alternate: plan.alternate.toUpperCase(), airline: plan.airline.toUpperCase(), id: plan.id || (crypto.randomUUID?.() ?? String(Date.now())), savedAt: new Date().toISOString() };
     try { sessionStorage.setItem("atc365-flightplan-preview", JSON.stringify(previewPlan)); } catch { setNotice("Could not open the flight plan preview."); return; }
     setPlan(previewPlan);
-    window.location.assign("/flightplans/preview");
+    navigate({ to: "/flightplans/preview" });
   }
   function load(item: Plan) { sessionStorage.setItem("atc365-flightplan-preview", JSON.stringify(item)); navigate({ to: "/flightplans/preview" }); }
   function remove(id: string) { setSaved(items => items.filter(x => x.id !== id)); setNotice("Flight plan removed from this device."); }
