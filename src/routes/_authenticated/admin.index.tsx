@@ -7,6 +7,7 @@ export const Route = createFileRoute("/_authenticated/admin/")({
 
 const sections = [
   { title: "Promotion requests", description: "Review ATC rank applications, watch submissions and award ranks.", to: "/promotion" },
+  { title: "Assign ATC ranks", description: "Directly award or change a member’s ATC rank without a promotion application.", to: "/admin/ranks" },
   { title: "Verify members", description: "Review members and manage verification badges.", to: "/admin/verify" },
   { title: "Add staff", description: "Grant admin access to an existing ATC365 member.", to: "/admin/add" },
   { title: "Documents", description: "Upload, view and manage ATC365 documents.", to: "/admin/documents" },
