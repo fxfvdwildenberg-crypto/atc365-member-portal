@@ -45,7 +45,7 @@ function FlightPlans() {
     setPlan(previewPlan);
     navigate({ to: "/flightplans/preview" });
   }
-  function load(item: Plan) { setPlan(item); setTab("new"); setNotice("Saved flight plan loaded."); }
+  function load(item: Plan) { sessionStorage.setItem("atc365-flightplan-preview", JSON.stringify(item)); navigate({ to: "/flightplans/preview" }); }
   function remove(id: string) { setSaved(items => items.filter(x => x.id !== id)); setNotice("Flight plan removed from this device."); }
   function newFlight() { setPlan(freshPlan()); setGenerated(false); setNotice(""); setTab("new"); }
 
