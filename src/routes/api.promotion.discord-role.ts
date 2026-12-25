@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 const rankRoles: Record<string, string> = {
   S1: "1493256521772044470",
@@ -41,6 +40,7 @@ export const Route = createFileRoute("/api/promotion/discord-role")({
         const requestId = payload.request_id;
         if (!requestId || !/^[0-9a-f-]{36}$/i.test(requestId)) return Response.json({ error: "Invalid promotion request ID." }, { status: 400 });
 
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const { data: promotion, error: promotionError } = await supabaseAdmin
           .from("promotion_requests").select("id,status,target_rank,applicant_id")
           .eq("id", requestId).maybeSingle();
