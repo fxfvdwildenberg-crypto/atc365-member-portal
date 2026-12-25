@@ -1220,3 +1220,5 @@
   .flight-print-document header { border-color: #222 !important; }
   .flight-print-document pre { color: #111 !important; font-size: 10pt !important; line-height: 1.55 !important; }
 }
+
+.flight-saved-actions .flight-open-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
