@@ -1,9 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowDownUp, Bookmark, Clock3, FileText, Plane, Plus, Printer, Route as RouteIcon, Trash2 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/flightplans")({
-  head: () => ({ meta: [{ title: "Flight Planning | ATC365" }, { name: "description", content: "Create and manage ATC365 simulation flight plans." }] }),
+  head: () => ({ meta: [{ title: "Dispatch | ATC365" }, { name: "description", content: "Flight dispatch" }] }),
   component: FlightPlans,
 });
 
@@ -14,137 +13,134 @@ type Plan = {
 };
 const KEY = "atc365-flightplans-v1";
 const freshPlan = (): Plan => ({
-  id: "", airline: "", number: "", departure: "", arrival: "", alternate: "",
+  id: "", airline: "", number: "", departure: "", arrival: "", alternate: "AUTO",
   date: new Date().toISOString().slice(0, 10), time: "12:00", aircraft: "A320", registration: "",
   rules: "IFR", flightType: "S", level: "FL350", speed: "N0450", sid: "", route: "", star: "",
   passengers: "", cargo: "", remarks: "", savedAt: "",
 });
-
 function FlightPlans() {
   const [plan, setPlan] = useState<Plan>(freshPlan);
   const [saved, setSaved] = useState<Plan[]>([]);
-  const [tab, setTab] = useState<"new" | "saved" | "history">("new");
+  const [tab, setTab] = useState<"new" | "edit" | "saved" | "briefing">("new");
   const [generated, setGenerated] = useState(false);
   const [notice, setNotice] = useState("");
-  useEffect(() => {
-    try { const raw = localStorage.getItem(KEY); if (raw) setSaved(JSON.parse(raw) as Plan[]); } catch { setSaved([]); }
-  }, []);
-  useEffect(() => {
-    try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch { setNotice("Could not save plans in this browser."); }
-  }, [saved]);
-  const routeText = useMemo(() => [plan.sid, plan.route, plan.star].filter(Boolean).join(" ").replace(/\s+/g, " ").trim(), [plan.sid, plan.route, plan.star]);
+  useEffect(() => { try { const raw = localStorage.getItem(KEY); if (raw) setSaved(JSON.parse(raw) as Plan[]); } catch { setSaved([]); } }, []);
+  useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch { setNotice("Unable to save in this browser."); } }, [saved]);
+  const routeText = useMemo(() => [plan.sid, plan.route, plan.star].filter(Boolean).join(" ").replace(/\\s+/g, " ").trim(), [plan.sid, plan.route, plan.star]);
   function set<K extends keyof Plan>(key: K, value: Plan[K]) { setPlan(p => ({ ...p, [key]: value })); setGenerated(false); setNotice(""); }
+  function newFlight() { setPlan(freshPlan()); setGenerated(false); setNotice(""); setTab("new"); }
   function generate() {
     const dep = plan.departure.trim().toUpperCase(), arr = plan.arrival.trim().toUpperCase();
-    if (!/^[A-Z]{4}$/.test(dep) || !/^[A-Z]{4}$/.test(arr)) { setNotice("Enter valid four-letter ICAO codes for departure and arrival."); return; }
-    if (dep === arr) { setNotice("Departure and arrival airports must be different."); return; }
+    if (!/^[A-Z]{4}$/.test(dep) || !/^[A-Z]{4}$/.test(arr)) { setNotice("Enter four-letter ICAO airport codes."); return; }
+    if (dep === arr) { setNotice("Departure and destination must be different."); return; }
     setPlan(p => ({ ...p, departure: dep, arrival: arr, alternate: p.alternate.toUpperCase(), airline: p.airline.toUpperCase() }));
-    setGenerated(true);
-    setNotice("Preview generated. Route and performance data have not been operationally validated.");
+    setGenerated(true); setTab("briefing"); setNotice("");
   }
   function save() {
-    if (!generated) { setNotice("Generate the flight plan preview before saving."); return; }
     const item = { ...plan, id: plan.id || (crypto.randomUUID?.() ?? String(Date.now())), savedAt: new Date().toISOString() };
-    setSaved(items => [item, ...items.filter(x => x.id !== item.id)]);
-    setPlan(item); setNotice("Flight plan saved on this device.");
+    setSaved(items => [item, ...items.filter(x => x.id !== item.id)]); setPlan(item); setNotice("Flight saved."); setTab("saved");
   }
-  function load(item: Plan) { setPlan(item); setGenerated(true); setTab("new"); setNotice("Saved flight plan loaded."); }
-  function remove(id: string) { setSaved(items => items.filter(x => x.id !== id)); setNotice("Flight plan removed from this device."); }
-  function newFlight() { setPlan(freshPlan()); setGenerated(false); setNotice(""); setTab("new"); }
-
-  return <main className="portal-main flight-planner-page">
-    <div className="flight-planner-heading">
-      <div><div className="flight-eyebrow"><span className="flight-live-dot" /> ATC365 DISPATCH SYSTEM</div><h1>Flight Planning</h1><p>Plan, save and review your ATC365 flights.</p></div>
-      <div className="flight-heading-actions"><span className="flight-cycle-label">SIMULATION FLIGHT PLANNING</span><button className="flight-secondary-button" onClick={newFlight}><Plus size={16}/> New flight</button></div>
-    </div>
-    <div className="flight-tabs" role="tablist">
-      <button role="tab" aria-selected={tab==="new"} className={tab==="new"?"active":""} onClick={()=>setTab("new")}><Plane size={16}/> New Flight</button>
-      <button role="tab" aria-selected={tab==="saved"} className={tab==="saved"?"active":""} onClick={()=>setTab("saved")}><Bookmark size={16}/> My Flights <span>{saved.length}</span></button>
-      <button role="tab" aria-selected={tab==="history"} className={tab==="history"?"active":""} onClick={()=>setTab("history")}><Clock3 size={16}/> Flight History</button>
-    </div>
-    {notice && <div className="flight-notice" role="status">{notice}</div>}
-    {tab==="new" && <div className="flight-workspace">
-      <div className="flight-form-column">
-        <section className="flight-panel">
-          <PanelHeading icon={<Plane size={17}/>} title="Flight Information" subtitle="Airline, route endpoints and departure time." number="01"/>
-          <div className="flight-form-grid">
-            <Field label="Airline ICAO" hint="Optional" value={plan.airline} placeholder="KLM" maxLength={3} onChange={v=>set("airline",v.toUpperCase())}/>
-            <Field label="Flight Number" value={plan.number} placeholder="123" onChange={v=>set("number",v)}/>
-            <Field label="Departure ICAO" value={plan.departure} placeholder="EHAM" maxLength={4} onChange={v=>set("departure",v.toUpperCase())}/>
-            <Field label="Arrival ICAO" value={plan.arrival} placeholder="EGLL" maxLength={4} onChange={v=>set("arrival",v.toUpperCase())}/>
-            <Field label="Alternate ICAO" hint="Optional" value={plan.alternate} placeholder="EGBB" maxLength={4} onChange={v=>set("alternate",v.toUpperCase())}/>
-            <Field label="Departure date" type="date" value={plan.date} onChange={v=>set("date",v)}/>
-            <Field label="Departure time (UTC)" type="time" value={plan.time} onChange={v=>set("time",v)}/>
+  function load(item: Plan) { setPlan(item); setGenerated(false); setTab("new"); setNotice(""); }
+  function remove(id: string) { setSaved(items => items.filter(x => x.id !== id)); }
+  const routePoints = routeText.split(/\\s+/).filter(Boolean).slice(0, 12);
+  return <main className="portal-main flight-planner-page sb-page">
+    <aside className="sb-sidebar">
+      <div className="sb-brand">SimBrief<span>ATC365 DISPATCH</span></div>
+      <nav className="sb-side-nav">
+        <button className={tab==="new"?"selected":""} onClick={newFlight}>New Flight</button>
+        <button className={tab==="edit"?"selected":""} onClick={()=>setTab("edit")}>Edit Flight</button>
+        <button className={tab==="briefing"?"selected":""} onClick={()=>generated&&setTab("briefing")}>View Flight Plan</button>
+        <button className={tab==="saved"?"selected":""} onClick={()=>setTab("saved")}>Saved Flights <span>{saved.length}</span></button>
+        <div className="sb-nav-divider"/>
+        <button onClick={newFlight}>Dashboard</button>
+        <button onClick={()=>setTab("saved")}>Saved Airframes</button>
+        <button onClick={()=>setNotice("Aircraft database is not connected.")}>Database</button>
+        <button onClick={()=>setNotice("Flight planning guide is not available.")}>User Guide</button>
+      </nav>
+      <div className="sb-sidebar-footer"><span>ATC365 DISPATCH</span><span>Simulation use only</span></div>
+    </aside>
+    <section className="sb-app">
+      <header className="sb-topbar"><div>DISPATCH SYSTEM <span>/</span> {tab==="new"?"NEW FLIGHT":tab==="edit"?"EDIT FLIGHT":tab==="saved"?"SAVED FLIGHTS":"FLIGHT PLAN"}</div><div className="sb-topbar-right"><span className="sb-cycle"><i/> AIRAC DATABASE</span><span>UTC</span></div></header>
+      {notice && <div className="sb-notice">{notice}</div>}
+      {(tab==="new"||tab==="edit") && <div className="sb-dispatch-layout">
+        <div className="sb-form-column">
+          <div className="sb-actionbar">
+            <button className="sb-primary" onClick={generate}>Generate Flight</button>
+            <button onClick={newFlight}>New Flight</button>
+            <button onClick={save}>Save Flight</button>
+            <button onClick={()=>{setPlan(freshPlan());setGenerated(false);}}>Reset</button>
           </div>
-        </section>
-        <section className="flight-panel">
-          <PanelHeading icon={<Plane size={17}/>} title="Aircraft Information" subtitle="Select your aircraft and enter its registration." number="02"/>
-          <div className="flight-form-grid">
-            <div className="flight-field"><label>Aircraft type</label><select value={plan.aircraft} onChange={e=>set("aircraft",e.target.value)}>{[["A320","A320 — Airbus A320"],["A20N","A20N — Airbus A320neo"],["A321","A321 — Airbus A321"],["A332","A332 — Airbus A330-200"],["A359","A359 — Airbus A350-900"],["B738","B738 — Boeing 737-800"],["B38M","B38M — Boeing 737 MAX 8"],["B77W","B77W — Boeing 777-300ER"],["B789","B789 — Boeing 787-9"],["E190","E190 — Embraer E190"],["C172","C172 — Cessna 172"],["OTHER","Other / custom"]].map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></div>
-            <Field label="Registration" hint="Optional" value={plan.registration} placeholder="PH-AOA" onChange={v=>set("registration",v.toUpperCase())}/>
+          <section className="sb-section">
+            <SectionTitle title="Flight Info"/>
+            <div className="sb-fields sb-flight-fields">
+              <Field label="Airline ICAO" value={plan.airline} placeholder="KLM" maxLength={3} onChange={v=>set("airline",v.toUpperCase())}/>
+              <Field label="Flight Number" value={plan.number} placeholder="1000" onChange={v=>set("number",v)}/>
+              <Field label="Depart" value={plan.departure} placeholder="EHAM" maxLength={4} onChange={v=>set("departure",v.toUpperCase())}/>
+              <Field label="Arrive" value={plan.arrival} placeholder="EGLL" maxLength={4} onChange={v=>set("arrival",v.toUpperCase())}/>
+              <Field label="Alternate" value={plan.alternate} placeholder="AUTO" maxLength={4} onChange={v=>set("alternate",v.toUpperCase())}/>
+              <Field label="Departure Date" value={plan.date} type="date" onChange={v=>set("date",v)}/>
+              <Field label="Departure Time (UTC)" value={plan.time} type="time" onChange={v=>set("time",v)}/>
+            </div>
+          </section>
+          <section className="sb-section">
+            <SectionTitle title="Aircraft Info"/>
+            <div className="sb-fields sb-aircraft-fields">
+              <SelectField label="Aircraft Type" value={plan.aircraft} onChange={v=>set("aircraft",v)} options={[["A320","A320 - A320-200"],["A20N","A20N - A320neo"],["A321","A321 - A321-200"],["A332","A332 - A330-200"],["A359","A359 - A350-900"],["B738","B738 - 737-800"],["B38M","B38M - 737 MAX 8"],["B77W","B77W - 777-300ER"],["B789","B789 - 787-9"],["E190","E190 - E190"],["C172","C172 - Cessna 172"]]}/>
+              <Field label="Registration" value={plan.registration} placeholder="PH-AOA" onChange={v=>set("registration",v.toUpperCase())}/>
+              <Field label="Cruise Level" value={plan.level} placeholder="FL350" onChange={v=>set("level",v.toUpperCase())}/>
+              <Field label="Cruise Speed" value={plan.speed} placeholder="N0450" onChange={v=>set("speed",v.toUpperCase())}/>
+            </div>
+          </section>
+          <section className="sb-section">
+            <SectionTitle title="Selections"/>
+            <div className="sb-fields sb-selection-fields">
+              <SelectField label="OFP Layout" value="LIDO" onChange={()=>{}} options={[["LIDO","LIDO"],["SWA","SWA"],["ICAO","ICAO"]]}/>
+              <SelectField label="Units" value="KG" onChange={()=>{}} options={[["KG","Kilograms"],["LBS","Pounds"]]}/>
+              <SelectField label="Flight Rules" value={plan.rules} onChange={v=>set("rules",v)} options={[["IFR","IFR"],["VFR","VFR"],["Y","Y - IFR then VFR"],["Z","Z - VFR then IFR"]]}/>
+              <SelectField label="Type of Flight" value={plan.flightType} onChange={v=>set("flightType",v)} options={[["S","S - Scheduled"],["N","N - Non-scheduled"],["G","G - General aviation"],["M","M - Military"],["X","X - Other"]]}/>
+              <Field label="Passengers" value={plan.passengers} placeholder="AUTO" onChange={v=>set("passengers",v)}/>
+              <Field label="Cargo (kg)" value={plan.cargo} placeholder="AUTO" onChange={v=>set("cargo",v)}/>
+            </div>
+          </section>
+          <section className="sb-section">
+            <SectionTitle title="Optional Entries"/>
+            <div className="sb-fields sb-selection-fields">
+              <Field label="SID" value={plan.sid} placeholder="AUTO" onChange={v=>set("sid",v.toUpperCase())}/>
+              <Field label="STAR" value={plan.star} placeholder="AUTO" onChange={v=>set("star",v.toUpperCase())}/>
+              <div className="sb-field sb-wide"><label>Route</label><textarea rows={3} value={plan.route} onChange={e=>set("route",e.target.value.toUpperCase())} placeholder="Enter route, airways and waypoints"/></div>
+              <div className="sb-field sb-wide"><label>Remarks</label><textarea rows={2} value={plan.remarks} onChange={e=>set("remarks",e.target.value)} placeholder="Optional remarks"/></div>
+            </div>
+          </section>
+          <div className="sb-bottom-actions"><button className="sb-primary" onClick={generate}>Generate Flight</button><button onClick={save}>Save Flight</button></div>
+        </div>
+        <div className="sb-map-column">
+          <div className="sb-map-toolbar"><span>ROUTE MAP</span><span>WORLD</span><span>+</span><span>−</span></div>
+          <div className="sb-map">
+            <div className="sb-map-grid"/>
+            <svg viewBox="0 0 900 640" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Flight route overview">
+              <defs><pattern id="sb-dots" width="38" height="38" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#c7d5d9"/></pattern></defs>
+              <rect width="900" height="640" fill="url(#sb-dots)"/>
+              <g fill="#e5e8df" stroke="#c8d0c8" strokeWidth="2">
+                <path d="M75 100 L130 65 190 75 225 112 210 160 170 180 145 225 110 210 90 165Z M225 240 L270 250 295 295 280 350 255 400 225 370 210 310Z M390 90 L465 60 540 82 565 130 525 170 470 160 435 190 395 155Z M445 220 L510 200 560 240 545 300 500 345 465 310 430 265Z M565 90 L650 55 755 80 810 130 790 185 720 200 675 170 620 180 590 140Z M650 270 L720 250 775 290 755 350 700 370 660 330Z M740 420 L800 405 830 440 800 475 750 465Z"/>
+              </g>
+              <g fill="none" stroke="#9eafb3" strokeWidth="1" opacity=".8"><path d="M0 160H900 M0 320H900 M0 480H900 M225 0V640 M450 0V640 M675 0V640"/></g>
+              <path d="M220 360 Q380 160 650 230" fill="none" stroke="#1b78aa" strokeWidth="4" strokeDasharray="9 7"/>
+              <path d="M220 360 Q380 160 650 230" fill="none" stroke="#fff" strokeWidth="1.2" strokeDasharray="9 7"/>
+              <g fill="#fff" stroke="#1b78aa" strokeWidth="4"><circle cx="220" cy="360" r="8"/><circle cx="650" cy="230" r="8"/></g>
+              <g fill="#26353b" fontFamily="Arial,sans-serif" fontSize="18" fontWeight="700"><text x="190" y="390">{plan.departure||"ORIGIN"}</text><text x="665" y="220">{plan.arrival||"DEST"}</text></g>
+              <g fill="#60747a" fontFamily="Arial,sans-serif" fontSize="14"><text x="70" y="40">NORTH AMERICA</text><text x="420" y="40">EUROPE</text><text x="610" y="390">ASIA</text><text x="280" y="540">SOUTH AMERICA</text><text x="530" y="570">AFRICA</text></g>
+            </svg>
+            <div className="sb-map-legend"><span><i/> Planned route</span><span>{plan.departure||"----"} — {plan.arrival||"----"}</span></div>
           </div>
-        </section>
-        <section className="flight-panel">
-          <PanelHeading icon={<FileText size={17}/>} title="Flight Settings" subtitle="Flight rules, type, speed and cruise level." number="03"/>
-          <div className="flight-form-grid">
-            <div className="flight-field"><label>Flight rules</label><select value={plan.rules} onChange={e=>set("rules",e.target.value)}><option value="IFR">IFR — Instrument Flight Rules</option><option value="VFR">VFR — Visual Flight Rules</option><option value="Y">Y — IFR then VFR</option><option value="Z">Z — VFR then IFR</option></select></div>
-            <div className="flight-field"><label>Type of flight</label><select value={plan.flightType} onChange={e=>set("flightType",e.target.value)}><option value="S">S — Scheduled air service</option><option value="N">N — Non-scheduled air transport</option><option value="G">G — General aviation</option><option value="M">M — Military</option><option value="X">X — Other</option></select></div>
-            <Field label="Cruise level" value={plan.level} placeholder="FL350" onChange={v=>set("level",v.toUpperCase())}/>
-            <Field label="Cruise speed" value={plan.speed} placeholder="N0450" onChange={v=>set("speed",v.toUpperCase())}/>
-          </div>
-        </section>
-        <section className="flight-panel">
-          <PanelHeading icon={<RouteIcon size={17}/>} title="Route" subtitle="Add your SID, route and STAR." number="04"/>
-          <div className="flight-form-grid flight-form-grid-single">
-            <Field label="SID" hint="Optional" value={plan.sid} placeholder="ANDIK3A" onChange={v=>set("sid",v.toUpperCase())}/>
-            <div className="flight-field"><label>Route / Airways / Waypoints</label><textarea rows={4} value={plan.route} onChange={e=>set("route",e.target.value.toUpperCase())} placeholder="ANDIK L980 REDFA DCT LOGAN"/></div>
-            <Field label="STAR" hint="Optional" value={plan.star} placeholder="OCK1H" onChange={v=>set("star",v.toUpperCase())}/>
-          </div>
-          <div className="flight-route-preview"><span>ROUTE PREVIEW</span><p>{routeText || "Your route will appear here…"}</p></div>
-        </section>
-        <section className="flight-panel">
-          <PanelHeading icon={<FileText size={17}/>} title="Additional Information" subtitle="Optional passenger, cargo and remarks." number="05"/>
-          <div className="flight-form-grid">
-            <Field label="Passengers" hint="Optional" value={plan.passengers} placeholder="150" onChange={v=>set("passengers",v)}/>
-            <Field label="Cargo (kg)" hint="Optional" value={plan.cargo} placeholder="1200" onChange={v=>set("cargo",v)}/>
-            <div className="flight-field flight-field-full"><label>Remarks</label><textarea rows={3} value={plan.remarks} onChange={e=>set("remarks",e.target.value)} placeholder="Additional information for ATC or your flight…"/></div>
-          </div>
-        </section>
-        <div className="flight-submit-row"><button className="flight-secondary-button" onClick={save}><Bookmark size={16}/> Save flight</button><button className="flight-generate-button" onClick={generate}><FileText size={17}/> Generate Flight Plan <span>→</span></button></div>
-      </div>
-      <aside className="flight-side-column">
-        <section className="flight-panel flight-side-panel">
-          <div className="flight-side-title"><span>FLIGHT SUMMARY</span><span className="flight-status-pill">{generated?"PREVIEW READY":"DRAFT"}</span></div>
-          <div className="flight-route-cities"><div><small>DEPARTURE</small><strong>{plan.departure||"----"}</strong><span>{plan.date||"Date not set"}</span></div><ArrowDownUp size={19}/><div><small>ARRIVAL</small><strong>{plan.arrival||"----"}</strong><span>{plan.time||"--:--"}Z</span></div></div>
-          <div className="flight-summary-divider"/>
-          <SummaryLine label="Flight" value={[plan.airline,plan.number].filter(Boolean).join("")||"Not set"}/>
-          <SummaryLine label="Aircraft" value={plan.aircraft}/>
-          <SummaryLine label="Rules" value={plan.rules}/>
-          <SummaryLine label="Cruise level" value={plan.level||"Not set"}/>
-          <SummaryLine label="Alternate" value={plan.alternate||"Not set"}/>
-          <SummaryLine label="Route" value={routeText?"Entered":"Not entered"}/>
-        </section>
-        <section className="flight-panel flight-side-panel flight-side-note"><h3>Dispatch information</h3><p>This page creates flight plans for ATC365 simulation and roleplay. It does not file real-world flight plans or retrieve live weather, NOTAMs, route validation or aircraft performance calculations.</p></section>
-        {generated && <section className="flight-panel flight-side-panel"><div className="flight-side-title"><span>PLAN OUTPUT</span><span className="flight-status-pill">LOCAL</span></div><p className="flight-output-copy">Your preview is ready. Save it to My Flights or print a copy for your session.</p><button className="flight-secondary-button flight-full-button" onClick={()=>window.print()}><Printer size={16}/> Print preview</button><button className="flight-generate-button flight-full-button" onClick={save}><Bookmark size={16}/> Save to My Flights</button></section>}
-      </aside>
-      {generated && <section className="flight-panel flight-ofp-preview">
-        <div className="flight-ofp-header"><div><div className="flight-eyebrow">ATC365 DISPATCH</div><h2>Operational Flight Plan Preview</h2></div><span className="flight-status-pill">SIMULATION ONLY</span></div>
-        <div className="flight-ofp-route"><div><small>FROM</small><strong>{plan.departure}</strong></div><ArrowDownUp size={20}/><div><small>TO</small><strong>{plan.arrival}</strong></div><div><small>ALTERNATE</small><strong>{plan.alternate||"----"}</strong></div></div>
-        <div className="flight-ofp-grid"><SummaryLine label="Flight identification" value={[plan.airline,plan.number].filter(Boolean).join("")||"—"}/><SummaryLine label="Aircraft" value={plan.aircraft}/><SummaryLine label="Registration" value={plan.registration||"—"}/><SummaryLine label="Flight rules / type" value={plan.rules+" / "+plan.flightType}/><SummaryLine label="Cruise level" value={plan.level}/><SummaryLine label="Cruise speed" value={plan.speed}/><SummaryLine label="Departure (UTC)" value={plan.date+" "+plan.time+"Z"}/><SummaryLine label="Passengers / cargo" value={(plan.passengers||"—")+" / "+(plan.cargo||"—")+" kg"}/></div>
-        <div className="flight-ofp-route-text"><small>ROUTE</small><p>{routeText||"No route entered"}</p></div>{plan.remarks&&<div className="flight-ofp-route-text"><small>REMARKS</small><p>{plan.remarks}</p></div>}
-        <p className="flight-ofp-disclaimer">ATC365 simulation document. Not valid for real-world dispatch, navigation or filing.</p>
-      </section>}
-    </div>}
-    {(tab==="saved"||tab==="history") && <section className="flight-panel flight-saved-panel"><PanelHeading icon={tab==="saved"?<Bookmark size={17}/>:<Clock3 size={17}/>} title={tab==="saved"?"My Flights":"Flight History"} subtitle="Saved flight plans stored in this browser."/>
-      {saved.length===0?<div className="flight-empty-state"><Plane size={28}/><h3>No saved flights yet</h3><p>Create a flight plan and select Save flight to see it here.</p><button className="flight-secondary-button" onClick={newFlight}><Plus size={16}/> Create a flight</button></div>:<div className="flight-saved-list">{saved.map(item=><article className="flight-saved-item" key={item.id}><div className="flight-saved-route"><strong>{item.departure}</strong><ArrowDownUp size={16}/><strong>{item.arrival}</strong><span>{item.airline}{item.number}</span></div><div className="flight-saved-meta"><span>{item.aircraft}</span><span>{item.date} · {item.time}Z</span><span>{item.rules}</span>{tab==="history"&&<span>Saved {new Date(item.savedAt).toLocaleString()}</span>}</div><div className="flight-saved-actions"><button className="flight-secondary-button" onClick={()=>load(item)}>{tab==="history"?"Reuse plan":"Open"}</button>{tab==="saved"&&<button className="flight-icon-button" aria-label="Delete saved flight" onClick={()=>remove(item.id)}><Trash2 size={16}/></button>}</div></article>)}</div>}
-    </section>}
+          <section className="sb-route-card"><div className="sb-route-card-head"><strong>Route</strong><span>{routePoints.length} FIXES</span></div><div className="sb-route-string">{routeText||"No route entered"}</div><div className="sb-route-details"><div><small>DEPARTURE</small><strong>{plan.departure||"----"}</strong></div><div><small>DESTINATION</small><strong>{plan.arrival||"----"}</strong></div><div><small>ALTERNATE</small><strong>{plan.alternate||"----"}</strong></div></div></section>
+        </div>
+      </div>}
+      {tab==="briefing" && <div className="sb-briefing"><div className="sb-actionbar"><button onClick={()=>setTab("new")}>Edit Flight</button><button onClick={()=>window.print()}>Print OFP</button><button onClick={save}>Save Flight</button><button onClick={newFlight}>New Flight</button></div><div className="sb-ofp"><div className="sb-ofp-title"><div><small>ATC365 DISPATCH RELEASE</small><h1>{plan.airline}{plan.number} <span>OPERATIONAL FLIGHT PLAN</span></h1></div><strong>SIMULATION</strong></div><div className="sb-ofp-route"><div><small>FROM</small><b>{plan.departure}</b></div><div><small>TO</small><b>{plan.arrival}</b></div><div><small>ALTERNATE</small><b>{plan.alternate||"----"}</b></div></div><div className="sb-ofp-grid"><Data label="AIRCRAFT" value={plan.aircraft}/><Data label="REGISTRATION" value={plan.registration||"----"}/><Data label="FLIGHT RULES" value={plan.rules}/><Data label="TYPE" value={plan.flightType}/><Data label="CRUISE LEVEL" value={plan.level}/><Data label="CRUISE SPEED" value={plan.speed}/><Data label="DATE" value={plan.date}/><Data label="DEPARTURE (UTC)" value={plan.time}/><Data label="PASSENGERS" value={plan.passengers||"----"}/><Data label="CARGO" value={plan.cargo||"----"}/></div><div className="sb-ofp-block"><small>ROUTE</small><p>{routeText||"NO ROUTE ENTERED"}</p></div>{plan.remarks&&<div className="sb-ofp-block"><small>REMARKS</small><p>{plan.remarks}</p></div>}<div className="sb-ofp-foot">ATC365 SIMULATION FLIGHT PLAN — NOT FOR REAL-WORLD OPERATION OR FILING</div></div></div>}
+      {tab==="saved" && <div className="sb-saved"><div className="sb-saved-head"><h1>Saved Flights</h1><button className="sb-primary" onClick={newFlight}>New Flight</button></div>{saved.length===0?<p className="sb-empty">No saved flights.</p>:saved.map(item=><div className="sb-saved-row" key={item.id}><div><strong>{item.departure} — {item.arrival}</strong><span>{item.airline}{item.number} · {item.aircraft} · {item.date} {item.time}Z</span></div><button onClick={()=>load(item)}>Open</button><button onClick={()=>remove(item.id)}>Delete</button></div>)}</div>}
+    </section>
   </main>;
 }
-
-function PanelHeading({icon,title,subtitle,number}:{icon:React.ReactNode;title:string;subtitle:string;number?:string}) {
-  return <div className="flight-panel-heading"><div className="flight-section-icon">{icon}</div><div><h2>{title}</h2><p>{subtitle}</p></div>{number&&<span className="flight-section-number">{number}</span>}</div>;
-}
-function Field({label,value,onChange,placeholder,hint,maxLength,type="text"}:{label:string;value:string;onChange:(v:string)=>void;placeholder?:string;hint?:string;maxLength?:number;type?:string}) {
-  return <div className="flight-field"><label>{label}{hint&&<span>{hint}</span>}</label><input type={type} value={value} placeholder={placeholder} maxLength={maxLength} onChange={e=>onChange(e.target.value)}/></div>;
-}
-function SummaryLine({label,value}:{label:string;value:string}) { return <div className="flight-summary-line"><span>{label}</span><strong>{value}</strong></div>; }
+function SectionTitle({title}:{title:string}) { return <div className="sb-section-title">{title}</div>; }
+function Field({label,value,onChange,placeholder,type="text",maxLength}:{label:string;value:string;onChange:(v:string)=>void;placeholder?:string;type?:string;maxLength?:number}) { return <div className="sb-field"><label>{label}</label><input type={type} value={value} placeholder={placeholder} maxLength={maxLength} onChange={e=>onChange(e.target.value)}/></div>; }
+function SelectField({label,value,onChange,options}:{label:string;value:string;onChange:(v:string)=>void;options:string[][]}) { return <div className="sb-field"><label>{label}</label><select value={value} onChange={e=>onChange(e.target.value)}>{options.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></div>; }
+function Data({label,value}:{label:string;value:string}) { return <div className="sb-data"><small>{label}</small><strong>{value}</strong></div>; }
