@@ -189,9 +189,10 @@ function PromotionPage() {
         <h2 className="text-xl font-semibold">My requests</h2>
         <div className="mt-4 space-y-3">
           {ownRequests.map((request) => <article key={request.id} className="rounded-lg border border-white/10 p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2"><strong>{rankLabel[request.target_rank]}</strong><span className="profile-role-tag">{statusText[request.status]}</span></div>
+            <div className="flex flex-wrap items-center justify-between gap-2"><strong>{rankLabel[request.target_rank]}</strong><span className="profile-role-tag">{request.deleted_at ? "Withdrawn" : statusText[request.status]}</span></div>
             <p className="account-muted mt-1 text-xs">Submitted {new Date(request.submitted_at).toLocaleString()}</p>
             <a className="account-inline-link mt-2 inline-block" href={request.youtube_url} target="_blank" rel="noreferrer">Open submitted video ↗</a>
+            {request.deleted_at && <p className="mt-2 text-xs text-amber-300">Withdrawn on {new Date(request.deleted_at).toLocaleString()}</p>}
             {request.reviewed_at && <p className="mt-3 text-sm"><strong>Staff decision reason:</strong> {request.review_reason}</p>}
             {request.status === "in_review" && !request.deleted_at && <div className="mt-3"><Button type="button" variant="outline" disabled={busy} onClick={() => void withdraw(request)}>Withdraw request</Button></div>}
           </article>)}
