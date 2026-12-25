@@ -11,6 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 type Profile = {
   atc_id: string;
   discord_username: string;
+  atc_rank: "S1" | "S2" | "S3" | "C1" | "C2" | null;
   display_name: string | null;
   avatar_url: string | null;
   bio: string;
@@ -166,7 +167,7 @@ function AccountPage() {
       <form className="account-card" onSubmit={save}>
         <div className="account-identity">
           {profile.avatar_url ? <img src={profile.avatar_url} alt="" className="account-avatar" /> : <div className="account-avatar account-avatar-fallback">{profile.discord_username.slice(0,1).toUpperCase()}</div>}
-          <div><h2>{profile.atc_rank} · {profile.display_name || profile.discord_username} {profile.verified && <img src="/verified.svg" alt="Verified" className="profile-verified-icon" />} {staffRole === "owner" ? <span className="profile-role-tag">OWNER</span> : staffRole ? <span className="profile-role-tag">STAFF</span> : null}</h2><p>ATC365 ID · {profile.atc_id}</p></div>
+          <div><h2>{profile.atc_rank ?? "Not certified"} · {profile.display_name || profile.discord_username} {profile.verified && <img src="/verified.svg" alt="Verified" className="profile-verified-icon" />} {staffRole === "owner" ? <span className="profile-role-tag">OWNER</span> : staffRole ? <span className="profile-role-tag">STAFF</span> : null}</h2><p>ATC365 ID · {profile.atc_id}</p></div>
         </div>
         <div className="account-info-panel mb-6">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2"><h3 className="text-lg font-semibold">Your ATC365 statistics</h3><span className="account-muted">Account activity</span></div>

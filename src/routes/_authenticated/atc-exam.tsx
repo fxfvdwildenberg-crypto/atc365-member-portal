@@ -9,7 +9,7 @@ import { startVatsimConnection } from "@/lib/vatsim.functions";
 
 type Question = { id: string; subject: string; prompt: string; options: string[]; number: number };
 type ReviewItem = { questionId: string; subject: string; prompt: string; selectedAnswer: string; correctAnswer: string; correct: boolean; explanation: string };
-type Result = { correct: number; total: number; score: number; passed: boolean; review: ReviewItem[]; attemptsRemainingToday: number };
+type Result = { correct: number; total: number; score: number; passed: boolean; rankRoleAssigned: boolean; review: ReviewItem[]; attemptsRemainingToday: number };
 
 export const Route = createFileRoute("/_authenticated/atc-exam")({
   head: () => ({ meta: [{ title: "ATC Exam — ATC365" }, { name: "description", content: "ATC365 air traffic controller knowledge exam." }] }),
@@ -229,6 +229,7 @@ function AtcExamPage() {
             <p className="mt-4 text-5xl font-bold tabular-nums text-foreground">{result.score}%</p>
             <p className="mt-2 text-sm text-muted-foreground">{result.correct} of {result.total} correct · Pass mark 80%</p>
             <p className="mt-2 text-sm text-muted-foreground">{result.attemptsRemainingToday} ATC exam attempt{result.attemptsRemainingToday === 1 ? "" : "s"} remaining today.</p>
+            {result.passed && <p className="mt-2 text-sm text-muted-foreground">{result.rankRoleAssigned ? "Your ATC rank is active and the matching Discord rank role is in place." : "Your S1 rank was saved on ATC365, but Discord could not assign the S1 role. Please contact staff to check your linked Discord account."}</p>}
             <Button className="mt-5" onClick={begin} disabled={busy || result.attemptsRemainingToday <= 0}>{result.attemptsRemainingToday <= 0 ? "Daily limit reached" : "Retake ATC exam"}</Button>
           </div>
           <div>
