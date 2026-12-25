@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Bookmark, Printer } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, Printer } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/flightplans/preview")({
@@ -30,30 +30,50 @@ function FlightPlanPreview() {
     } catch { setPlan(null); }
   }, []);
 
-  async function save() {
-    if (!plan) return;
-    setNotice("Saving flight plan…");
-    const { data: auth, error: authError } = await supabase.auth.getUser();
-    if (authError || !auth.user) { setNotice("Please sign in again to save this flight plan."); return; }
-    const { error } = await (supabase as any).from("flightplans").upsert({
-      id: plan.id,
-      user_id: auth.user.id,
-      airline: plan.airline || "",
-      flight_number: plan.number || "",
-      departure: plan.departure || "",
-      arrival: plan.arrival || "",
-      alternate: plan.alternate || "",
-      aircraft: plan.aircraft || "",
-      flight_date: plan.date || null,
-      departure_time: plan.time || "",
-      flight_rules: plan.rules || "IFR",
-      route: [plan.sid, plan.route, plan.star].filter(Boolean).join(" "),
-      plan_data: plan,
-      updated_at: new Date().toISOString(),
-    }, { onConflict: "id" });
-    if (error) { setNotice("Could not save flight plan: " + error.message); return; }
-    setNotice("Flight plan saved to your ATC365 account.");
-  }
+  const autoSaveStarted = useRef(false);
+
+  useEffect(() => {
+    if (!plan || autoSaveStarted.current) return;
+    autoSaveStarted.current = true;
+
+    const savePlan = async () => {
+      setNotice("Saving to My Flights…");
+      try {
+        const { data: auth, error: authError } = await supabase.auth.getUser();
+        if (authError || !auth.user) {
+          setNotice("Could not save: please sign in again.");
+          return;
+        }
+
+        const { error } = await (supabase as any).from("flightplans").upsert({
+          id: plan.id,
+          user_id: auth.user.id,
+          airline: plan.airline || "",
+          flight_number: plan.number || "",
+          departure: plan.departure || "",
+          arrival: plan.arrival || "",
+          alternate: plan.alternate || "",
+          aircraft: plan.aircraft || "",
+          flight_date: plan.date || null,
+          departure_time: plan.time || "",
+          flight_rules: plan.rules || "IFR",
+          route: [plan.sid, plan.route, plan.star].filter(Boolean).join(" "),
+          plan_data: plan,
+          updated_at: new Date().toISOString(),
+        }, { onConflict: "id" });
+
+        if (error) {
+          setNotice("Could not save to My Flights: " + error.message);
+          return;
+        }
+        setNotice("Automatically saved to My Flights.");
+      } catch (error) {
+        setNotice("Could not save to My Flights: " + (error instanceof Error ? error.message : "Unknown error"));
+      }
+    };
+
+    void savePlan();
+  }, [plan]);
 
   if (!plan) return <main className="portal-main flight-planner-page flight-preview-page">
     <button className="flight-secondary-button" onClick={() => navigate({ to: "/flightplans" })}><ArrowLeft size={16}/> Back to Flight Planning</button>
@@ -109,7 +129,6 @@ function FlightPlanPreview() {
     <div className="flight-preview-actions">
       <button className="flight-secondary-button" onClick={() => navigate({ to: "/flightplans" })}><ArrowLeft size={16}/> Back to Flight Planning</button>
       <div>
-        <button className="flight-secondary-button" onClick={save}><Bookmark size={16}/> Save to My Flights</button>
         <button className="flight-generate-button" onClick={() => window.print()}><Printer size={16}/> Print flight plan</button>
       </div>
     </div>
