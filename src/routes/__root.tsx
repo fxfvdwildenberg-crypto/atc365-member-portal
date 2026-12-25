@@ -223,7 +223,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           profile.atc_rank ? `**ATC Rank:** ${profile.atc_rank}` : null,
           profile.staff_role === "owner" ? "**ATC365 Position:** Owner" : profile.staff_role ? "**ATC365 Position:** Staff" : "**ATC365 Position:** Member",
           `**Verification:** ${profile.verified ? "Verified ✓" : "Not verified"}`,
-        ].filter(Boolean).join("\\n")
+        ].filter(Boolean).join("\n")
       : "";
     const profileDiscordComponentEmbed = profile ? {
       component: {
@@ -233,7 +233,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           type: 9,
           components: [{
             type: 10,
-            content: `**${profileName}**\\n@${profile.discord_username} · ${profile.atc_id}\\n\\n**About**\\n${profile.bio?.trim() || "This member hasn't added a bio yet."}\\n\\n${profileStatus}`,
+            content: `**${profileName}**\n@${profile.discord_username} · ${profile.atc_id}\n\n**About**\n${profile.bio?.trim() || "This member hasn't added a bio yet."}\n\n${profileStatus}`,
           }],
           accessory: {
             type: 11,
