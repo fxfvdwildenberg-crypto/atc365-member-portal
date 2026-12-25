@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Bookmark, Clock3, FileText, Plane, Plus, RotateCcw, RotateCw, Route as RouteIcon, Trash2, ZoomIn, ZoomOut, Maximize2 } from "lucide-react";
+import { ArrowDownUp, Bookmark, Clock3, FileText, Plane, Plus, RotateCcw, RotateCw, Route as RouteIcon, Trash2, ZoomIn, ZoomOut, Maximize2 } from "lucide-react";
 import { ATC24_MAP_DATA } from "../../lib/atc24-map-data";
 
 export const Route = createFileRoute("/_authenticated/flightplans")({
@@ -47,7 +47,7 @@ function FlightPlans() {
   }
   function load(item: Plan) { sessionStorage.setItem("atc365-flightplan-preview", JSON.stringify(item)); navigate({ to: "/flightplans/preview" }); }
   function remove(id: string) { setSaved(items => items.filter(x => x.id !== id)); setNotice("Flight plan removed from this device."); }
-  function newFlight() { setPlan(freshPlan()); setGenerated(false); setNotice(""); setTab("new"); }
+  function newFlight() { setPlan(freshPlan()); setNotice(""); setTab("new"); }
 
   return <main className="portal-main flight-planner-page">
     <div className="flight-planner-heading">
@@ -133,7 +133,7 @@ function FlightPlans() {
       </aside>
 
     </div>}
-    {(tab==="saved"||tab==="history") && <section className="flight-panel flight-saved-panel"><PanelHeading icon={tab==="saved"?<Bookmark size={17}/>:<Clock3 size={17}/>} title={tab==="saved"?"My Flights":"Flight History"} subtitle="Saved flight plans stored in this browser."/>
+    {(tab==="saved"||tab==="history") && <section className="flight-panel flight-saved-panel"><PanelHeading icon={tab==="saved"?<Bookmark size={17}/>:<Clock3 size={17}/>} title={tab==="saved"?"My Flights":"Flight History"}/>
       {saved.length===0?<div className="flight-empty-state"><Plane size={28}/><h3>No saved flights yet</h3><p>Create a flight plan and select Save flight to see it here.</p><button className="flight-secondary-button" onClick={newFlight}><Plus size={16}/> Create a flight</button></div>:<div className="flight-saved-list">{saved.map(item=><article className="flight-saved-item" key={item.id}><div className="flight-saved-route"><strong>{item.departure}</strong><ArrowDownUp size={16}/><strong>{item.arrival}</strong><span>{item.airline}{item.number}</span></div><div className="flight-saved-meta"><span>{item.aircraft}</span><span>{item.date} · {item.time}Z</span><span>{item.rules}</span>{tab==="history"&&<span>Saved {new Date(item.savedAt).toLocaleString()}</span>}</div><div className="flight-saved-actions"><button className="flight-secondary-button" onClick={()=>load(item)}>{tab==="history"?"Reuse plan":"Open"}</button>{tab==="saved"&&<button className="flight-icon-button" aria-label="Delete saved flight" onClick={()=>remove(item.id)}><Trash2 size={16}/></button>}</div></article>)}</div>}
     </section>}
   </main>;
