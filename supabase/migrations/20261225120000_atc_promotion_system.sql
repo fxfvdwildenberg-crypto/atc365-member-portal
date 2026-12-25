@@ -47,6 +47,8 @@ CREATE POLICY "members can submit promotion requests"
   ON public.promotion_requests FOR INSERT TO authenticated
   WITH CHECK (
     applicant_id = auth.uid()
+    AND target_rank = CASE (SELECT p.atc_rank FROM public.profiles p WHERE p.id = auth.uid())
+      WHEN 'S1' THEN 'S2' WHEN 'S2' THEN 'S3' WHEN 'S3' THEN 'C1' WHEN 'C1' THEN 'C2' ELSE NULL END
     AND status = 'in_review'
     AND reviewer_id IS NULL
     AND reviewed_at IS NULL
