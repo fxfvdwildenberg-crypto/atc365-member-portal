@@ -289,6 +289,9 @@ export const submitAtcExam = createServerFn({ method: "POST" })
       }
       if (profile?.atc_rank == null || profile?.atc_rank === "S1") {
         rankRoleAssigned = profile?.discord_id ? await assignS1DiscordRole(profile.discord_id) : false;
+      } else {
+        // A higher rank already exists; never downgrade it by re-taking the exam.
+        rankRoleAssigned = true;
       }
     }
 
