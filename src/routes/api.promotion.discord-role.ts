@@ -47,9 +47,13 @@ export const Route = createFileRoute("/api/promotion/discord-role")({
         if (promotionError || !promotion) return Response.json({ error: "Promotion request not found." }, { status: 404 });
         if (promotion.status !== "accepted") return Response.json({ error: "Only accepted promotions can sync Discord roles." }, { status: 409 });
         const { data: profile, error: profileError } = await supabaseAdmin
-          .from("profiles").select("discord_id,discord_username").eq("id", promotion.applicant_id).maybeSingle();
+          .from("profiles").select("discord_id,discord_username,atc_rank").eq("id", promotion.applicant_id).maybeSingle();
         if (profileError || !profile?.discord_id || !/^\d{17,20}$/.test(profile.discord_id)) {
           return Response.json({ error: "This member has no valid linked Discord account. Ask them to relink Discord." }, { status: 409 });
+        }
+
+        if (profile.atc_rank !== promotion.target_rank) {
+          return Response.json({ error: "This is not the member's current rank. Sync the latest accepted promotion instead." }, { status: 409 });
         }
 
         const targetRole = rankRoles[promotion.target_rank];
