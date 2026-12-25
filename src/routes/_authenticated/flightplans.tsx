@@ -47,11 +47,9 @@ function FlightPlans() {
     }
     setPlan(previewPlan);
     setNotice("Opening generated flight plan…");
-    void navigate({ to: "/flightplans/preview" }).catch(() => {
-      setNotice("The preview page could not be opened. Please try again.");
-    });
+    window.location.assign("/flightplans/preview");
   }
-  function load(item: Plan) { sessionStorage.setItem("atc365-flightplan-preview", JSON.stringify(item)); navigate({ to: "/flightplans/preview" }); }
+  function load(item: Plan) { sessionStorage.setItem("atc365-flightplan-preview", JSON.stringify(item)); window.location.assign("/flightplans/preview"); }
   function remove(id: string) { setSaved(items => items.filter(x => x.id !== id)); setNotice("Flight plan removed from this device."); }
   function newFlight() { setPlan(freshPlan()); setNotice(""); setTab("new"); }
 
