@@ -1058,3 +1058,32 @@
 .flight-planner-page .flight-map-legend .flight-legend-route{width:15px;height:3px;border:0;border-radius:0;background:#e45e32}
 .flight-planner-page .flight-map-legend .flight-map-hint{margin-left:auto;color:#7a8791}
 @media(max-width:760px){.flight-planner-page .flight-map-legend .flight-map-hint{width:100%;margin-left:0}}
+
+
+/* Keep every flight-planner information block light, including expandable sections. */
+.flight-planner-page .flight-advanced-section,
+.flight-planner-page .flight-advanced-section > summary,
+.flight-planner-page .flight-advanced-section[open] > summary,
+.flight-planner-page .flight-advanced-section > div,
+.flight-planner-page .flight-route-preview,
+.flight-planner-page .flight-ofp-route,
+.flight-planner-page .flight-saved-item,
+.flight-planner-page .flight-map-toolbar,
+.flight-planner-page .flight-map-legend,
+.flight-planner-page .flight-chart-panel {
+  background:#fff!important;
+  background-image:none!important;
+  color:#263440!important;
+}
+.flight-planner-page .flight-advanced-section{border:1px solid #cbd3da!important;border-radius:4px!important}
+.flight-planner-page .flight-advanced-section > summary{color:#263440!important;border-bottom:1px solid #e1e6ea}
+.flight-planner-page .flight-advanced-section > summary small{color:#71808d!important}
+.flight-planner-page .flight-advanced-section > summary::after{color:#526b7e!important}
+.flight-planner-page .flight-advanced-section .flight-field label{color:#43515d!important}
+.flight-planner-page .flight-advanced-section input,
+.flight-planner-page .flight-advanced-section select,
+.flight-planner-page .flight-advanced-section textarea{background:#fff!important;color:#263440!important;border-color:#bfc9d1!important}
+.flight-planner-page .flight-advanced-section input::placeholder,
+.flight-planner-page .flight-advanced-section textarea::placeholder{color:#9aa4ac!important}
+.flight-planner-page .flight-map-zoom-label{color:#536575!important}
+.flight-planner-page .flight-chart-caption{color:#687783!important}
