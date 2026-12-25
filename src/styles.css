@@ -1017,3 +1017,13 @@
 .flight-planner-page .flight-chart-caption { margin: 9px 2px 0; color: var(--muted-foreground); font-size: .68rem; }
 @media (max-width: 1050px) { .flight-planner-page .flight-workspace { grid-template-columns: minmax(0, 1fr) minmax(340px, .9fr) !important; } }
 @media (max-width: 760px) { .flight-planner-page .flight-workspace { grid-template-columns: minmax(0, 1fr) !important; } .flight-planner-page .flight-side-column { position: static; grid-row: auto; } .flight-planner-page .flight-chart-open { max-height: 70vh; } }
+/* Compact expandable dispatch sections inspired by classic OFP tools. */
+.flight-planner-page .flight-advanced-section { border: 1px solid var(--border); border-radius: 8px; background: var(--card, #fff); margin: 0 0 10px; overflow: hidden; }
+.flight-planner-page .flight-advanced-section > summary { display: flex; flex-direction: column; gap: 3px; padding: 13px 15px; cursor: pointer; list-style: none; font-size: .82rem; font-weight: 750; }
+.flight-planner-page .flight-advanced-section > summary::-webkit-details-marker { display: none; }
+.flight-planner-page .flight-advanced-section > summary::after { content: '+'; float: right; position: absolute; right: 16px; font-size: 1.05rem; }
+.flight-planner-page .flight-advanced-section[open] > summary::after { content: '−'; }
+.flight-planner-page .flight-advanced-section > summary { position: relative; padding-right: 38px; }
+.flight-planner-page .flight-advanced-section > summary small { color: var(--muted-foreground); font-size: .68rem; font-weight: 450; }
+.flight-planner-page .flight-advanced-grid { padding: 14px; border-top: 1px solid var(--border); gap: 12px; }
+@media (max-width: 760px) { .flight-planner-page .flight-advanced-grid { grid-template-columns: minmax(0, 1fr); } }
