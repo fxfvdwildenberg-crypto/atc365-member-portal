@@ -164,8 +164,8 @@ function PromotionPage() {
       </div>
 
       <section className="account-card">
-        <div className="mb-5"><h2 className="text-xl font-semibold">Your promotion request</h2><p className="account-muted mt-1">Current rank: {rankLabel[rank]}</p></div>
-        {nextRank ? (
+        <div className="mb-5"><h2 className="text-xl font-semibold">Your promotion request</h2><p className="account-muted mt-1">Current rank: {rank ? rankLabel[rank] : "Not certified — pass the ATC Exam to earn S1."}</p></div>
+        {!rank ? <p className="text-sm text-muted-foreground">Pass the ATC Exam to receive S1 and unlock promotion applications.</p> : nextRank ? (
           <form onSubmit={submit} className="space-y-4">
             <div className="account-field">
               <label htmlFor="promotion-rank">Applying for</label>
