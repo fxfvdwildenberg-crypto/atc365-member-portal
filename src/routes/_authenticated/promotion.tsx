@@ -21,7 +21,7 @@ type PromotionRequest = {
 
 const ranks: Rank[] = ["S1", "S2", "S3", "C1", "C2"];
 const rankLabel: Record<Rank, string> = { S1: "S1 — Student Controller", S2: "S2 — Controller", S3: "S3 — Senior Controller", C1: "C1 — Supervisor", C2: "C2 — Senior Supervisor" };
-const youtubePattern = /^https?:\/\/(www\.)?(youtube\.com\/watch\?v=|youtu\.be\/)[A-Za-z0-9_-]{11}([&?][^\s]*)?$/i;
+const youtubePattern = /^https?:\/\/(www\.)?(youtube\.com\/(watch\?v=|embed\/|live\/|shorts\/)|youtu\.be\/)[A-Za-z0-9_-]{11}([&?][^\s]*)?$/i;
 
 export const Route = createFileRoute("/_authenticated/promotion")({
   beforeLoad: async () => {
