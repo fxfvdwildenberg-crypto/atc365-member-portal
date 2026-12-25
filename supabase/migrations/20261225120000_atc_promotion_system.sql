@@ -28,7 +28,9 @@ CREATE UNIQUE INDEX IF NOT EXISTS promotion_requests_one_open_per_member_idx
   WHERE status = 'in_review' AND deleted_at IS NULL;
 
 ALTER TABLE public.promotion_requests ENABLE ROW LEVEL SECURITY;
-GRANT SELECT, INSERT ON public.promotion_requests TO authenticated;
+GRANT SELECT ON public.promotion_requests TO authenticated;
+REVOKE INSERT ON public.promotion_requests FROM authenticated;
+GRANT INSERT (applicant_id, target_rank, youtube_url) ON public.promotion_requests TO authenticated;
 REVOKE UPDATE ON public.promotion_requests FROM authenticated;
 GRANT UPDATE (deleted_at) ON public.promotion_requests TO authenticated;
 
