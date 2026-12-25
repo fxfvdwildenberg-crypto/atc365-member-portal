@@ -1124,3 +1124,22 @@
   color: #263440 !important;
   border: 1px solid #bfc9d1 !important;
 }
+
+
+/* Simple Dutch guidance for every advanced flight-planner setting. */
+.flight-planner-page .flight-extra-field .flight-field-help,
+.flight-planner-page .flight-extra-field .flight-field-howto,
+.flight-planner-page .flight-extra-field .flight-field-example {
+  display:block;
+  min-height:0;
+  margin:0;
+  color:#657583!important;
+  font-size:10px;
+  line-height:1.45;
+  font-weight:400;
+}
+.flight-planner-page .flight-extra-field .flight-field-howto { color:#536574!important; }
+.flight-planner-page .flight-extra-field .flight-field-example { color:#71808d!important; margin-bottom:2px; }
+.flight-planner-page .flight-extra-field .flight-field-howto strong,
+.flight-planner-page .flight-extra-field .flight-field-example strong { color:#435665!important; font-weight:650; }
+.flight-planner-page .flight-advanced-section > summary small { line-height:1.5; }
