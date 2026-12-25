@@ -71,7 +71,8 @@ export const Route = createFileRoute("/api/promotion/submit")({
           if (seconds === null || seconds < 1800) return Response.json({ error: "Your video must be at least 30 minutes long." }, { status: 400 });
           if (video.status?.privacyStatus === "private") return Response.json({ error: "The video must be unlisted or public so staff can watch it." }, { status: 400 });
 
-          const { data, error } = await client.from("promotion_requests").insert({
+          const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+          const { data, error } = await (supabaseAdmin as any).from("promotion_requests").insert({
             applicant_id: auth.user.id,
             target_rank: targetRank,
             youtube_url: youtubeUrl,
