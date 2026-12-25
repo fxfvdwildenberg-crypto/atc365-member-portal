@@ -2,6 +2,30 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
+async function assignS1DiscordRole(discordId: string): Promise<boolean> {
+  const botToken = process.env["DISCORD_BOT_TOKEN"];
+  const guildId = process.env["DISCORD_GUILD_ID"] || "1490740444466909184";
+  const roleId = "1493256521772044470";
+  if (!botToken) {
+    console.error("[ATC365 exam] DISCORD_BOT_TOKEN is not configured; S1 Discord role was not assigned.");
+    return false;
+  }
+  try {
+    const response = await fetch(
+      `https://discord.com/api/v10/guilds/${encodeURIComponent(guildId)}/members/${encodeURIComponent(discordId)}/roles/${encodeURIComponent(roleId)}`,
+      { method: "PUT", headers: { Authorization: `Bot ${botToken}`, "Content-Length": "0" } },
+    );
+    if (!response.ok) {
+      console.error("[ATC365 exam] S1 Discord role assignment failed:", response.status, (await response.text()).slice(0, 500));
+      return false;
+    }
+    return true;
+  } catch (error) {
+    console.error("[ATC365 exam] S1 Discord role assignment request failed:", error);
+    return false;
+  }
+}
+
 const ATC_QUESTION_BANK = [
   { subject: "Phraseology", prompt: "A pilot reads back a clearance with an incorrect runway. What should the controller do?", options: ["Accept it if the rest is correct", "Correct the readback and obtain a correct readback", "Immediately cancel the flight plan"], correct_index: 1, explanation: "A safety-critical readback error must be corrected so both parties share the same understanding." },
   { subject: "Phraseology", prompt: "Which transmission is the clearest way to issue a heading?", options: ["Turn a bit left", "Turn left heading two four zero", "Go roughly southwest"], correct_index: 1, explanation: "Use concise, unambiguous phraseology and state the three-digit heading." },
@@ -248,6 +272,26 @@ export const submitAtcExam = createServerFn({ method: "POST" })
       .update({ score, passed, submitted_at: new Date().toISOString() }).eq("id", attempt.id).eq("user_id", context.userId as string);
     if (updateError) throw new Error("Your ATC exam result could not be saved.");
 
+    let rankRoleAssigned = false;
+    if (passed) {
+      const { data: profile, error: profileError } = await supabaseAdmin
+        .from("profiles")
+        .select("discord_id, atc_rank")
+        .eq("id", context.userId as string)
+        .maybeSingle();
+      if (profileError) throw new Error("Your ATC rank could not be updated.");
+      if (profile?.atc_rank == null) {
+        const { error: rankError } = await supabaseAdmin.from("profiles")
+          .update({ atc_rank: "S1" })
+          .eq("id", context.userId as string)
+          .is("atc_rank", null);
+        if (rankError) throw new Error("You passed the ATC exam, but your S1 rank could not be saved.");
+      }
+      if (profile?.atc_rank == null || profile?.atc_rank === "S1") {
+        rankRoleAssigned = profile?.discord_id ? await assignS1DiscordRole(profile.discord_id) : false;
+      }
+    }
+
     const bounds = amsterdamDayBounds();
     const { count: attemptsToday, error: countError } = await supabaseAdmin.from("exam_attempts")
       .select("id", { count: "exact", head: true })
@@ -256,5 +300,5 @@ export const submitAtcExam = createServerFn({ method: "POST" })
       .gte("started_at", bounds.start)
       .lt("started_at", bounds.end);
     if (countError) throw new Error("Your remaining ATC exam attempts could not be checked.");
-    return { correct, total: 30, score, passed, review, attemptsRemainingToday: Math.max(0, DAILY_ATC_ATTEMPT_LIMIT - (attemptsToday ?? 0)) };
+    return { correct, total: 30, score, passed, rankRoleAssigned, review, attemptsRemainingToday: Math.max(0, DAILY_ATC_ATTEMPT_LIMIT - (attemptsToday ?? 0)) };
   });
