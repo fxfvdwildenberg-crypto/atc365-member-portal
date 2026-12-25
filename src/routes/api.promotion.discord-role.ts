@@ -62,6 +62,16 @@ export const Route = createFileRoute("/api/promotion/discord-role")({
         try {
           const baseUrl = `https://discord.com/api/v10/guilds/${guildId}/members/${profile.discord_id}/roles`;
           const headers = { Authorization: `Bot ${botToken}` };
+          // Every ATC keeps S1 permanently, including members promoted to higher ranks.
+          const baseRoleResponse = await fetch(`${baseUrl}/${rankRoles.S1}`, {
+            method: "PUT", headers, cache: "no-store",
+          });
+          if (!baseRoleResponse.ok) {
+            const detail = await baseRoleResponse.text();
+            console.error("[promotion role sync] Discord rejected permanent S1 role:", baseRoleResponse.status, detail);
+            return Response.json({ error: "Discord could not assign the permanent S1 base role. Check the bot's Manage Roles permission and role hierarchy." }, { status: 502 });
+          }
+
           const addResponse = await fetch(`${baseUrl}/${targetRole}`, {
             method: "PUT", headers, cache: "no-store",
           });
@@ -72,7 +82,7 @@ export const Route = createFileRoute("/api/promotion/discord-role")({
           }
 
           for (const [rank, roleId] of Object.entries(rankRoles)) {
-            if (roleId === targetRole) continue;
+            if (rank === "S1" || roleId === targetRole) continue;
             const removeResponse = await fetch(`${baseUrl}/${roleId}`, {
               method: "DELETE", headers, cache: "no-store",
             });
