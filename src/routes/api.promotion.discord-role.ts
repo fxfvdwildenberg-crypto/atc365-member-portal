@@ -41,7 +41,7 @@ export const Route = createFileRoute("/api/promotion/discord-role")({
         if (!requestId || !/^[0-9a-f-]{36}$/i.test(requestId)) return Response.json({ error: "Invalid promotion request ID." }, { status: 400 });
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        const { data: promotion, error: promotionError } = await supabaseAdmin
+        const { data: promotion, error: promotionError } = await (supabaseAdmin as any)
           .from("promotion_requests").select("id,status,target_rank,applicant_id")
           .eq("id", requestId).maybeSingle();
         if (promotionError || !promotion) return Response.json({ error: "Promotion request not found." }, { status: 404 });
