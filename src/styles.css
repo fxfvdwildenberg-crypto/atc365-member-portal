@@ -1007,3 +1007,13 @@
 @media(max-width:900px){.flight-planner-page .flight-workspace{grid-template-columns:minmax(0,1fr) 260px!important}}
 @media(max-width:720px){.flight-planner-page .flight-workspace{grid-template-columns:1fr!important}.flight-planner-page .flight-side-column{grid-row:auto!important}}
 @media(max-width:480px){.flight-planner-page .flight-panel{padding:12px!important}}
+
+/* Enroute chart layout: flight details on the left, chart on the right. */
+.flight-planner-page .flight-workspace { grid-template-columns: minmax(420px, 0.95fr) minmax(460px, 1.05fr) !important; gap: 18px !important; }
+.flight-planner-page .flight-side-column { position: sticky; top: 82px; }
+.flight-planner-page .flight-chart-panel { padding: 14px; overflow: hidden; }
+.flight-planner-page .flight-chart-open { display: block; margin-top: 12px; border: 1px solid var(--border); border-radius: 5px; background: #f5f5f5; overflow: auto; max-height: min(76vh, 980px); text-align: center; }
+.flight-planner-page .flight-chart-open img { display: block; width: 100%; height: auto; object-fit: contain; }
+.flight-planner-page .flight-chart-caption { margin: 9px 2px 0; color: var(--muted-foreground); font-size: .68rem; }
+@media (max-width: 1050px) { .flight-planner-page .flight-workspace { grid-template-columns: minmax(0, 1fr) minmax(340px, .9fr) !important; } }
+@media (max-width: 760px) { .flight-planner-page .flight-workspace { grid-template-columns: minmax(0, 1fr) !important; } .flight-planner-page .flight-side-column { position: static; grid-row: auto; } .flight-planner-page .flight-chart-open { max-height: 70vh; } }
