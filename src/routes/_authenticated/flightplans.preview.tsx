@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Printer, Pencil } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -23,108 +23,67 @@ function FlightPlanPreview() {
   const [notice, setNotice] = useState("");
   const route = useMemo(() => plan ? [plan.sid, plan.route, plan.star].filter(Boolean).join(" ").replace(/\s+/g, " ").trim() : "", [plan]);
 
+  const [loading, setLoading] = useState(true);
+
   useEffect(() => {
     let active = true;
     async function loadPlan() {
-      const params = new URLSearchParams(window.location.search);
-      const id = params.get("id");
-      let cached: Plan | null = null;
+      const id = new URLSearchParams(window.location.search).get("id");
       try {
-        const raw = sessionStorage.getItem(PREVIEW_KEY);
-        if (raw) cached = JSON.parse(raw) as Plan;
-      } catch { /* Ignore an invalid cached copy and try the database. */ }
-
-      if (id) {
-        const { data: auth } = await supabase.auth.getUser();
-        if (auth.user) {
+        if (id) {
+          const { data: auth, error: authError } = await supabase.auth.getUser();
+          if (authError || !auth.user) throw new Error("Your session expired. Sign in again to open this flight plan.");
           const { data, error } = await (supabase as any).from("flightplans")
             .select("id, airline, flight_number, departure, arrival, alternate, aircraft, flight_date, departure_time, flight_rules, route, plan_data, created_at")
-            .eq("id", id)
-            .eq("user_id", auth.user.id)
-            .maybeSingle();
+            .eq("id", id).eq("user_id", auth.user.id).maybeSingle();
+          if (error) throw new Error("Could not load this flight from Supabase: " + error.message);
+          if (!data) throw new Error("This saved flight could not be found in your account.");
+          const stored = (data.plan_data || {}) as Partial<Plan>;
+          const restored = {
+            ...stored, id: data.id,
+            airline: stored.airline ?? data.airline ?? "",
+            number: stored.number ?? data.flight_number ?? "",
+            departure: stored.departure ?? data.departure ?? "",
+            arrival: stored.arrival ?? data.arrival ?? "",
+            alternate: stored.alternate ?? data.alternate ?? "",
+            aircraft: stored.aircraft ?? data.aircraft ?? "",
+            date: stored.date ?? data.flight_date ?? "",
+            time: stored.time ?? data.departure_time ?? "",
+            rules: stored.rules ?? data.flight_rules ?? "IFR",
+            sid: stored.sid ?? "", route: stored.route ?? data.route ?? "",
+            star: stored.star ?? "", extra: stored.extra ?? {},
+            savedAt: stored.savedAt ?? data.created_at ?? "",
+          } as Plan;
           if (!active) return;
-          if (!error && data) {
-            const stored = (data.plan_data || {}) as Partial<Plan>;
-            const fallbackRoute = String(data.route || "");
-            const restored = {
-              ...stored,
-              id: data.id,
-              airline: stored.airline ?? data.airline ?? "",
-              number: stored.number ?? data.flight_number ?? "",
-              departure: stored.departure ?? data.departure ?? "",
-              arrival: stored.arrival ?? data.arrival ?? "",
-              alternate: stored.alternate ?? data.alternate ?? "",
-              aircraft: stored.aircraft ?? data.aircraft ?? "",
-              date: stored.date ?? data.flight_date ?? "",
-              time: stored.time ?? data.departure_time ?? "",
-              rules: stored.rules ?? data.flight_rules ?? "IFR",
-              sid: stored.sid ?? "",
-              route: stored.route ?? fallbackRoute,
-              star: stored.star ?? "",
-              extra: stored.extra ?? {},
-              savedAt: stored.savedAt ?? data.created_at ?? "",
-            } as Plan;
-            sessionStorage.setItem(PREVIEW_KEY, JSON.stringify(restored));
-            setPlan(restored);
-            return;
-          }
+          sessionStorage.setItem(PREVIEW_KEY, JSON.stringify(restored));
+          setPlan(restored);
+          return;
         }
+        const raw = sessionStorage.getItem(PREVIEW_KEY);
+        if (!raw) throw new Error("No flight plan was selected. Open a flight from My Flights.");
+        const cached = JSON.parse(raw) as Plan;
+        if (!active) return;
+        setPlan(cached);
+      } catch (error) {
+        if (!active) return;
+        setPlan(null);
+        setNotice(error instanceof Error ? error.message : "An unexpected error occurred while opening this flight.");
+      } finally {
+        if (active) setLoading(false);
       }
-      if (active && cached) setPlan(cached);
-      else if (active) setPlan(null);
     }
     void loadPlan();
     return () => { active = false; };
   }, []);
 
-  const autoSaveStarted = useRef(false);
-
-  useEffect(() => {
-    if (!plan || autoSaveStarted.current) return;
-    autoSaveStarted.current = true;
-
-    const savePlan = async () => {
-      setNotice("Saving to My Flights…");
-      try {
-        const { data: auth, error: authError } = await supabase.auth.getUser();
-        if (authError || !auth.user) {
-          setNotice("Could not save: please sign in again.");
-          return;
-        }
-
-        const { error } = await (supabase as any).from("flightplans").upsert({
-          id: plan.id,
-          user_id: auth.user.id,
-          airline: plan.airline || "",
-          flight_number: plan.number || "",
-          departure: plan.departure || "",
-          arrival: plan.arrival || "",
-          alternate: plan.alternate || "",
-          aircraft: plan.aircraft || "",
-          flight_date: plan.date || null,
-          departure_time: plan.time || "",
-          flight_rules: plan.rules || "IFR",
-          route: [plan.sid, plan.route, plan.star].filter(Boolean).join(" "),
-          plan_data: plan,
-          updated_at: new Date().toISOString(),
-        }, { onConflict: "id" });
-
-        if (error) {
-          setNotice("Could not save to My Flights: " + error.message);
-          return;
-        }
-        setNotice("Automatically saved to My Flights.");
-      } catch (error) {
-        setNotice("Could not save to My Flights: " + (error instanceof Error ? error.message : "Unknown error"));
-      }
-    };
-
-    void savePlan();
-  }, [plan]);
+  if (loading) return <main className="portal-main flight-planner-page flight-preview-page">
+    <button className="flight-secondary-button" onClick={() => navigate({ to: "/flightplans" })}><ArrowLeft size={16}/> Back to Flight Planning</button>
+    <section className="flight-panel"><h1>Opening flight plan…</h1><p>Loading saved flight details from ATC365.</p></section>
+  </main>;
 
   if (!plan) return <main className="portal-main flight-planner-page flight-preview-page">
     <button className="flight-secondary-button" onClick={() => navigate({ to: "/flightplans" })}><ArrowLeft size={16}/> Back to Flight Planning</button>
-    <section className="flight-panel"><h1>Flight plan not found</h1><p>Create a flight plan first to view its generated document.</p></section>
+    <section className="flight-panel"><h1>Could not open flight plan</h1><p>{notice || "No flight plan was selected."}</p></section>
   </main>;
 
   function editFlightPlan() {
