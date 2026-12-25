@@ -24,10 +24,57 @@ function FlightPlanPreview() {
   const route = useMemo(() => plan ? [plan.sid, plan.route, plan.star].filter(Boolean).join(" ").replace(/\s+/g, " ").trim() : "", [plan]);
 
   useEffect(() => {
-    try {
-      const raw = sessionStorage.getItem(PREVIEW_KEY);
-      if (raw) setPlan(JSON.parse(raw) as Plan);
-    } catch { setPlan(null); }
+    let active = true;
+    async function loadPlan() {
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get("id");
+      let cached: Plan | null = null;
+      try {
+        const raw = sessionStorage.getItem(PREVIEW_KEY);
+        if (raw) cached = JSON.parse(raw) as Plan;
+      } catch { /* Ignore an invalid cached copy and try the database. */ }
+
+      if (id) {
+        const { data: auth } = await supabase.auth.getUser();
+        if (auth.user) {
+          const { data, error } = await (supabase as any).from("flightplans")
+            .select("id, airline, flight_number, departure, arrival, alternate, aircraft, flight_date, departure_time, flight_rules, route, plan_data, created_at")
+            .eq("id", id)
+            .eq("user_id", auth.user.id)
+            .maybeSingle();
+          if (!active) return;
+          if (!error && data) {
+            const stored = (data.plan_data || {}) as Partial<Plan>;
+            const fallbackRoute = String(data.route || "");
+            const restored = {
+              ...stored,
+              id: data.id,
+              airline: stored.airline ?? data.airline ?? "",
+              number: stored.number ?? data.flight_number ?? "",
+              departure: stored.departure ?? data.departure ?? "",
+              arrival: stored.arrival ?? data.arrival ?? "",
+              alternate: stored.alternate ?? data.alternate ?? "",
+              aircraft: stored.aircraft ?? data.aircraft ?? "",
+              date: stored.date ?? data.flight_date ?? "",
+              time: stored.time ?? data.departure_time ?? "",
+              rules: stored.rules ?? data.flight_rules ?? "IFR",
+              sid: stored.sid ?? "",
+              route: stored.route ?? fallbackRoute,
+              star: stored.star ?? "",
+              extra: stored.extra ?? {},
+              savedAt: stored.savedAt ?? data.created_at ?? "",
+            } as Plan;
+            sessionStorage.setItem(PREVIEW_KEY, JSON.stringify(restored));
+            setPlan(restored);
+            return;
+          }
+        }
+      }
+      if (active && cached) setPlan(cached);
+      else if (active) setPlan(null);
+    }
+    void loadPlan();
+    return () => { active = false; };
   }, []);
 
   const autoSaveStarted = useRef(false);
