@@ -47,9 +47,10 @@ REVOKE UPDATE ON public.promotion_requests FROM authenticated;
 GRANT UPDATE (deleted_at) ON public.promotion_requests TO authenticated;
 
 DROP POLICY IF EXISTS "members can read own active promotion requests" ON public.promotion_requests;
-CREATE POLICY "members can read own active promotion requests"
+DROP POLICY IF EXISTS "members can read own promotion requests" ON public.promotion_requests;
+CREATE POLICY "members can read own promotion requests"
   ON public.promotion_requests FOR SELECT TO authenticated
-  USING (applicant_id = auth.uid() AND deleted_at IS NULL);
+  USING (applicant_id = auth.uid());
 
 DROP POLICY IF EXISTS "staff can read all promotion requests" ON public.promotion_requests;
 CREATE POLICY "staff can read all promotion requests"
