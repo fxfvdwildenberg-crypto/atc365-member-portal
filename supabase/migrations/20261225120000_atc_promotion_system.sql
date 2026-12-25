@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS public.promotion_requests (
   applicant_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
   target_rank text NOT NULL CHECK (target_rank IN ('S2','S3','C1','C2')),
   youtube_url text NOT NULL CHECK (
-    youtube_url ~* '^https?://(www\.)?(youtube\.com/watch\?v=|youtu\.be/)[A-Za-z0-9_-]{11}([&?][^[:space:]]*)?$'
+    youtube_url ~* '^https?://(www\.)?(youtube\.com/(watch\?v=|embed/|live/|shorts/)|youtu\.be/)[A-Za-z0-9_-]{11}([&?][^[:space:]]*)?$'
   ),
   status text NOT NULL DEFAULT 'in_review'
     CHECK (status IN ('in_review','accepted','denied')),
@@ -23,9 +23,16 @@ CREATE INDEX IF NOT EXISTS promotion_requests_applicant_submitted_idx
   ON public.promotion_requests (applicant_id, submitted_at DESC);
 CREATE INDEX IF NOT EXISTS promotion_requests_status_submitted_idx
   ON public.promotion_requests (status, submitted_at DESC);
+CREATE UNIQUE INDEX IF NOT EXISTS promotion_requests_one_open_per_member_idx
+  ON public.promotion_requests (applicant_id)
+  WHERE status = 'in_review' AND deleted_at IS NULL;
 
 ALTER TABLE public.promotion_requests ENABLE ROW LEVEL SECURITY;
-GRANT SELECT, INSERT, UPDATE ON public.promotion_requests TO authenticated;
+GRANT SELECT ON public.promotion_requests TO authenticated;
+REVOKE INSERT ON public.promotion_requests FROM authenticated;
+GRANT INSERT (applicant_id, target_rank, youtube_url) ON public.promotion_requests TO authenticated;
+REVOKE UPDATE ON public.promotion_requests FROM authenticated;
+GRANT UPDATE (deleted_at) ON public.promotion_requests TO authenticated;
 
 DROP POLICY IF EXISTS "members can read own active promotion requests" ON public.promotion_requests;
 CREATE POLICY "members can read own active promotion requests"
@@ -42,6 +49,8 @@ CREATE POLICY "members can submit promotion requests"
   ON public.promotion_requests FOR INSERT TO authenticated
   WITH CHECK (
     applicant_id = auth.uid()
+    AND target_rank = CASE (SELECT p.atc_rank FROM public.profiles p WHERE p.id = auth.uid())
+      WHEN 'S1' THEN 'S2' WHEN 'S2' THEN 'S3' WHEN 'S3' THEN 'C1' WHEN 'C1' THEN 'C2' ELSE NULL END
     AND status = 'in_review'
     AND reviewer_id IS NULL
     AND reviewed_at IS NULL
@@ -93,8 +102,8 @@ BEGIN
   FOR UPDATE;
 
   IF NOT FOUND THEN RAISE EXCEPTION 'Promotion request not found.'; END IF;
-  IF request_row.status <> 'in_review' THEN
-    RAISE EXCEPTION 'This request has already been reviewed.';
+  IF request_row.status <> 'in_review' OR request_row.deleted_at IS NOT NULL THEN
+    RAISE EXCEPTION 'This request is no longer available for review.';
   END IF;
 
   IF decision = 'accepted' THEN
