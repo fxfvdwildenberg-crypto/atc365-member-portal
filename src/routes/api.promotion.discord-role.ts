@@ -60,25 +60,27 @@ export const Route = createFileRoute("/api/promotion/discord-role")({
         if (!targetRole) return Response.json({ error: "The accepted rank has no configured Discord role." }, { status: 500 });
 
         try {
-          const discordUrl = `https://discord.com/api/v10/guilds/${guildId}/members/${profile.discord_id}`;
-          const headers = { Authorization: `Bot ${botToken}`, "Content-Type": "application/json" };
-          const memberResponse = await fetch(discordUrl, { headers, cache: "no-store" });
-          if (!memberResponse.ok) {
-            const detail = await memberResponse.text();
-            console.error("[promotion role sync] Could not read guild member:", memberResponse.status, detail);
-            return Response.json({ error: "Could not find this Discord member in the ATC365 server. Check that their Discord account is linked." }, { status: 502 });
-          }
-          const member = await memberResponse.json() as { roles?: string[] };
-          const allRankRoles = new Set(Object.values(rankRoles));
-          const retainedRoles = (member.roles ?? []).filter((role) => !allRankRoles.has(role));
-          const desiredRoles = [...retainedRoles, targetRole];
-          const updateResponse = await fetch(discordUrl, {
-            method: "PATCH", headers, body: JSON.stringify({ roles: desiredRoles }), cache: "no-store",
+          const baseUrl = `https://discord.com/api/v10/guilds/${guildId}/members/${profile.discord_id}/roles`;
+          const headers = { Authorization: `Bot ${botToken}` };
+          const addResponse = await fetch(`${baseUrl}/${targetRole}`, {
+            method: "PUT", headers, cache: "no-store",
           });
-          if (!updateResponse.ok) {
-            const detail = await updateResponse.text();
-            console.error("[promotion role sync] Discord rejected role update:", updateResponse.status, detail);
-            return Response.json({ error: "Discord rejected the role update. Check that the bot has Manage Roles and is above all ATC rank roles." }, { status: 502 });
+          if (!addResponse.ok) {
+            const detail = await addResponse.text();
+            console.error("[promotion role sync] Discord rejected target role:", addResponse.status, detail);
+            return Response.json({ error: "Discord could not assign the new rank. Check the bot's Manage Roles permission and role hierarchy." }, { status: 502 });
+          }
+
+          for (const [rank, roleId] of Object.entries(rankRoles)) {
+            if (roleId === targetRole) continue;
+            const removeResponse = await fetch(`${baseUrl}/${roleId}`, {
+              method: "DELETE", headers, cache: "no-store",
+            });
+            if (!removeResponse.ok) {
+              const detail = await removeResponse.text();
+              console.error("[promotion role sync] Discord could not remove old rank role:", rank, removeResponse.status, detail);
+              return Response.json({ error: "The new rank was assigned, but Discord could not remove an older ATC rank role. Check the bot's Manage Roles permission and role hierarchy, then retry." }, { status: 502 });
+            }
           }
           return Response.json({ success: true, rank: promotion.target_rank, discord_username: profile.discord_username });
         } catch (error) {
