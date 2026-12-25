@@ -35,7 +35,7 @@ function FlightPlans() {
   }, [saved]);
   const routeText = useMemo(() => [plan.sid, plan.route, plan.star].filter(Boolean).join(" ").replace(/\s+/g, " ").trim(), [plan.sid, plan.route, plan.star]);
   function set<K extends keyof Plan>(key: K, value: Plan[K]) { setPlan(p => ({ ...p, [key]: value })); setNotice(""); }
-  function setExtra(key: string, value: string) { setPlan(p => ({ ...p, extra: { ...(p.extra || {}), [key]: value } })); setGenerated(false); setNotice(""); }
+  function setExtra(key: string, value: string) { setPlan(p => ({ ...p, extra: { ...(p.extra || {}), [key]: value } })); setNotice(""); }
   function generate() {
     const dep = plan.departure.trim().toUpperCase(), arr = plan.arrival.trim().toUpperCase();
     if (!/^[A-Z]{4}$/.test(dep) || !/^[A-Z]{4}$/.test(arr)) { setNotice("Enter valid four-letter ICAO codes for departure and arrival."); return; }
