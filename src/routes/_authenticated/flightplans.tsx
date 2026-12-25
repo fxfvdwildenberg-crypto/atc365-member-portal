@@ -82,7 +82,7 @@ function FlightPlans() {
         <section className="flight-panel">
           <PanelHeading icon={<Plane size={17}/>} title="Aircraft Information" subtitle="Select your aircraft and enter its registration." number="02"/>
           <div className="flight-form-grid">
-            <div className="flight-field"><label>Aircraft type</label><select value={plan.aircraft} onChange={e=>set("aircraft",e.target.value)}>{[["A320","A320 — Airbus A320"],["A20N","A20N — Airbus A320neo"],["A321","A321 — Airbus A321"],["A332","A332 — Airbus A330-200"],["A359","A359 — Airbus A350-900"],["B738","B738 — Boeing 737-800"],["B38M","B38M — Boeing 737 MAX 8"],["B77W","B77W — Boeing 777-300ER"],["B789","B789 — Boeing 787-9"],["E190","E190 — Embraer E190"],["C172","C172 — Cessna 172"],["OTHER","Other / custom"]].map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></div>
+            <Field label="Aircraft type" hint="Enter the aircraft ICAO designator manually" value={plan.aircraft} placeholder="A320" onChange={v=>set("aircraft",v.toUpperCase())}/>
             <Field label="Registration" hint="Optional" value={plan.registration} placeholder="PH-AOA" onChange={v=>set("registration",v.toUpperCase())}/>
           </div>
         </section>
