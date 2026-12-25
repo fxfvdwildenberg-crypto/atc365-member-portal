@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDownUp, Bookmark, Clock3, FileText, Plane, Plus, RotateCcw, RotateCw, Route as RouteIcon, Trash2, ZoomIn, ZoomOut, Maximize2 } from "lucide-react";
 import { ATC24_MAP_DATA } from "../../lib/atc24-map-data";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/flightplans")({
   head: () => ({ meta: [{ title: "Flight Planning | ATC365" }, { name: "description", content: "Create and manage ATC365 simulation flight plans." }] }),
@@ -28,11 +29,21 @@ function FlightPlans() {
   const [notice, setNotice] = useState("");
   const navigate = useNavigate();
   useEffect(() => {
-    try { const raw = localStorage.getItem(KEY); if (raw) setSaved(JSON.parse(raw) as Plan[]); } catch { setSaved([]); }
+    let active = true;
+    async function loadSavedPlans() {
+      const { data: auth } = await supabase.auth.getUser();
+      if (!auth.user) { if (active) setSaved([]); return; }
+      const { data, error } = await (supabase as any).from("flightplans")
+        .select("plan_data, created_at")
+        .eq("user_id", auth.user.id)
+        .order("created_at", { ascending: false });
+      if (!active) return;
+      if (error) { setNotice("Could not load your flightplans from the database."); return; }
+      setSaved((data ?? []).map((row: any) => ({ ...row.plan_data, savedAt: row.plan_data?.savedAt || row.created_at })) as Plan[]);
+    }
+    void loadSavedPlans();
+    return () => { active = false; };
   }, []);
-  useEffect(() => {
-    try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch { setNotice("Could not save plans in this browser."); }
-  }, [saved]);
   const routeText = useMemo(() => [plan.sid, plan.route, plan.star].filter(Boolean).join(" ").replace(/\s+/g, " ").trim(), [plan.sid, plan.route, plan.star]);
   function set<K extends keyof Plan>(key: K, value: Plan[K]) { setPlan(p => ({ ...p, [key]: value })); setNotice(""); }
   function setExtra(key: string, value: string) { setPlan(p => ({ ...p, extra: { ...(p.extra || {}), [key]: value } })); setNotice(""); }
@@ -50,7 +61,14 @@ function FlightPlans() {
     window.location.assign("/flightplans/preview");
   }
   function load(item: Plan) { sessionStorage.setItem("atc365-flightplan-preview", JSON.stringify(item)); window.location.assign("/flightplans/preview"); }
-  function remove(id: string) { setSaved(items => items.filter(x => x.id !== id)); setNotice("Flight plan removed from this device."); }
+  async function remove(id: string) {
+    const { data: auth } = await supabase.auth.getUser();
+    if (!auth.user) { setNotice("Please sign in to delete this flight plan."); return; }
+    const { error } = await (supabase as any).from("flightplans").delete().eq("id", id).eq("user_id", auth.user.id);
+    if (error) { setNotice("Could not delete this flight plan."); return; }
+    setSaved(items => items.filter(x => x.id !== id));
+    setNotice("Flight plan deleted.");
+  }
   function newFlight() { setPlan(freshPlan()); setNotice(""); setTab("new"); }
 
   return <main className="portal-main flight-planner-page">
