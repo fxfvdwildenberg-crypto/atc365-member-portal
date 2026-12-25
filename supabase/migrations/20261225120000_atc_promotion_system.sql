@@ -1,7 +1,19 @@
 -- ATC365 promotion requests with staff-only review and retained deletion history.
 ALTER TABLE public.profiles
-  ADD COLUMN IF NOT EXISTS atc_rank text NOT NULL DEFAULT 'S1'
+  ADD COLUMN IF NOT EXISTS atc_rank text DEFAULT 'S1'
   CHECK (atc_rank IN ('S1','S2','S3','C1','C2'));
+
+-- S1 is earned by passing the ATC exam, not automatically assigned to every account.
+UPDATE public.profiles p
+SET atc_rank = NULL
+WHERE p.atc_rank = 'S1'
+  AND NOT EXISTS (
+    SELECT 1 FROM public.exam_attempts ea
+    WHERE ea.user_id = p.id AND ea.exam_type = 'atc'
+      AND ea.passed = true AND ea.submitted_at IS NOT NULL
+  );
+ALTER TABLE public.profiles ALTER COLUMN atc_rank DROP DEFAULT;
+ALTER TABLE public.profiles ALTER COLUMN atc_rank DROP NOT NULL;
 
 CREATE TABLE IF NOT EXISTS public.promotion_requests (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -115,7 +127,7 @@ BEGIN
       INTO current_order
     FROM public.profiles WHERE id = request_row.applicant_id FOR UPDATE;
 
-    IF target_order <> current_order + 1 THEN
+    IF current_order IS NULL OR target_order IS DISTINCT FROM current_order + 1 THEN
       RAISE EXCEPTION 'The applicant must hold the previous rank before this promotion can be accepted.';
     END IF;
 
