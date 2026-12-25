@@ -29,15 +29,33 @@ function FlightPlanPreview() {
     let active = true;
     async function loadPlan() {
       const id = new URLSearchParams(window.location.search).get("id");
+      let cached: Plan | null = null;
+      try {
+        const raw = sessionStorage.getItem(PREVIEW_KEY);
+        if (raw) cached = JSON.parse(raw) as Plan;
+      } catch {
+        sessionStorage.removeItem(PREVIEW_KEY);
+      }
+
+      // A freshly generated plan is already in this tab. Render it immediately
+      // while the database copy is fetched in the background.
+      if (id && cached?.id === id && active) {
+        setPlan(cached);
+        setLoading(false);
+      }
+
       try {
         if (id) {
-          const { data: auth, error: authError } = await supabase.auth.getUser();
-          if (authError || !auth.user) throw new Error("Your session expired. Sign in again to open this flight plan.");
+          // RLS already limits this query to the signed-in user's own rows.
+          // Avoid a separate auth.getUser() round-trip before fetching the plan.
           const { data, error } = await (supabase as any).from("flightplans")
             .select("id, airline, flight_number, departure, arrival, alternate, aircraft, flight_date, departure_time, flight_rules, route, plan_data, created_at")
-            .eq("id", id).eq("user_id", auth.user.id).maybeSingle();
+            .eq("id", id).maybeSingle();
           if (error) throw new Error("Could not load this flight from Supabase: " + error.message);
-          if (!data) throw new Error("This saved flight could not be found in your account.");
+          if (!data) {
+            if (cached?.id === id) return;
+            throw new Error("This saved flight could not be found in your account.");
+          }
           const stored = (data.plan_data || {}) as Partial<Plan>;
           const restored = {
             ...stored, id: data.id,
@@ -59,15 +77,18 @@ function FlightPlanPreview() {
           setPlan(restored);
           return;
         }
-        const raw = sessionStorage.getItem(PREVIEW_KEY);
-        if (!raw) throw new Error("No flight plan was selected. Open a flight from My Flights.");
-        const cached = JSON.parse(raw) as Plan;
+        if (!cached) throw new Error("No flight plan was selected. Open a flight from My Flights.");
         if (!active) return;
         setPlan(cached);
       } catch (error) {
         if (!active) return;
-        setPlan(null);
-        setNotice(error instanceof Error ? error.message : "An unexpected error occurred while opening this flight.");
+        if (id && cached?.id === id) {
+          setPlan(cached);
+          setNotice("Showing the saved copy from this tab. The database copy could not be refreshed.");
+        } else {
+          setPlan(null);
+          setNotice(error instanceof Error ? error.message : "An unexpected error occurred while opening this flight.");
+        }
       } finally {
         if (active) setLoading(false);
       }
