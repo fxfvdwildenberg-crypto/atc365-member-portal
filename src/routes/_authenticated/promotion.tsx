@@ -47,7 +47,7 @@ function PromotionPage() {
   const [showHistory, setShowHistory] = useState(false);
 
   const nextRank = ranks[ranks.indexOf(rank) + 1] as Exclude<Rank, "S1"> | undefined;
-  const eligibleTargets = useMemo(() => ranks.slice(ranks.indexOf(rank) + 1) as Exclude<Rank, "S1">[], [rank]);
+  const eligibleTargets = useMemo(() => nextRank ? [nextRank] : [], [nextRank]);
 
   async function load() {
     const { data: auth } = await supabase.auth.getUser();
