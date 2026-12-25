@@ -60,7 +60,7 @@ function PromotionPage() {
     ]);
     const currentRank = (profile?.atc_rank ?? "S1") as Rank;
     setRank(currentRank);
-    setTargetRank((currentRank ? ranks[ranks.indexOf(currentRank) + 1] : "S2") as Exclude<Rank, "S1"> ?? "C2");
+    setTargetRank((currentRank ? ranks[ranks.indexOf(currentRank) + 1] ?? "C2" : "S2") as Exclude<Rank, "S1">);
     setIsStaff(Boolean(staff));
     setOwnRequests((mine ?? []) as PromotionRequest[]);
     if (staff) {
