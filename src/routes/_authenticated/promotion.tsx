@@ -21,7 +21,7 @@ type PromotionRequest = {
 
 const ranks: Rank[] = ["S1", "S2", "S3", "C1", "C2"];
 const rankLabel: Record<Rank, string> = { S1: "S1 — Student Controller", S2: "S2 — Controller", S3: "S3 — Senior Controller", C1: "C1 — Supervisor", C2: "C2 — Senior Supervisor" };
-const youtubePattern = /^https?:\/\/(www\.)?(youtube\.com\/watch\?v=|youtu\.be\/)[A-Za-z0-9_-]{11}([&?][^\s]*)?$/i;
+const youtubePattern = /^https?:\/\/(www\.)?(youtube\.com\/(watch\?v=|embed\/|live\/|shorts\/)|youtu\.be\/)[A-Za-z0-9_-]{11}([&?][^\s]*)?$/i;
 
 export const Route = createFileRoute("/_authenticated/promotion")({
   beforeLoad: async () => {
@@ -79,12 +79,18 @@ function PromotionPage() {
     if (!youtubePattern.test(video.trim())) { setMessage("Enter a valid YouTube video URL."); return; }
     if (!confirmed) { setMessage("Please confirm that your video is at least 30 minutes long and shows your ATC365 controlling session."); return; }
     setBusy(true); setMessage("");
-    const { error } = await (supabase as any).from("promotion_requests").insert({
-      applicant_id: userId, target_rank: targetRank, youtube_url: video.trim(),
+    const { data: sessionData } = await supabase.auth.getSession();
+    const accessToken = sessionData.session?.access_token;
+    if (!accessToken) { setBusy(false); setMessage("Your session expired. Please sign in again."); return; }
+    const response = await fetch("/api/promotion/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + accessToken },
+      body: JSON.stringify({ target_rank: targetRank, youtube_url: video.trim() }),
     });
+    const result = await response.json().catch(() => ({})) as { error?: string };
     setBusy(false);
-    if (error) { setMessage(error.message); return; }
-    setVideo(""); setConfirmed(false); setMessage("Your promotion request has been sent for staff review.");
+    if (!response.ok) { setMessage(result.error ?? "Could not submit your request."); return; }
+    setVideo(""); setConfirmed(false); setMessage("Your 30+ minute video was verified. Your promotion request has been sent for staff review.");
     await load();
   }
 
@@ -104,9 +110,47 @@ function PromotionPage() {
     const { error } = await (supabase as any).rpc("review_promotion_request", {
       request_id: request.id, decision, reason,
     });
+    if (error) {
+      setBusy(false);
+      setMessage(error.message);
+      return;
+    }
+    if (decision === "accepted") {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const accessToken = sessionData.session?.access_token;
+      if (accessToken) {
+        const sync = await fetch("/api/promotion/discord-role", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: "Bearer " + accessToken },
+          body: JSON.stringify({ request_id: request.id }),
+        });
+        const syncResult = await sync.json().catch(() => ({})) as { error?: string };
+        if (!sync.ok) {
+          setMessage("Promotion accepted and website rank updated, but Discord role sync failed: " + (syncResult.error ?? "Unknown error"));
+          setBusy(false);
+          await load();
+          return;
+        }
+      }
+    }
     setBusy(false);
-    setMessage(error ? error.message : `Request ${decision}.`);
+    setMessage(decision === "accepted" ? "Promotion accepted. Website rank and Discord role updated." : "Request denied. The applicant can see your reason.");
     await load();
+  }
+
+  async function syncRole(request: PromotionRequest) {
+    setBusy(true); setMessage("");
+    const { data: sessionData } = await supabase.auth.getSession();
+    const accessToken = sessionData.session?.access_token;
+    if (!accessToken) { setBusy(false); setMessage("Your session expired. Please sign in again."); return; }
+    const response = await fetch("/api/promotion/discord-role", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + accessToken },
+      body: JSON.stringify({ request_id: request.id }),
+    });
+    const result = await response.json().catch(() => ({})) as { error?: string };
+    setBusy(false);
+    setMessage(response.ok ? "Discord role " + request.target_rank + " synchronized." : (result.error ?? "Discord role sync failed."));
   }
 
   const visibleStaffRequests = staffRequests.filter((request) => showHistory || !request.deleted_at);
@@ -165,6 +209,7 @@ function PromotionPage() {
             <p className="account-muted mt-2 text-xs">Submitted: {new Date(request.submitted_at).toLocaleString()}</p>
             {request.deleted_at && <p className="mt-2 text-xs text-amber-300">Withdrawn by applicant: {new Date(request.deleted_at).toLocaleString()}</p>}
             {request.reviewed_at && <p className="mt-2 text-sm"><strong>Review reason:</strong> {request.review_reason}<span className="account-muted block text-xs">Reviewed {new Date(request.reviewed_at).toLocaleString()}</span></p>}
+            {request.status === "accepted" && !request.deleted_at && <div className="mt-3"><Button type="button" variant="outline" disabled={busy} onClick={() => void syncRole(request)}>Retry Discord role sync</Button></div>}
             {request.status === "in_review" && !request.deleted_at && <div className="mt-4 space-y-2">
               <label className="account-field"><span>Decision reason (required)</span><textarea className="w-full rounded-md border bg-background px-3 py-2" rows={3} minLength={5} placeholder="Explain why this request is accepted or denied…" value={reviewReasons[request.id] ?? ""} onChange={(e) => setReviewReasons((current) => ({ ...current, [request.id]: e.target.value }))} /></label>
               <div className="flex flex-wrap gap-2"><Button type="button" disabled={busy} onClick={() => void review(request, "accepted")}>Accept promotion</Button><Button type="button" variant="destructive" disabled={busy} onClick={() => void review(request, "denied")}>Deny request</Button></div>
