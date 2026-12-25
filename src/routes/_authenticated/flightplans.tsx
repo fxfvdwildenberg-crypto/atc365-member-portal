@@ -100,6 +100,7 @@ function FlightPlans() {
       }
       setSaved((data ?? []).map((row: any) => ({
         ...row.plan_data,
+        id: row.plan_data?.id || row.id,
         savedAt: row.plan_data?.savedAt || row.created_at,
       })) as Plan[]);
     }
