@@ -21,7 +21,7 @@ function FlightPlanPreview() {
   const navigate = useNavigate();
   const [plan, setPlan] = useState<Plan | null>(null);
   const [notice, setNotice] = useState("");
-  const route = useMemo(() => plan ? [plan.sid, plan.route, plan.star].filter(Boolean).join(" ").replace(/\\s+/g, " ").trim() : "", [plan]);
+  const route = useMemo(() => plan ? [plan.sid, plan.route, plan.star].filter(Boolean).join(" ").replace(/\s+/g, " ").trim() : "", [plan]);
 
   useEffect(() => {
     try {
@@ -87,7 +87,7 @@ function FlightPlanPreview() {
     "",
     "================================================================",
     "ATC365 FLIGHT SIMULATION — NOT VALID FOR REAL-WORLD FLIGHT OPERATIONS",
-  ].join("\\n");
+  ].join("\n");
 
   return <main className="portal-main flight-planner-page flight-preview-page">
     <div className="flight-preview-actions">
