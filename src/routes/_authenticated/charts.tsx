@@ -25,12 +25,6 @@ function ChartsPage(){
  const clear=()=>{setAirport("all");setIcao("");setCategory("all");setQuery("");};const hasFilters=airport!=="all"||!!icao||category!=="all"||!!query;
  return <main className="portal-main elibrary-main">
   <section className="elibrary-heading"><h1>Charts</h1><p>Browse airport charts by airport, ICAO code and chart type.</p><p className="elibrary-status">{airports.length} airports · {rows.length} charts</p></section>
-  <section className="space-y-3" aria-labelledby="enroute-heading">
-   <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 id="enroute-heading" className="text-lg font-semibold">ENROUTE · PTFS World Map</h2><p className="text-sm text-muted-foreground">AeroNav enroute chart. Pan and zoom inside the chart.</p></div><a className="elibrary-download" href="https://aeronav.space/app" target="_blank" rel="noreferrer">Open full chart</a></div>
-   <div className="overflow-hidden rounded-xl border border-border bg-card" style={{height:"min(78vh, 820px)",minHeight:"420px"}}>
-    <iframe title="AeroNav PTFS Enroute Chart" src="https://aeronav.space/app" loading="lazy" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen className="h-full w-full border-0" />
-   </div>
-  </section>
   <section className="elibrary-search space-y-3" aria-label="Chart filters">
    <Input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search charts…" aria-label="Search charts"/>
    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
