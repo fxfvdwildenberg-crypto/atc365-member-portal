@@ -11,7 +11,7 @@ const discordComponentEmbed = {
         items: [
           {
             media: {
-              url: "https://atc365.vercel.app/1_20261220_154729_0000.png",
+              url: "https://atc365.vercel.app/Screenshot_2026-09-24_144533.png",
             },
           },
         ],
@@ -22,16 +22,11 @@ const discordComponentEmbed = {
           "**ATC365** is a realistic ATC server in PTFS that has studied ICAO to give you the most realistic ATC experience",
       },
       {
-        type: 14,
-        divider: true,
-        spacing: 1,
-      },
-      {
         type: 12,
         items: [
           {
             media: {
-              url: "https://atc365.vercel.app/2_20261220_154729_0001.png",
+              url: "https://atc365.vercel.app/20261221_103737_0000.png",
             },
           },
         ],
@@ -58,7 +53,7 @@ const discordComponentEmbed = {
         items: [
           {
             media: {
-              url: "https://api.dweeb.faizo.net/api/avatar/78264faac039a6384262c38a6076dcbc5b36649b75f893a37ae21aeee3fee950.png",
+              url: "https://atc365.vercel.app/20261220_112117_0000.png",
             },
           },
         ],
