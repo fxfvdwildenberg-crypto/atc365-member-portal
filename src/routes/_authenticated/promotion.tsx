@@ -56,7 +56,7 @@ function PromotionPage() {
     const [{ data: profile }, { data: staff }, { data: mine }] = await Promise.all([
       (supabase as any).from("profiles").select("atc_rank").eq("id", auth.user.id).maybeSingle(),
       (supabase as any).rpc("has_staff_access"),
-      (supabase as any).from("promotion_requests").select("*").eq("applicant_id", auth.user.id).is("deleted_at", null).order("submitted_at", { ascending: false }),
+      (supabase as any).from("promotion_requests").select("*").eq("applicant_id", auth.user.id).order("submitted_at", { ascending: false }),
     ]);
     const currentRank = (profile?.atc_rank ?? null) as Rank | null;
     setRank(currentRank);
@@ -193,7 +193,7 @@ function PromotionPage() {
             <p className="account-muted mt-1 text-xs">Submitted {new Date(request.submitted_at).toLocaleString()}</p>
             <a className="account-inline-link mt-2 inline-block" href={request.youtube_url} target="_blank" rel="noreferrer">Open submitted video ↗</a>
             {request.reviewed_at && <p className="mt-3 text-sm"><strong>Staff decision reason:</strong> {request.review_reason}</p>}
-            {request.status === "in_review" && <div className="mt-3"><Button type="button" variant="outline" disabled={busy} onClick={() => void withdraw(request)}>Withdraw request</Button></div>}
+            {request.status === "in_review" && !request.deleted_at && <div className="mt-3"><Button type="button" variant="outline" disabled={busy} onClick={() => void withdraw(request)}>Withdraw request</Button></div>}
           </article>)}
           {ownRequests.length === 0 && <p className="account-muted">You have not submitted a promotion request yet.</p>}
         </div>
