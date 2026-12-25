@@ -197,7 +197,7 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRoutesByTo {
-  '/flightplans': typeof AuthenticatedFlightplansRouteWithChildren
+  '/flightplans': typeof AuthenticatedFlightplansRoute
   '/flightplans/preview': typeof AuthenticatedFlightplansPreviewRoute
   '/': typeof IndexRoute
   '/forgot-id': typeof ForgotIdRoute
@@ -238,7 +238,7 @@ export interface FileRoutesById {
   '/_authenticated/charts': typeof AuthenticatedChartsRoute
   '/_authenticated/elibrary': typeof AuthenticatedElibraryRoute
   '/_authenticated/exam': typeof AuthenticatedExamRoute
-  '/_authenticated/flightplans': typeof AuthenticatedFlightplansRouteWithChildren
+  '/_authenticated/flightplans': typeof AuthenticatedFlightplansRoute
   '/_authenticated/flightplans/preview': typeof AuthenticatedFlightplansPreviewRoute
   '/_authenticated/home': typeof AuthenticatedHomeRoute
   '/_authenticated/play': typeof AuthenticatedPlayRoute
@@ -455,10 +455,10 @@ declare module '@tanstack/react-router' {
     }
     '/_authenticated/flightplans/preview': {
       id: '/_authenticated/flightplans/preview'
-      path: '/preview'
+      path: '/flightplans/preview'
       fullPath: '/flightplans/preview'
       preLoaderRoute: typeof AuthenticatedFlightplansPreviewRouteImport
-      parentRoute: typeof AuthenticatedFlightplansRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/home': {
       id: '/_authenticated/home'
