@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Printer } from "lucide-react";
+import { ArrowLeft, Printer, Pencil } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/flightplans/preview")({
@@ -80,6 +80,11 @@ function FlightPlanPreview() {
     <section className="flight-panel"><h1>Flight plan not found</h1><p>Create a flight plan first to view its generated document.</p></section>
   </main>;
 
+  function editFlightPlan() {
+    sessionStorage.setItem("atc365-flightplan-edit", JSON.stringify(plan));
+    window.location.assign("/flightplans?edit=1");
+  }
+
   const flightId = [plan.airline, plan.number].filter(Boolean).join("") || "UNASSIGNED";
   const documentText = [
     "ATC365  |  FLIGHT PLAN",
@@ -118,8 +123,26 @@ function FlightPlanPreview() {
     "",
     "ADDITIONAL INFORMATION",
     `Passengers:           ${value(plan.passengers)}`,
+    `Cargo:                ${value(plan.cargo)}`,
     `Remarks:              ${value(plan.remarks)}`,
     `Dispatcher remarks:   ${value(plan.extra?.dispatcherRemarks)}`,
+    "",
+    "AIRCRAFT DETAILS AND SETTINGS",
+    `Taxi time:            ${value(plan.extra?.taxiTime)} minutes`,
+    `Taxi out / in:        ${value(plan.extra?.taxiOutIn)}`,
+    `Scheduled block:      ${value(plan.extra?.scheduledBlock)}`,
+    `Departure runway:     ${value(plan.extra?.departureRunway)}`,
+    `Arrival runway:       ${value(plan.extra?.arrivalRunway)}`,
+    `Altitude:             ${value(plan.extra?.altitude)}`,
+    `Number of alternates: ${value(plan.extra?.alternateCount)}`,
+    `Detailed navlog:      ${value(plan.extra?.detailedNavlog)}`,
+    `Include NOTAMs:       ${value(plan.extra?.includeNotams)}`,
+    `FIR NOTAMs:           ${value(plan.extra?.firNotams)}`,
+    "",
+    "CREW AND DISPATCH",
+    `Pilot ID:             ${value(plan.extra?.pilotId)}`,
+    `Captain:              ${value(plan.extra?.captain)}`,
+    `First officer:        ${value(plan.extra?.firstOfficer)}`,
     "",
     "================================================================",
     "ATC365 FLIGHT SIMULATION — NOT VALID FOR REAL-WORLD FLIGHT OPERATIONS",
@@ -129,6 +152,7 @@ function FlightPlanPreview() {
     <div className="flight-preview-actions">
       <button className="flight-secondary-button" onClick={() => navigate({ to: "/flightplans" })}><ArrowLeft size={16}/> Back to Flight Planning</button>
       <div>
+        <button className="flight-secondary-button" onClick={editFlightPlan}><Pencil size={16}/> Edit flight plan</button>
         <button className="flight-generate-button" onClick={() => window.print()}><Printer size={16}/> Print flight plan</button>
       </div>
     </div>
