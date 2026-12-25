@@ -43,7 +43,7 @@ function FlightPlans() {
     const previewPlan = { ...plan, departure: dep, arrival: arr, alternate: plan.alternate.toUpperCase(), airline: plan.airline.toUpperCase(), id: plan.id || (crypto.randomUUID?.() ?? String(Date.now())), savedAt: new Date().toISOString() };
     try { sessionStorage.setItem("atc365-flightplan-preview", JSON.stringify(previewPlan)); } catch { setNotice("Could not open the flight plan preview."); return; }
     setPlan(previewPlan);
-    navigate({ to: "/flightplans/preview" });
+    window.location.assign("/flightplans/preview");
   }
   function load(item: Plan) { sessionStorage.setItem("atc365-flightplan-preview", JSON.stringify(item)); navigate({ to: "/flightplans/preview" }); }
   function remove(id: string) { setSaved(items => items.filter(x => x.id !== id)); setNotice("Flight plan removed from this device."); }
@@ -118,7 +118,7 @@ function FlightPlans() {
 <summary><span>Text Entries</span></summary>
 <div className="flight-form-grid flight-advanced-grid"><ExtraField key="pilotId" label="Pilot ID" value={plan.extra?.["pilotId"] ?? ""} onChange={v=>setExtra("pilotId",v)} /><ExtraField key="captain" label="Captain name" value={plan.extra?.["captain"] ?? ""} onChange={v=>setExtra("captain",v)} /><ExtraField key="firstOfficer" label="First officer name (optional)" value={plan.extra?.["firstOfficer"] ?? ""} onChange={v=>setExtra("firstOfficer",v)} /><ExtraField key="dispatcherRemarks" label="Dispatcher remarks" value={plan.extra?.["dispatcherRemarks"] ?? "Separate remarks with new lines"} onChange={v=>setExtra("dispatcherRemarks",v)} /></div>
 </details>
-        <div className="flight-submit-row"><button className="flight-generate-button" onClick={generate}><FileText size={17}/> Generate Flight Plan <span>→</span></button></div>
+        <div className="flight-submit-row"><button type="button" className="flight-generate-button" onClick={generate}><FileText size={17}/> Generate Flight Plan <span>→</span></button></div>
       </div>
       <aside className="flight-side-column">
         <section className="flight-panel flight-chart-panel">
