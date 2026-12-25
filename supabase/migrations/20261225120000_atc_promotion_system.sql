@@ -42,7 +42,6 @@ CREATE UNIQUE INDEX IF NOT EXISTS promotion_requests_one_open_per_member_idx
 ALTER TABLE public.promotion_requests ENABLE ROW LEVEL SECURITY;
 GRANT SELECT ON public.promotion_requests TO authenticated;
 REVOKE INSERT ON public.promotion_requests FROM authenticated;
-GRANT INSERT (applicant_id, target_rank, youtube_url) ON public.promotion_requests TO authenticated;
 REVOKE UPDATE ON public.promotion_requests FROM authenticated;
 GRANT UPDATE (deleted_at) ON public.promotion_requests TO authenticated;
 
@@ -58,18 +57,6 @@ CREATE POLICY "staff can read all promotion requests"
   USING (public.has_staff_access());
 
 DROP POLICY IF EXISTS "members can submit promotion requests" ON public.promotion_requests;
-CREATE POLICY "members can submit promotion requests"
-  ON public.promotion_requests FOR INSERT TO authenticated
-  WITH CHECK (
-    applicant_id = auth.uid()
-    AND target_rank = CASE (SELECT p.atc_rank FROM public.profiles p WHERE p.id = auth.uid())
-      WHEN 'S1' THEN 'S2' WHEN 'S2' THEN 'S3' WHEN 'S3' THEN 'C1' WHEN 'C1' THEN 'C2' ELSE NULL END
-    AND status = 'in_review'
-    AND reviewer_id IS NULL
-    AND reviewed_at IS NULL
-    AND review_reason IS NULL
-    AND deleted_at IS NULL
-  );
 
 DROP POLICY IF EXISTS "members can withdraw pending promotion requests" ON public.promotion_requests;
 CREATE POLICY "members can withdraw pending promotion requests"
