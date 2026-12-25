@@ -32,6 +32,28 @@ function FlightPlans() {
     async function loadSavedPlans() {
       const { data: auth } = await supabase.auth.getUser();
       if (!auth.user) { if (active) setSaved([]); return; }
+      // Import plans saved by the previous browser-only version into the signed-in account.
+      try {
+        const legacyRaw = localStorage.getItem("atc365-flightplans-v1");
+        if (legacyRaw) {
+          const legacyPlans = JSON.parse(legacyRaw) as Plan[];
+          if (Array.isArray(legacyPlans) && legacyPlans.length) {
+            const rows = legacyPlans.map((item) => {
+              const id = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.id || "") ? item.id : crypto.randomUUID();
+              const migrated = { ...item, id };
+              return {
+                id, user_id: auth.user.id, airline: item.airline || "", flight_number: item.number || "",
+                departure: item.departure || "", arrival: item.arrival || "", alternate: item.alternate || "",
+                aircraft: item.aircraft || "", flight_date: item.date || null, departure_time: item.time || "",
+                flight_rules: item.rules || "IFR", route: [item.sid, item.route, item.star].filter(Boolean).join(" "),
+                plan_data: migrated,
+              };
+            });
+            const { error: importError } = await (supabase as any).from("flightplans").upsert(rows, { onConflict: "id" });
+            if (!importError) localStorage.removeItem("atc365-flightplans-v1");
+          }
+        }
+      } catch { /* Keep legacy browser data if it cannot be imported. */ }
       const { data, error } = await (supabase as any).from("flightplans")
         .select("plan_data, created_at")
         .eq("user_id", auth.user.id)
