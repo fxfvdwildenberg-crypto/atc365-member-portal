@@ -14,7 +14,6 @@ type Plan = { extra: Record<string, string>;
   date: string; time: string; aircraft: string; registration: string; rules: string; flightType: string;
   level: string; speed: string; sid: string; route: string; star: string; passengers: string; cargo: string; remarks: string; savedAt: string;
 };
-const KEY = "atc365-flightplans-v1";
 const freshPlan = (): Plan => ({
   id: "", airline: "", number: "", departure: "", arrival: "", alternate: "",
   date: new Date().toISOString().slice(0, 10), time: "12:00", aircraft: "A320", registration: "",
