@@ -58,7 +58,7 @@ function PromotionPage() {
       (supabase as any).rpc("has_staff_access"),
       (supabase as any).from("promotion_requests").select("*").eq("applicant_id", auth.user.id).is("deleted_at", null).order("submitted_at", { ascending: false }),
     ]);
-    const currentRank = (profile?.atc_rank ?? "S1") as Rank;
+    const currentRank = (profile?.atc_rank ?? null) as Rank | null;
     setRank(currentRank);
     setTargetRank((currentRank ? ranks[ranks.indexOf(currentRank) + 1] ?? "C2" : "S2") as Exclude<Rank, "S1">);
     setIsStaff(Boolean(staff));
