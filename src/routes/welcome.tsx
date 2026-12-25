@@ -51,6 +51,7 @@ function WelcomePage() {
   const [atcId, setAtcId] = useState("");
   const [robloxUsername, setRobloxUsername] = useState("");
   const [robloxBusy, setRobloxBusy] = useState(false);
+  const [robloxConnected, setRobloxConnected] = useState(false);
   const [robloxMessage, setRobloxMessage] = useState("");
   const [verificationCode, setVerificationCode] = useState("");
   const [error, setError] = useState("");
@@ -70,6 +71,7 @@ function WelcomePage() {
         setDiscordName(profile.discord_username || auth.user.email || "your Discord account");
         setCountry(profile.country || "Netherlands");
         setRobloxUsername(profile.roblox_username || profile.pending_roblox_username || "");
+        setRobloxConnected(Boolean(profile.roblox_username));
         setVerificationCode(profile.roblox_verification_code || "");
       }
       setLoading(false);
@@ -103,6 +105,7 @@ function WelcomePage() {
     try {
       const result = await verifyRoblox({ data: { username } });
       setRobloxUsername(result.username);
+      setRobloxConnected(true);
       setRobloxMessage(`Roblox account @${result.username} connected successfully.`);
     } catch (err) {
       setRobloxMessage(err instanceof Error ? err.message : "Could not verify your Roblox account. Please try again.");
@@ -178,7 +181,7 @@ function WelcomePage() {
           </div>}
 
           {step === 2 && <div className="mt-6 space-y-5">
-            {robloxUsername && robloxMessage.includes("connected successfully") ? <div className="welcome-info">
+            {robloxConnected ? <div className="welcome-info">
               <strong>Roblox account connected</strong>
               <p className="welcome-copy mt-1">@{robloxUsername}</p>
             </div> : <div className="space-y-4">
@@ -223,14 +226,14 @@ function WelcomePage() {
           {error && <p role="alert" className="welcome-error">{error}</p>}
           <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-5">
             <Button type="button" variant="outline" disabled={step === 0 || saving || robloxBusy} onClick={() => { setError(""); setStep((current) => Math.max(0, current - 1)); }}>Back</Button>
-            {step < 3 ? <Button type="button" disabled={saving || robloxBusy || (step === 1 && !country)} onClick={() => step === 1 ? void saveCountry() : setStep((current) => Math.min(3, current + 1))}>{saving ? "Saving…" : "Continue"}</Button> : <div className="flex flex-wrap gap-2">
+            {step < 3 ? <Button type="button" disabled={saving || robloxBusy || (step === 1 && !country) || (step === 2 && !robloxConnected)} onClick={() => step === 1 ? void saveCountry() : setStep((current) => Math.min(3, current + 1))}>{saving ? "Saving…" : "Continue"}</Button> : <div className="flex flex-wrap gap-2">
               <Button type="button" variant="outline" disabled={tutorialStep === 0} onClick={() => setTutorialStep((current) => Math.max(0, current - 1))}>Previous page</Button>
               {tutorialStep < tutorialPages.length - 1
                 ? <Button type="button" onClick={() => setTutorialStep((current) => Math.min(tutorialPages.length - 1, current + 1))}>Next page</Button>
                 : <Button type="button" onClick={() => navigate({ to: "/home", replace: true })}>Finish tour · Enter ATC365</Button>}
             </div>}
           </div>
-          {step === 2 && !robloxUsername && <p className="mt-3 text-center text-xs text-slate-500">You can skip this and connect Roblox later in Account.</p>}
+          {step === 2 && !robloxConnected && <p className="mt-3 text-center text-xs text-slate-500">Connecting your Roblox account is required to continue. You must verify that you own the account.</p>}
         </section>
       </div>
     </main>
