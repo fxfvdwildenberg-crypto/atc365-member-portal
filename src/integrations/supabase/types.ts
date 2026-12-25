@@ -136,6 +136,7 @@ export type Database = {
       profiles: {
         Row: {
           atc_id: string
+          atc_rank: "S1" | "S2" | "S3" | "C1" | "C2"
           avatar_url: string | null
           bio: string
           display_name: string | null
@@ -153,6 +154,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           atc_id: string
+          atc_rank?: "S1" | "S2" | "S3" | "C1" | "C2"
           avatar_url?: string | null
           bio?: string
           display_name?: string | null
@@ -169,6 +171,7 @@ export type Database = {
         }
         Update: {
           atc_id?: string
+          atc_rank?: "S1" | "S2" | "S3" | "C1" | "C2"
           avatar_url?: string | null
           bio?: string
           display_name?: string | null
@@ -196,6 +199,9 @@ export type Database = {
           bio: string
           social_links: Json
           atpl_passed: boolean
+          verified: boolean
+          staff_role: string
+          atc_rank: "S1" | "S2" | "S3" | "C1" | "C2"
         }
         Relationships: []
       }
