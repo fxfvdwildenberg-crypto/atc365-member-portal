@@ -124,10 +124,6 @@ function FlightPlans() {
 <summary><span>Text Entries</span><small>Pilot and crew information.</small></summary>
 <div className="flight-form-grid flight-advanced-grid"><ExtraField key="pilotId" label="Pilot ID" value={plan.extra?.["pilotId"] ?? ""} onChange={v=>setExtra("pilotId",v)} /><ExtraField key="captain" label="Captain name" value={plan.extra?.["captain"] ?? ""} onChange={v=>setExtra("captain",v)} /><ExtraField key="firstOfficer" label="First officer name (optional)" value={plan.extra?.["firstOfficer"] ?? ""} onChange={v=>setExtra("firstOfficer",v)} /><ExtraField key="dispatcherRemarks" label="Dispatcher remarks" value={plan.extra?.["dispatcherRemarks"] ?? "Separate remarks with new lines"} onChange={v=>setExtra("dispatcherRemarks",v)} /></div>
 </details>
-<details className="flight-advanced-section">
-<summary><span>Weather</span><small>Historical weather snapshot settings.</small></summary>
-<div className="flight-form-grid flight-advanced-grid"><ExtraField key="historicalWeather" label="Historical weather" value={plan.extra?.["historicalWeather"] ?? "Disabled"} onChange={v=>setExtra("historicalWeather",v)} /><ExtraField key="weatherSnapshot" label="Latest snapshot" value={plan.extra?.["weatherSnapshot"] ?? "No snapshot on file"} onChange={v=>setExtra("weatherSnapshot",v)} /><ExtraField key="weatherSource" label="Weather source" value={plan.extra?.["weatherSource"] ?? "Default simulation weather"} onChange={v=>setExtra("weatherSource",v)} /></div>
-</details>
         <div className="flight-submit-row"><button className="flight-secondary-button" onClick={save}><Bookmark size={16}/> Save flight</button><button className="flight-generate-button" onClick={generate}><FileText size={17}/> Generate Flight Plan <span>→</span></button></div>
       </div>
       <aside className="flight-side-column">
