@@ -130,3 +130,16 @@ $$;
 REVOKE ALL ON FUNCTION public.review_promotion_request(uuid,text,text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.review_promotion_request(uuid,text,text) TO authenticated;
 NOTIFY pgrst, 'reload schema';
+
+-- Include the awarded rank in the safe public member projection.
+CREATE OR REPLACE VIEW public.public_profiles AS
+SELECT
+  p.atc_id, p.discord_username, p.display_name, p.avatar_url, p.bio, p.social_links,
+  EXISTS (SELECT 1 FROM public.exam_attempts ea WHERE ea.user_id = p.id AND ea.passed = true) AS atpl_passed,
+  p.verified,
+  COALESCE(sa.role, '') AS staff_role,
+  p.atc_rank
+FROM public.profiles p
+LEFT JOIN public.staff_access sa ON sa.user_id = p.id;
+
+GRANT SELECT ON public.public_profiles TO anon, authenticated;
