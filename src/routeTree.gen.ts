@@ -116,9 +116,9 @@ const AuthenticatedFlightplansRoute = AuthenticatedFlightplansRouteImport.update
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedFlightplansPreviewRoute = AuthenticatedFlightplansPreviewRouteImport.update({
-  id: '/preview',
-  path: '/preview',
-  getParentRoute: () => AuthenticatedFlightplansRoute,
+  id: '/flightplans/preview',
+  path: '/flightplans/preview',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedPlayRoute = AuthenticatedPlayRouteImport.update({
   id: '/play',
@@ -183,7 +183,7 @@ export interface FileRoutesByFullPath {
   '/charts': typeof AuthenticatedChartsRoute
   '/elibrary': typeof AuthenticatedElibraryRoute
   '/exam': typeof AuthenticatedExamRoute
-  '/flightplans': typeof AuthenticatedFlightplansRouteWithChildren
+  '/flightplans': typeof AuthenticatedFlightplansRoute
   '/flightplans/preview': typeof AuthenticatedFlightplansPreviewRoute
   '/home': typeof AuthenticatedHomeRoute
   '/play': typeof AuthenticatedPlayRoute
@@ -270,7 +270,6 @@ export interface FileRouteTypes {
     | '/flightplans'
     | '/flightplans/preview'
     | '/home'
-    | '/flightplans/preview'
     | '/play'
     | '/rewards'
     | '/api/play'
@@ -294,6 +293,7 @@ export interface FileRouteTypes {
     | '/charts'
     | '/elibrary'
     | '/exam'
+    | '/flightplans/preview'
     | '/home'
     | '/play'
     | '/rewards'
@@ -552,17 +552,6 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
 const AuthenticatedAdminRouteWithChildren =
   AuthenticatedAdminRoute._addFileChildren(AuthenticatedAdminRouteChildren)
 
-interface AuthenticatedFlightplansRouteChildren {
-  AuthenticatedFlightplansPreviewRoute: typeof AuthenticatedFlightplansPreviewRoute
-}
-
-const AuthenticatedFlightplansRouteChildren: AuthenticatedFlightplansRouteChildren = {
-  AuthenticatedFlightplansPreviewRoute: AuthenticatedFlightplansPreviewRoute,
-}
-
-const AuthenticatedFlightplansRouteWithChildren =
-  AuthenticatedFlightplansRoute._addFileChildren(AuthenticatedFlightplansRouteChildren)
-
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAccountRoute: typeof AuthenticatedAccountRoute
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRouteWithChildren
@@ -571,7 +560,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedChartsRoute: typeof AuthenticatedChartsRoute
   AuthenticatedElibraryRoute: typeof AuthenticatedElibraryRoute
   AuthenticatedExamRoute: typeof AuthenticatedExamRoute
-  AuthenticatedFlightplansRoute: typeof AuthenticatedFlightplansRouteWithChildren
+  AuthenticatedFlightplansRoute: typeof AuthenticatedFlightplansRoute
+  AuthenticatedFlightplansPreviewRoute: typeof AuthenticatedFlightplansPreviewRoute
   AuthenticatedHomeRoute: typeof AuthenticatedHomeRoute
   AuthenticatedPlayRoute: typeof AuthenticatedPlayRoute
   AuthenticatedRewardsRoute: typeof AuthenticatedRewardsRoute
@@ -585,7 +575,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedChartsRoute: AuthenticatedChartsRoute,
   AuthenticatedElibraryRoute: AuthenticatedElibraryRoute,
   AuthenticatedExamRoute: AuthenticatedExamRoute,
-  AuthenticatedFlightplansRoute: AuthenticatedFlightplansRouteWithChildren,
+  AuthenticatedFlightplansRoute: AuthenticatedFlightplansRoute,
+  AuthenticatedFlightplansPreviewRoute: AuthenticatedFlightplansPreviewRoute,
   AuthenticatedHomeRoute: AuthenticatedHomeRoute,
   AuthenticatedPlayRoute: AuthenticatedPlayRoute,
   AuthenticatedRewardsRoute: AuthenticatedRewardsRoute,
