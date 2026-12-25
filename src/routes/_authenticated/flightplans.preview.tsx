@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Bookmark, Printer } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/flightplans/preview")({
   head: () => ({ meta: [{ title: "Flight Plan | ATC365" }] }),
@@ -13,7 +14,6 @@ type Plan = {
   level: string; speed: string; sid: string; route: string; star: string; passengers: string; remarks: string;
   extra?: Record<string, string>; savedAt: string;
 };
-const SAVED_KEY = "atc365-flightplans-v1";
 const PREVIEW_KEY = "atc365-flightplan-preview";
 const value = (input?: string) => input?.trim() || "—";
 
@@ -30,13 +30,29 @@ function FlightPlanPreview() {
     } catch { setPlan(null); }
   }, []);
 
-  function save() {
+  async function save() {
     if (!plan) return;
-    try {
-      const current = JSON.parse(localStorage.getItem(SAVED_KEY) || "[]") as Plan[];
-      localStorage.setItem(SAVED_KEY, JSON.stringify([plan, ...current.filter(item => item.id !== plan.id)]));
-      setNotice("Flight plan saved to My Flights on this device.");
-    } catch { setNotice("Could not save this flight plan in this browser."); }
+    setNotice("Saving flight plan…");
+    const { data: auth, error: authError } = await supabase.auth.getUser();
+    if (authError || !auth.user) { setNotice("Please sign in again to save this flight plan."); return; }
+    const { error } = await (supabase as any).from("flightplans").upsert({
+      id: plan.id,
+      user_id: auth.user.id,
+      airline: plan.airline || "",
+      flight_number: plan.number || "",
+      departure: plan.departure || "",
+      arrival: plan.arrival || "",
+      alternate: plan.alternate || "",
+      aircraft: plan.aircraft || "",
+      flight_date: plan.date || null,
+      departure_time: plan.time || "",
+      flight_rules: plan.rules || "IFR",
+      route: [plan.sid, plan.route, plan.star].filter(Boolean).join(" "),
+      plan_data: plan,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: "id" });
+    if (error) { setNotice("Could not save flight plan: " + error.message); return; }
+    setNotice("Flight plan saved to your ATC365 account.");
   }
 
   if (!plan) return <main className="portal-main flight-planner-page flight-preview-page">
