@@ -63,7 +63,7 @@ const discordComponentEmbed = {
         items: [
           {
             media: {
-              url: "https://atc365.vercel.app/20261221_103737_0000.png",
+              url: "https://atc365.vercel.app/20261220_112117_0000.png",
             },
           },
         ],
