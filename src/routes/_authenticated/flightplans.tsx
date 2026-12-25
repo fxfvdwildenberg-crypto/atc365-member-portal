@@ -28,6 +28,18 @@ function FlightPlans() {
   const [notice, setNotice] = useState("");
   const navigate = useNavigate();
   useEffect(() => {
+    try {
+      const editRaw = sessionStorage.getItem("atc365-flightplan-edit");
+      if (editRaw) {
+        const editPlan = JSON.parse(editRaw) as Plan;
+        if (editPlan?.id) setPlan({ ...freshPlan(), ...editPlan, extra: editPlan.extra || {} });
+        sessionStorage.removeItem("atc365-flightplan-edit");
+      }
+    } catch {
+      sessionStorage.removeItem("atc365-flightplan-edit");
+    }
+  }, []);
+  useEffect(() => {
     let active = true;
     async function loadSavedPlans() {
       const { data: auth } = await supabase.auth.getUser();
