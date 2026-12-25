@@ -38,12 +38,18 @@ function FlightPlans() {
   function setExtra(key: string, value: string) { setPlan(p => ({ ...p, extra: { ...(p.extra || {}), [key]: value } })); setNotice(""); }
   function generate() {
     const dep = plan.departure.trim().toUpperCase(), arr = plan.arrival.trim().toUpperCase();
-    if (!/^[A-Z]{4}$/.test(dep) || !/^[A-Z]{4}$/.test(arr)) { setNotice("Enter valid four-letter ICAO codes for departure and arrival."); return; }
-    if (dep === arr) { setNotice("Departure and arrival airports must be different."); return; }
-    const previewPlan = { ...plan, departure: dep, arrival: arr, alternate: plan.alternate.toUpperCase(), airline: plan.airline.toUpperCase(), id: plan.id || (crypto.randomUUID?.() ?? String(Date.now())), savedAt: new Date().toISOString() };
-    try { sessionStorage.setItem("atc365-flightplan-preview", JSON.stringify(previewPlan)); } catch { setNotice("Could not open the flight plan preview."); return; }
+    const previewPlan = { ...plan, departure: dep, arrival: arr, alternate: plan.alternate.trim().toUpperCase(), airline: plan.airline.trim().toUpperCase(), id: plan.id || (crypto.randomUUID?.() ?? String(Date.now())), savedAt: new Date().toISOString() };
+    try {
+      sessionStorage.setItem("atc365-flightplan-preview", JSON.stringify(previewPlan));
+    } catch {
+      setNotice("Could not prepare the flight plan. Please allow session storage in your browser.");
+      return;
+    }
     setPlan(previewPlan);
-    navigate({ to: "/flightplans/preview" });
+    setNotice("Opening generated flight plan…");
+    void navigate({ to: "/flightplans/preview" }).catch(() => {
+      setNotice("The preview page could not be opened. Please try again.");
+    });
   }
   function load(item: Plan) { sessionStorage.setItem("atc365-flightplan-preview", JSON.stringify(item)); navigate({ to: "/flightplans/preview" }); }
   function remove(id: string) { setSaved(items => items.filter(x => x.id !== id)); setNotice("Flight plan removed from this device."); }
