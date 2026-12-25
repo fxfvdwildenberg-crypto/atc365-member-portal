@@ -23,9 +23,14 @@ CREATE INDEX IF NOT EXISTS promotion_requests_applicant_submitted_idx
   ON public.promotion_requests (applicant_id, submitted_at DESC);
 CREATE INDEX IF NOT EXISTS promotion_requests_status_submitted_idx
   ON public.promotion_requests (status, submitted_at DESC);
+CREATE UNIQUE INDEX IF NOT EXISTS promotion_requests_one_open_per_member_idx
+  ON public.promotion_requests (applicant_id)
+  WHERE status = 'in_review' AND deleted_at IS NULL;
 
 ALTER TABLE public.promotion_requests ENABLE ROW LEVEL SECURITY;
-GRANT SELECT, INSERT, UPDATE ON public.promotion_requests TO authenticated;
+GRANT SELECT, INSERT ON public.promotion_requests TO authenticated;
+REVOKE UPDATE ON public.promotion_requests FROM authenticated;
+GRANT UPDATE (deleted_at) ON public.promotion_requests TO authenticated;
 
 DROP POLICY IF EXISTS "members can read own active promotion requests" ON public.promotion_requests;
 CREATE POLICY "members can read own active promotion requests"
@@ -93,8 +98,8 @@ BEGIN
   FOR UPDATE;
 
   IF NOT FOUND THEN RAISE EXCEPTION 'Promotion request not found.'; END IF;
-  IF request_row.status <> 'in_review' THEN
-    RAISE EXCEPTION 'This request has already been reviewed.';
+  IF request_row.status <> 'in_review' OR request_row.deleted_at IS NOT NULL THEN
+    RAISE EXCEPTION 'This request is no longer available for review.';
   END IF;
 
   IF decision = 'accepted' THEN
