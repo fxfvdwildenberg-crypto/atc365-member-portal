@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
-import { ArrowDownUp, Bookmark, Clock3, FileText, Plane, Plus, Printer, Route as RouteIcon, Trash2 } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowDownUp, Bookmark, Clock3, FileText, Plane, Plus, Printer, RotateCcw, RotateCw, Route as RouteIcon, Trash2, ZoomIn, ZoomOut, Maximize2 } from "lucide-react";
+import { ATC24_MAP_DATA } from "../../lib/atc24-map-data";
 
 export const Route = createFileRoute("/_authenticated/flightplans")({
   head: () => ({ meta: [{ title: "Flight Planning | ATC365" }, { name: "description", content: "Create and manage ATC365 simulation flight plans." }] }),
@@ -148,10 +149,13 @@ function FlightPlans() {
       <aside className="flight-side-column">
         <section className="flight-panel flight-chart-panel">
           <div className="flight-side-title"><span>ENROUTE CHART</span><span className="flight-status-pill">CHART 01</span></div>
-          <a className="flight-chart-open" href="/ATC24_Enroute_Chart_1.pdf_20261225_231712_0002.png" target="_blank" rel="noreferrer" aria-label="Open enroute chart in a new tab">
-            <img src="/ATC24_Enroute_Chart_1.pdf_20261225_231712_0002.png" alt="ATC24 Enroute Chart 1" />
-          </a>
-          <p className="flight-chart-caption">Enroute chart · Select the chart to open it at full size.</p>
+          <InteractiveRouteMap
+            departure={plan.departure}
+            arrival={plan.arrival}
+            routeText={routeText}
+            onAddWaypoint={(code) => set("route", [plan.route, code].filter(Boolean).join(" ").trim())}
+          />
+          <p className="flight-chart-caption">112 enroute waypoints · 24 airports · Select a waypoint to add it to your route.</p>
         </section>
         <section className="flight-panel flight-side-panel">
           <div className="flight-side-title"><span>FLIGHT SUMMARY</span><span className="flight-status-pill">{generated?"PREVIEW READY":"DRAFT"}</span></div>
@@ -179,6 +183,111 @@ function FlightPlans() {
       {saved.length===0?<div className="flight-empty-state"><Plane size={28}/><h3>No saved flights yet</h3><p>Create a flight plan and select Save flight to see it here.</p><button className="flight-secondary-button" onClick={newFlight}><Plus size={16}/> Create a flight</button></div>:<div className="flight-saved-list">{saved.map(item=><article className="flight-saved-item" key={item.id}><div className="flight-saved-route"><strong>{item.departure}</strong><ArrowDownUp size={16}/><strong>{item.arrival}</strong><span>{item.airline}{item.number}</span></div><div className="flight-saved-meta"><span>{item.aircraft}</span><span>{item.date} · {item.time}Z</span><span>{item.rules}</span>{tab==="history"&&<span>Saved {new Date(item.savedAt).toLocaleString()}</span>}</div><div className="flight-saved-actions"><button className="flight-secondary-button" onClick={()=>load(item)}>{tab==="history"?"Reuse plan":"Open"}</button>{tab==="saved"&&<button className="flight-icon-button" aria-label="Delete saved flight" onClick={()=>remove(item.id)}><Trash2 size={16}/></button>}</div></article>)}</div>}
     </section>}
   </main>;
+}
+
+
+const AIRPORT_BY_CODE = new Map(ATC24_MAP_DATA.airports.map(point => [point.code, point] as const));
+const WAYPOINT_BY_CODE = new Map(ATC24_MAP_DATA.waypoints.map(point => [point.code, point] as const));
+const ALL_MAP_POINTS = new Map([...AIRPORT_BY_CODE, ...WAYPOINT_BY_CODE]);
+
+function InteractiveRouteMap({ departure, arrival, routeText, onAddWaypoint }: {
+  departure: string; arrival: string; routeText: string; onAddWaypoint: (code: string) => void;
+}) {
+  const [zoom, setZoom] = useState(1);
+  const [rotation, setRotation] = useState(0);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
+  const routePoints = useMemo(() => {
+    const tokens = routeText.toUpperCase().split(/[\\s,]+/).filter(Boolean);
+    const codes = [departure.toUpperCase(), ...tokens, arrival.toUpperCase()].filter(Boolean);
+    const unique: string[] = [];
+    for (const code of codes) {
+      if (ALL_MAP_POINTS.has(code) && unique[unique.length - 1] !== code) unique.push(code);
+    }
+    return unique.map(code => ({ code, point: ALL_MAP_POINTS.get(code)! }));
+  }, [departure, arrival, routeText]);
+  const routeSet = useMemo(() => new Set(routePoints.map(item => item.code)), [routePoints]);
+  const routeLine = routePoints.map(({ point }) => `${(point.x * 1000).toFixed(2)},${(point.y * 834).toFixed(2)}`).join(" ");
+  function changeZoom(next: number) { setZoom(Math.max(0.65, Math.min(4, next))); }
+  function fitRoute() {
+    if (!routePoints.length || !viewportRef.current) { setZoom(1); setPan({ x: 0, y: 0 }); return; }
+    const rect = viewportRef.current.getBoundingClientRect();
+    const cx = routePoints.reduce((sum, item) => sum + item.point.x, 0) / routePoints.length;
+    const cy = routePoints.reduce((sum, item) => sum + item.point.y, 0) / routePoints.length;
+    const nextZoom = 1.7;
+    setZoom(nextZoom);
+    setPan({ x: (0.5 - cx) * rect.width * nextZoom, y: (0.5 - cy) * rect.height * nextZoom });
+  }
+  function resetMap() { setZoom(1); setRotation(0); setPan({ x: 0, y: 0 }); }
+  function onPointerDown(event: React.PointerEvent<HTMLDivElement>) {
+    if (event.button !== 0 || (event.target as HTMLElement).closest("[data-map-point]")) return;
+    dragRef.current = { x: event.clientX, y: event.clientY, panX: pan.x, panY: pan.y };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+  function onPointerMove(event: React.PointerEvent<HTMLDivElement>) {
+    if (!dragRef.current) return;
+    setPan({ x: dragRef.current.panX + event.clientX - dragRef.current.x, y: dragRef.current.panY + event.clientY - dragRef.current.y });
+  }
+  function onPointerUp() { dragRef.current = null; }
+  function onWheel(event: React.WheelEvent<HTMLDivElement>) {
+    event.preventDefault();
+    changeZoom(zoom * (event.deltaY < 0 ? 1.12 : 0.89));
+  }
+  function addWaypoint(code: string) { onAddWaypoint(code); }
+  return <div className="flight-interactive-map-wrap">
+    <div className="flight-map-toolbar" aria-label="Map controls">
+      <div className="flight-map-control-group">
+        <button type="button" aria-label="Zoom in" title="Zoom in" onClick={() => changeZoom(zoom * 1.2)}><ZoomIn size={15}/></button>
+        <button type="button" aria-label="Zoom out" title="Zoom out" onClick={() => changeZoom(zoom / 1.2)}><ZoomOut size={15}/></button>
+      </div>
+      <div className="flight-map-control-group">
+        <button type="button" aria-label="Rotate map left" title="Rotate left" onClick={() => setRotation(value => value - 15)}><RotateCcw size={15}/></button>
+        <button type="button" aria-label="Rotate map right" title="Rotate right" onClick={() => setRotation(value => value + 15)}><RotateCw size={15}/></button>
+      </div>
+      <div className="flight-map-control-group">
+        <button type="button" aria-label="Fit route" title="Fit route" onClick={fitRoute}><Maximize2 size={15}/></button>
+        <button type="button" aria-label="Reset map" title="Reset map" onClick={resetMap}><RotateCcw size={15}/></button>
+      </div>
+      <span className="flight-map-zoom-label">{Math.round(zoom * 100)}%</span>
+    </div>
+    <div
+      ref={viewportRef}
+      className="flight-map-viewport"
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerUp}
+      onWheel={onWheel}
+    >
+      <div className="flight-map-stage" style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom}) rotate(${rotation}deg)` }}>
+        <img src="/ATC24_Enroute_Chart_1.pdf_20261225_231712_0002.png" alt="ATC24 enroute chart background" draggable={false}/>
+        <svg className="flight-map-overlay" viewBox="0 0 1000 834" preserveAspectRatio="none" role="img" aria-label="Airport and waypoint overlay with planned route">
+          {routePoints.length > 1 && <polyline className="flight-map-route-line" points={routeLine}/>}
+          {ATC24_MAP_DATA.airports.map(point => <g key={point.code} className={routeSet.has(point.code) ? "flight-map-airport is-on-route" : "flight-map-airport"} transform={`translate(${point.x * 1000} ${point.y * 834})`}>
+            <rect x="-4" y="-4" width="8" height="8" rx="1"/>
+            <text x="7" y="-6">{point.code}</text>
+            <title>{point.code} airport</title>
+          </g>)}
+          {ATC24_MAP_DATA.waypoints.map(point => <g key={point.code} data-map-point className={routeSet.has(point.code) ? "flight-map-waypoint is-on-route" : "flight-map-waypoint"} transform={`translate(${point.x * 1000} ${point.y * 834})`} onClick={() => addWaypoint(point.code)} role="button" tabIndex={0} aria-label={`Add waypoint ${point.code}`} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); addWaypoint(point.code); } }}>
+            <circle r="3.2"/>
+            <text x="5" y="-5">{point.code}</text>
+            <title>{point.code} — add to route</title>
+          </g>)}
+          {routePoints.map(({ code, point }, index) => <g key={`route-${code}-${index}`} className="flight-map-route-marker" transform={`translate(${point.x * 1000} ${point.y * 834})`}>
+            <circle r="7"/>
+            <text x="0" y="18">{index + 1}</text>
+          </g>)}
+        </svg>
+      </div>
+    </div>
+    <div className="flight-map-legend">
+      <span><i className="flight-legend-airport"/> Airport</span>
+      <span><i className="flight-legend-waypoint"/> Waypoint</span>
+      <span><i className="flight-legend-route"/> Route</span>
+      <span className="flight-map-hint">Scroll to zoom · Drag to move · Click a waypoint to add it</span>
+    </div>
+  </div>;
 }
 
 function PanelHeading({icon,title,subtitle,number}:{icon:React.ReactNode;title:string;subtitle:string;number?:string}) {
