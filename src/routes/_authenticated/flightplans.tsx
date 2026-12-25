@@ -113,8 +113,8 @@ function FlightPlans() {
           </div>
         </section>
 <details className="flight-advanced-section" open>
-<summary><span>Aircraft Details</span><small>Airframe, performance profiles and aircraft identification.</small></summary>
-<div className="flight-form-grid flight-advanced-grid"><ExtraField key="airframe" label="Airframe" value={plan.extra?.["airframe"] ?? "e.g. A320-214"} onChange={v=>setExtra("airframe",v)} /><ExtraField key="climbProfile" label="Climb profile" value={plan.extra?.["climbProfile"] ?? "AUTO"} onChange={v=>setExtra("climbProfile",v)} /><ExtraField key="cruiseProfile" label="Cruise profile" value={plan.extra?.["cruiseProfile"] ?? "AUTO"} onChange={v=>setExtra("cruiseProfile",v)} /><ExtraField key="descentProfile" label="Descent profile" value={plan.extra?.["descentProfile"] ?? "AUTO"} onChange={v=>setExtra("descentProfile",v)} /><ExtraField key="atcCallsign" label="ATC callsign" value={plan.extra?.["atcCallsign"] ?? "KLM123"} onChange={v=>setExtra("atcCallsign",v)} /><ExtraField key="fuelFactor" label="Fuel factor" value={plan.extra?.["fuelFactor"] ?? "P00"} onChange={v=>setExtra("fuelFactor",v)} /><ExtraField key="finNumber" label="Fin number" value={plan.extra?.["finNumber"] ?? "999"} onChange={v=>setExtra("finNumber",v)} /><ExtraField key="selcal" label="SELCAL" value={plan.extra?.["selcal"] ?? "ABCD"} onChange={v=>setExtra("selcal",v)} /><ExtraField key="modeS" label="Mode-S code" value={plan.extra?.["modeS"] ?? "A1B2C3"} onChange={v=>setExtra("modeS",v)} /><ExtraField key="equipment" label="ICAO equipment" value={plan.extra?.["equipment"] ?? "SDFGHRWY"} onChange={v=>setExtra("equipment",v)} /><ExtraField key="transponder" label="Transponder" value={plan.extra?.["transponder"] ?? "LB1"} onChange={v=>setExtra("transponder",v)} /><ExtraField key="pbn" label="PBN capability" value={plan.extra?.["pbn"] ?? "A1B1C1D1L1O1S1"} onChange={v=>setExtra("pbn",v)} /></div>
+<summary><span>Aircraft Details</span><small>Aircraft identification and equipment.</small></summary>
+<div className="flight-form-grid flight-advanced-grid"><ExtraField key="atcCallsign" label="ATC callsign" value={plan.extra?.["atcCallsign"] ?? "KLM123"} onChange={v=>setExtra("atcCallsign",v)} /><ExtraField key="finNumber" label="Fin number" value={plan.extra?.["finNumber"] ?? "999"} onChange={v=>setExtra("finNumber",v)} /><ExtraField key="selcal" label="SELCAL" value={plan.extra?.["selcal"] ?? "ABCD"} onChange={v=>setExtra("selcal",v)} /><ExtraField key="modeS" label="Mode-S code" value={plan.extra?.["modeS"] ?? "A1B2C3"} onChange={v=>setExtra("modeS",v)} /><ExtraField key="equipment" label="ICAO equipment" value={plan.extra?.["equipment"] ?? "SDFGHRWY"} onChange={v=>setExtra("equipment",v)} /><ExtraField key="transponder" label="Transponder" value={plan.extra?.["transponder"] ?? "LB1"} onChange={v=>setExtra("transponder",v)} /></div>
 </details>
 <details className="flight-advanced-section">
 <summary><span>Selections</span><small>OFP, AIRAC, units and flight options.</small></summary>
@@ -298,18 +298,12 @@ function Field({label,value,onChange,placeholder,hint,maxLength,type="text"}:{la
 }
 
 const EXTRA_HELP: Record<string, string> = {
-  "Airframe": "Exact aircraft variant or engine configuration, for example A320-214.",
-  "Climb profile": "Climb performance profile. AUTO leaves the choice to the planner.",
-  "Cruise profile": "Cruise performance or cost-index profile.",
-  "Descent profile": "Descent performance profile.",
   "ATC callsign": "Radio callsign that ATC should use for this flight.",
-  "Fuel factor": "Adjustment to the aircraft's baseline fuel consumption.",
   "Fin number": "Airline fleet or tail-number identifier used internally.",
   "SELCAL": "Selective Calling code used for long-range radio alerting.",
   "Mode-S code": "Aircraft's six-character Mode-S hexadecimal address.",
   "ICAO equipment": "ICAO flight-plan codes describing navigation and communication equipment.",
   "Transponder": "ICAO surveillance/transponder capability code.",
-  "PBN capability": "Performance Based Navigation approvals carried by the aircraft.",
   "OFP layout": "Preferred layout or format for the operational flight plan.",
   "AIRAC cycle": "Navigation-data cycle used for procedures and waypoint data.",
   "Units": "Units used for fuel, mass, distance and other values.",
