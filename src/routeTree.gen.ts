@@ -24,6 +24,7 @@ import { Route as AuthenticatedChartsRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedElibraryRouteImport } from './routes/_authenticated/elibrary'
 import { Route as AuthenticatedExamRouteImport } from './routes/_authenticated/exam'
 import { Route as AuthenticatedHomeRouteImport } from './routes/_authenticated/home'
+import { Route as AuthenticatedFlightplansRouteImport } from './routes/_authenticated/flightplans'
 import { Route as AuthenticatedPlayRouteImport } from './routes/_authenticated/play'
 import { Route as AuthenticatedRewardsRouteImport } from './routes/_authenticated/rewards'
 import { Route as ApiPlayRouteImport } from './routes/api.play'
@@ -108,6 +109,11 @@ const AuthenticatedHomeRoute = AuthenticatedHomeRouteImport.update({
   path: '/home',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedFlightplansRoute = AuthenticatedFlightplansRouteImport.update({
+  id: '/flightplans',
+  path: '/flightplans',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedPlayRoute = AuthenticatedPlayRouteImport.update({
   id: '/play',
   path: '/play',
@@ -171,6 +177,7 @@ export interface FileRoutesByFullPath {
   '/charts': typeof AuthenticatedChartsRoute
   '/elibrary': typeof AuthenticatedElibraryRoute
   '/exam': typeof AuthenticatedExamRoute
+  '/flightplans': typeof AuthenticatedFlightplansRoute
   '/home': typeof AuthenticatedHomeRoute
   '/play': typeof AuthenticatedPlayRoute
   '/rewards': typeof AuthenticatedRewardsRoute
@@ -222,6 +229,7 @@ export interface FileRoutesById {
   '/_authenticated/charts': typeof AuthenticatedChartsRoute
   '/_authenticated/elibrary': typeof AuthenticatedElibraryRoute
   '/_authenticated/exam': typeof AuthenticatedExamRoute
+  '/_authenticated/flightplans': typeof AuthenticatedFlightplansRoute
   '/_authenticated/home': typeof AuthenticatedHomeRoute
   '/_authenticated/play': typeof AuthenticatedPlayRoute
   '/_authenticated/rewards': typeof AuthenticatedRewardsRoute
@@ -249,6 +257,7 @@ export interface FileRouteTypes {
     | '/charts'
     | '/elibrary'
     | '/exam'
+    | '/flightplans'
     | '/home'
     | '/play'
     | '/rewards'
@@ -299,6 +308,7 @@ export interface FileRouteTypes {
     | '/_authenticated/charts'
     | '/_authenticated/elibrary'
     | '/_authenticated/exam'
+    | '/_authenticated/flightplans'
     | '/_authenticated/home'
     | '/_authenticated/play'
     | '/_authenticated/rewards'
@@ -423,6 +433,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedExamRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/flightplans': {
+      id: '/_authenticated/flightplans'
+      path: '/flightplans'
+      fullPath: '/flightplans'
+      preLoaderRoute: typeof AuthenticatedFlightplansRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/home': {
       id: '/_authenticated/home'
       path: '/home'
@@ -523,6 +540,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedChartsRoute: typeof AuthenticatedChartsRoute
   AuthenticatedElibraryRoute: typeof AuthenticatedElibraryRoute
   AuthenticatedExamRoute: typeof AuthenticatedExamRoute
+  AuthenticatedFlightplansRoute: typeof AuthenticatedFlightplansRoute
   AuthenticatedHomeRoute: typeof AuthenticatedHomeRoute
   AuthenticatedPlayRoute: typeof AuthenticatedPlayRoute
   AuthenticatedRewardsRoute: typeof AuthenticatedRewardsRoute
@@ -536,6 +554,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedChartsRoute: AuthenticatedChartsRoute,
   AuthenticatedElibraryRoute: AuthenticatedElibraryRoute,
   AuthenticatedExamRoute: AuthenticatedExamRoute,
+  AuthenticatedFlightplansRoute: AuthenticatedFlightplansRoute,
   AuthenticatedHomeRoute: AuthenticatedHomeRoute,
   AuthenticatedPlayRoute: AuthenticatedPlayRoute,
   AuthenticatedRewardsRoute: AuthenticatedRewardsRoute,
