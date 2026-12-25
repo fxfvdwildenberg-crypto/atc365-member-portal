@@ -108,7 +108,6 @@ function FlightPlans() {
           <PanelHeading icon={<FileText size={17}/>} title="Additional Information" subtitle="Optional passenger, cargo and remarks." number="05"/>
           <div className="flight-form-grid">
             <Field label="Passengers" hint="Optional" value={plan.passengers} placeholder="150" onChange={v=>set("passengers",v)}/>
-            <Field label="Cargo (kg)" hint="Optional" value={plan.cargo} placeholder="1200" onChange={v=>set("cargo",v)}/>
             <div className="flight-field flight-field-full"><label>Remarks</label><textarea rows={3} value={plan.remarks} onChange={e=>set("remarks",e.target.value)} placeholder="Additional information for ATC or your flight…"/></div>
           </div>
         </section>
@@ -154,7 +153,7 @@ function FlightPlans() {
       {generated && <section className="flight-panel flight-ofp-preview">
         <div className="flight-ofp-header"><div><div className="flight-eyebrow">ATC365 DISPATCH</div><h2>Operational Flight Plan Preview</h2></div><span className="flight-status-pill">SIMULATION ONLY</span></div>
         <div className="flight-ofp-route"><div><small>FROM</small><strong>{plan.departure}</strong></div><ArrowDownUp size={20}/><div><small>TO</small><strong>{plan.arrival}</strong></div><div><small>ALTERNATE</small><strong>{plan.alternate||"----"}</strong></div></div>
-        <div className="flight-ofp-grid"><SummaryLine label="Flight identification" value={[plan.airline,plan.number].filter(Boolean).join("")||"—"}/><SummaryLine label="Aircraft" value={plan.aircraft}/><SummaryLine label="Registration" value={plan.registration||"—"}/><SummaryLine label="Flight rules / type" value={plan.rules+" / "+plan.flightType}/><SummaryLine label="Cruise level" value={plan.level}/><SummaryLine label="Cruise speed" value={plan.speed}/><SummaryLine label="Departure (UTC)" value={plan.date+" "+plan.time+"Z"}/><SummaryLine label="Passengers / cargo" value={(plan.passengers||"—")+" / "+(plan.cargo||"—")+" kg"}/></div>
+        <div className="flight-ofp-grid"><SummaryLine label="Flight identification" value={[plan.airline,plan.number].filter(Boolean).join("")||"—"}/><SummaryLine label="Aircraft" value={plan.aircraft}/><SummaryLine label="Registration" value={plan.registration||"—"}/><SummaryLine label="Flight rules / type" value={plan.rules+" / "+plan.flightType}/><SummaryLine label="Cruise level" value={plan.level}/><SummaryLine label="Cruise speed" value={plan.speed}/><SummaryLine label="Departure (UTC)" value={plan.date+" "+plan.time+"Z"}/><SummaryLine label="Passengers" value={plan.passengers||"—"}/></div>
         <div className="flight-ofp-route-text"><small>ROUTE</small><p>{routeText||"No route entered"}</p></div>{plan.remarks&&<div className="flight-ofp-route-text"><small>REMARKS</small><p>{plan.remarks}</p></div>}
         <p className="flight-ofp-disclaimer">ATC365 simulation document. Not valid for real-world dispatch, navigation or filing.</p>
       </section>}
