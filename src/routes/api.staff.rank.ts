@@ -72,7 +72,19 @@ export const Route = createFileRoute("/api/staff/rank")({
 
           const baseUrl = `https://discord.com/api/v10/guilds/${guildId}/members/${member.discord_id}/roles`;
           const headers = { Authorization: `Bot ${botToken}` };
+          // S1 is the permanent base role for every ATC. Never remove it.
+          const baseRoleResponse = await fetch(`${baseUrl}/${rankRoles.S1}`, {
+            method: "PUT", headers, cache: "no-store",
+          });
+          if (!baseRoleResponse.ok) {
+            const detail = await baseRoleResponse.text();
+            console.error("[staff rank] Discord S1 base role sync failed:", baseRoleResponse.status, detail);
+            return Response.json({ success: true, atc_id: member.atc_id, rank, warning: "Website rank updated, but the permanent S1 Discord role could not be assigned. Check the bot's Manage Roles permission and role hierarchy." });
+          }
+
+          // A member can hold S1 plus exactly one earned higher rank.
           for (const [oldRank, roleId] of Object.entries(rankRoles)) {
+            if (oldRank === "S1") continue;
             const method = rank === oldRank ? "PUT" : "DELETE";
             const response = await fetch(`${baseUrl}/${roleId}`, { method, headers, cache: "no-store" });
             if (!response.ok) {
