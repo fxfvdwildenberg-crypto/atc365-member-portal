@@ -113,6 +113,13 @@ function FlightPlans() {
         <div className="flight-submit-row"><button className="flight-secondary-button" onClick={save}><Bookmark size={16}/> Save flight</button><button className="flight-generate-button" onClick={generate}><FileText size={17}/> Generate Flight Plan <span>→</span></button></div>
       </div>
       <aside className="flight-side-column">
+        <section className="flight-panel flight-chart-panel">
+          <div className="flight-side-title"><span>ENROUTE CHART</span><span className="flight-status-pill">CHART 01</span></div>
+          <a className="flight-chart-open" href="/ATC24_Enroute_Chart_1.pdf_20261225_231712_0002.png" target="_blank" rel="noreferrer" aria-label="Open enroute chart in a new tab">
+            <img src="/ATC24_Enroute_Chart_1.pdf_20261225_231712_0002.png" alt="ATC24 Enroute Chart 1" />
+          </a>
+          <p className="flight-chart-caption">Enroute chart · Select the chart to open it at full size.</p>
+        </section>
         <section className="flight-panel flight-side-panel">
           <div className="flight-side-title"><span>FLIGHT SUMMARY</span><span className="flight-status-pill">{generated?"PREVIEW READY":"DRAFT"}</span></div>
           <div className="flight-route-cities"><div><small>DEPARTURE</small><strong>{plan.departure||"----"}</strong><span>{plan.date||"Date not set"}</span></div><ArrowDownUp size={19}/><div><small>ARRIVAL</small><strong>{plan.arrival||"----"}</strong><span>{plan.time||"--:--"}Z</span></div></div>
