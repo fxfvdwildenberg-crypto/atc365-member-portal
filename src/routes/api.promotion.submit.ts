@@ -50,6 +50,11 @@ export const Route = createFileRoute("/api/promotion/submit")({
         }
         const videoId = getYoutubeVideoId(youtubeUrl);
         if (!videoId) return Response.json({ error: "Enter a valid YouTube video, live replay or unlisted video URL." }, { status: 400 });
+        const { data: profile, error: profileError } = await client.from("profiles").select("atc_rank").eq("id", auth.user.id).maybeSingle();
+        const nextRank: Record<string, string> = { S1: "S2", S2: "S3", S3: "C1", C1: "C2" };
+        if (profileError || !profile || nextRank[profile.atc_rank] !== targetRank) {
+          return Response.json({ error: "You can only apply for the next rank after your current rank." }, { status: 403 });
+        }
 
         try {
           const apiUrl = new URL("https://www.googleapis.com/youtube/v3/videos");
