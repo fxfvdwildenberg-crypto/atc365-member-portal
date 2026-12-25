@@ -11,6 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 type Profile = {
   atc_id: string;
   discord_username: string;
+  atc_rank: "S1" | "S2" | "S3" | "C1" | "C2";
   display_name: string | null;
   avatar_url: string | null;
   bio: string;
