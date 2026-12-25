@@ -79,6 +79,7 @@ function AuthenticatedLayout() {
             </div>
 
             <Link to="/play" className="play-nav-link" onClick={closeMenu}>Play</Link>
+            <Link to="/promotion" className="play-nav-link" onClick={closeMenu}>Promotions</Link>
 
             <div className="topbar-dropdown">
               <button
