@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, CalendarDays, FileText, Plane, TrendingUp } from "lucide-react";
+import { ArrowRight, FileText, Plane, TrendingUp } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/pilot-dashboard")({
@@ -72,13 +72,11 @@ function PilotDashboard() {
   return (
     <main className="portal-main atc365-pilot-dashboard">
       <section className="atc365-subpage-heading">
-        <div className="atc365-home-eyebrow">ATC365 · PILOT SERVICES</div>
         <h1>Pilot Dashboard</h1>
-        <p>Your flight planning overview.</p>
       </section>
 
       <section className="pilot-latest-section">
-        <div className="pilot-section-heading"><div><span className="pilot-section-kicker">LATEST FLIGHTPLAN</span><h2>Your latest flight</h2></div><Link to="/flightplans" className="pilot-text-link">All flight plans <ArrowRight size={15}/></Link></div>
+        <div className="pilot-section-heading"><div><h2>Latest flight plan</h2></div><Link to="/flightplans" className="pilot-text-link">All flight plans <ArrowRight size={15}/></Link></div>
         {loading ? <div className="pilot-empty-state">Loading your latest flight plan…</div> : latest ? (
           <a href={`/flightplans?id=${encodeURIComponent(latest.id)}`} className="pilot-latest-card">
             <div className="pilot-latest-topline"><span className="pilot-plan-tag"><Plane size={14}/> {latestData.airline || "FLIGHT"}{latestData.number || ""}</span><span>{latestData.date || new Date(latest.created_at).toLocaleDateString()}</span></div>
@@ -86,12 +84,12 @@ function PilotDashboard() {
             <div className="pilot-latest-meta"><span>{latestData.aircraft || "Aircraft not set"}</span><span>{latestData.rules || "IFR"}</span><span>{latestData.level || "Cruise level not set"}</span><span>{latestData.time ? latestData.time + "Z" : "Time not set"}</span></div>
             <span className="pilot-latest-open">Open flight plan <ArrowRight size={15}/></span>
           </a>
-        ) : <div className="pilot-empty-state"><FileText size={22}/><strong>No flight plans yet</strong><span>Create your first plan to see it here.</span><Link to="/flightplans">Create a flight plan <ArrowRight size={15}/></Link></div>}
+        ) : <div className="pilot-empty-state"><strong>No flight plans yet</strong><Link to="/flightplans">Create flight plan <ArrowRight size={15}/></Link></div>}
       </section>
 
       <section className="pilot-overview-grid">
         <div className="pilot-dashboard-panel pilot-recent-panel">
-          <div className="pilot-section-heading"><div><span className="pilot-section-kicker">FLIGHT ACTIVITY</span><h2>Recent flight plans</h2></div><span className="pilot-count-label">{recent.length} shown</span></div>
+          <div className="pilot-section-heading"><div><h2>Recent flight plans</h2></div></div>
           {loading ? <div className="pilot-empty-state">Loading recent plans…</div> : recent.length ? (
             <div className="pilot-recent-list">{recent.map(item => {
               const data = item.plan_data ?? {};
@@ -102,11 +100,11 @@ function PilotDashboard() {
                 <ArrowRight size={15}/>
               </a>;
             })}</div>
-          ) : <div className="pilot-empty-state">Your recent flight plans will appear here.</div>}
+          ) : <div className="pilot-empty-state">No flight plans yet.</div>}
         </div>
 
         <div className="pilot-dashboard-panel pilot-activity-panel">
-          <div className="pilot-section-heading"><div><span className="pilot-section-kicker">LAST 30 DAYS</span><h2>Flight plan activity</h2></div><TrendingUp size={19}/></div>
+          <div className="pilot-section-heading"><div><h2>Flight plan activity</h2></div><TrendingUp size={19}/></div>
           <div className="pilot-chart-summary"><strong>{monthPlans.length}</strong><span>flight plans created</span></div>
           {loading ? <div className="pilot-empty-state">Loading activity…</div> : (
             <div className="pilot-chart" role="img" aria-label={`Flight plans per day over the last 30 days. ${monthPlans.length} total.`}>
@@ -114,7 +112,7 @@ function PilotDashboard() {
               <div className="pilot-chart-axis"><span>{chartDays[0]?.label}</span><span>{chartDays[9]?.label}</span><span>{chartDays[19]?.label}</span><span>{chartDays[29]?.label}</span></div>
             </div>
           )}
-          <div className="pilot-chart-footnote"><CalendarDays size={14}/> Daily totals · rolling 30-day period</div>
+          
         </div>
       </section>
 
