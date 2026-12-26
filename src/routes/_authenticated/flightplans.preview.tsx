@@ -17,7 +17,7 @@ type Plan = {
 const PREVIEW_KEY = "atc365-flightplan-preview";
 const value = (input?: string) => input?.trim() || "—";
 
-function FlightPlanPreview() {
+export function FlightPlanPreview() {
   const navigate = useNavigate();
   const [plan, setPlan] = useState<Plan | null>(null);
   const [notice, setNotice] = useState("");
