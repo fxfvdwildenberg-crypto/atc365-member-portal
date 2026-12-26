@@ -78,7 +78,7 @@ function WelcomePage() {
       if (profileError) setError("Your profile could not be loaded. Please refresh the page.");
       if (profile) {
         setAtcId(profile.atc_id);
-        setDiscordName(profile.discord_username || auth.user.email || "your Discord account");
+        setDiscordName(profile.discord_username || "your Discord account");
         setCountry(profile.country || "Netherlands");
         setRobloxUsername(profile.roblox_username || profile.pending_roblox_username || "");
         setRobloxConnected(Boolean(profile.roblox_username));
