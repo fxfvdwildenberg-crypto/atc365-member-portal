@@ -2390,3 +2390,110 @@ option {
   background:#fff !important;
   color:#172235 !important;
 }
+
+
+/* ATC365 Created Flightplans overview */
+.created-flightplans-main,.promotion-main {
+  box-sizing:border-box;
+  width:min(100% - 40px,1180px) !important;
+  max-width:1180px !important;
+  margin:0 auto !important;
+  padding:34px 0 64px !important;
+  color:#fff;
+}
+.created-flightplans-heading,.promotion-main .account-heading {
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:20px;
+  margin-bottom:26px;
+}
+.created-flightplans-heading h1,.promotion-main .account-heading h1 {
+  margin:8px 0 5px;
+  color:#fff;
+  font-size:clamp(2rem,4vw,2.8rem);
+  font-weight:500;
+}
+.created-flightplans-heading p,.promotion-main .account-heading p { color:#c5d2df; }
+.created-flightplans-refresh {
+  display:inline-flex;align-items:center;gap:9px;min-height:40px;padding:0 15px;
+  border:1px solid rgba(255,255,255,.18);border-radius:7px;background:#173f60;color:#fff;cursor:pointer;
+}
+.created-flightplans-refresh:disabled { opacity:.6;cursor:wait; }
+.created-flightplans-toolbar { display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px; }
+.created-flightplans-search {
+  display:flex;align-items:center;gap:10px;width:min(100%,520px);padding:0 13px;
+  border:1px solid rgba(255,255,255,.16);border-radius:8px;background:#10263d;color:#b9c9d8;
+}
+.created-flightplans-search input { width:100%;min-height:44px;border:0!important;outline:0;background:transparent!important;color:#fff!important;box-shadow:none!important; }
+.created-flightplans-search input::placeholder { color:#9aabba; }
+.created-flightplans-count { color:#bdcad7;font-size:.84rem;white-space:nowrap; }
+.created-flightplans-list { display:grid;gap:10px; }
+.created-flightplan-row {
+  display:flex;align-items:center;gap:16px;padding:17px 19px;border:1px solid rgba(255,255,255,.12);
+  border-radius:10px;background:#10263d;color:#fff;text-decoration:none;transition:background .15s,border-color .15s;
+}
+.created-flightplan-row:hover { background:#15324d;border-color:rgba(231,201,111,.45); }
+.created-flightplan-icon { display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border-radius:8px;background:#173f60;color:#e7c96f; }
+.created-flightplan-main { min-width:0;flex:1; }
+.created-flightplan-topline,.created-flightplan-route,.created-flightplan-meta { display:flex;align-items:center;gap:10px; }
+.created-flightplan-topline { justify-content:space-between;gap:12px; }
+.created-flightplan-topline strong { color:#fff;font-size:.98rem; }
+.created-flightplan-topline span,.created-flightplan-meta { color:#b8c7d5;font-size:.78rem; }
+.created-flightplan-route { margin-top:5px;color:#e7c96f;font-size:1.04rem; }
+.created-flightplan-route span { color:#8196a9; }
+.created-flightplan-meta { flex-wrap:wrap;margin-top:6px;gap:8px 16px; }
+.created-flightplan-date { display:flex;align-items:center;gap:7px;color:#b8c7d5;font-size:.78rem;white-space:nowrap; }
+.created-flightplans-empty,.created-flightplans-message {
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;min-height:170px;padding:28px;
+  border:1px solid rgba(255,255,255,.12);border-radius:10px;background:#10263d;color:#c5d2df;text-align:center;
+}
+.created-flightplans-empty strong { color:#fff; }
+.created-flightplans-message { min-height:unset;border-color:rgba(245,158,11,.3);color:#f5d28a; }
+
+/* Promotion application and review surfaces */
+.promotion-main .promotion-card {
+  padding:clamp(20px,3vw,32px);border:1px solid rgba(255,255,255,.13);border-radius:12px;
+  background:#10263d!important;color:#fff!important;box-shadow:none!important;
+}
+.promotion-main .promotion-card h2,.promotion-main .promotion-card strong { color:#fff; }
+.promotion-main .promotion-card p,.promotion-main .account-muted { color:#c5d2df; }
+.promotion-main .promotion-card article { background:#142d46; }
+.promotion-main .account-heading .profile-role-tag { flex:0 0 auto; }
+
+/* Play page — clean operational layout with dark ATC365 surfaces */
+.play-main {
+  box-sizing:border-box;width:min(100% - 40px,1120px)!important;max-width:1120px!important;
+  margin:0 auto!important;padding:38px 0 64px!important;color:#fff;
+}
+.play-heading { margin-bottom:26px; }
+.play-heading h1 { margin:8px 0 6px;color:#fff;font-size:clamp(2.2rem,5vw,3.2rem);font-weight:500; }
+.play-heading p { color:#c5d2df; }
+.play-layout { display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);gap:16px;align-items:stretch; }
+.play-launch-card,.play-requirements-card {
+  padding:clamp(22px,3vw,34px);border:1px solid rgba(255,255,255,.14);border-radius:12px;
+  background:#10263d;color:#fff;
+}
+.play-launch-label { color:#e7c96f;font-size:.72rem;font-weight:700;letter-spacing:.14em; }
+.play-launch-card h2 { margin-top:15px;color:#fff;font-size:1.55rem;font-weight:500; }
+.play-launch-card>p:not(.play-error):not(.play-footnote) { max-width:520px;margin-top:9px;color:#c5d2df;line-height:1.65; }
+.play-join-button { width:100%;min-height:48px;margin-top:26px;background:rgb(23 100 152)!important;color:#fff!important; }
+.play-footnote { margin-top:13px;color:#aebdcb;font-size:.78rem;text-align:center; }
+.play-requirements-card h2 { margin-bottom:19px;color:#fff;font-size:1.15rem;font-weight:500; }
+.play-requirement-row { display:flex;gap:13px;padding:16px 0;border-top:1px solid rgba(255,255,255,.1); }
+.play-requirement-row>span { color:#e7c96f;font-size:.8rem;font-weight:700; }
+.play-requirement-row strong { color:#fff;font-size:.92rem; }
+.play-requirement-row p { margin-top:4px;color:#b9c8d6;font-size:.82rem;line-height:1.5; }
+.play-access-note { margin-top:14px;padding:12px 13px;border-radius:7px;background:#142f49;color:#c5d2df;font-size:.8rem; }
+.play-error { color:#fecaca!important; }
+@media(max-width:760px) {
+  .play-layout { grid-template-columns:1fr; }
+  .created-flightplans-heading,.promotion-main .account-heading { align-items:flex-start;flex-direction:column; }
+  .created-flightplans-toolbar { align-items:stretch;flex-direction:column; }
+}
+@media(max-width:560px) {
+  .created-flightplans-main,.promotion-main,.play-main { width:min(100% - 28px,1180px)!important; }
+  .created-flightplan-row { align-items:flex-start;padding:14px;gap:11px; }
+  .created-flightplan-date { display:none; }
+  .created-flightplan-topline { align-items:flex-start;flex-direction:column;gap:3px; }
+}
