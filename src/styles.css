@@ -1656,3 +1656,92 @@
   border-color: rgb(153 27 27);
   background-color: rgb(153 27 27 / var(--tw-bg-opacity, 1));
 }
+
+
+/* VATSIM-inspired proportions and the requested ATC365 homepage colours. */
+.atc365-home-simple-panel {
+  background: #0b1c2d;
+  justify-content: center;
+}
+.atc365-home-simple-welcome {
+  width: min(100%, 460px);
+  margin: 0 auto 26px;
+  color: #fff;
+}
+.atc365-home-simple-welcome h1 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(1.7rem, 3vw, 2.25rem);
+  line-height: 1.15;
+  font-weight: 650;
+  letter-spacing: -.035em;
+}
+.atc365-home-simple-welcome p {
+  margin-top: 8px;
+  color: rgba(255,255,255,.72);
+  font-size: .98rem;
+}
+.atc365-home-simple-logo {
+  width: min(100%, 350px);
+  max-height: 150px;
+  margin-bottom: 34px;
+}
+.atc365-home-simple-actions {
+  width: min(100%, 460px);
+  gap: 10px;
+}
+.atc365-home-simple-actions a {
+  min-height: 43px;
+  justify-content: flex-start;
+  padding: 0 17px;
+  border: 1px solid rgb(23 100 152);
+  border-radius: 2px;
+  background-color: rgb(23 100 152 / var(--tw-bg-opacity, 1));
+  color: #fff;
+  font-size: .92rem;
+  font-weight: 550;
+}
+.atc365-home-simple-actions a:hover {
+  border-color: rgb(18 82 126);
+  background-color: rgb(18 82 126 / var(--tw-bg-opacity, 1));
+}
+.atc365-home-simple-actions a.atc365-home-simple-logout {
+  margin-top: 4px;
+  border-color: rgb(185 28 28);
+  background-color: rgb(185 28 28 / var(--tw-bg-opacity, 1));
+  color: #fff;
+}
+.atc365-home-simple-actions a.atc365-home-simple-logout:hover {
+  border-color: rgb(153 27 27);
+  background-color: rgb(153 27 27 / var(--tw-bg-opacity, 1));
+}
+.atc365-home-simple-legal {
+  width: min(100%, 460px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 18px;
+  margin-top: auto;
+  padding-top: 38px;
+  color: rgba(255,255,255,.52);
+  font-size: .74rem;
+}
+.atc365-home-simple-legal a {
+  color: rgba(255,255,255,.68);
+  text-decoration: none;
+}
+.atc365-home-simple-legal a:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+@media (min-width: 761px) {
+  .atc365-home-simple-panel { padding-top: 38px; padding-bottom: 28px; }
+}
+@media (max-width: 760px) {
+  .atc365-home-simple-panel { min-height: 440px; }
+  .atc365-home-simple-welcome { text-align: center; }
+  .atc365-home-simple-logo { width: min(82%, 300px); margin-bottom: 28px; }
+  .atc365-home-simple-legal { padding-top: 30px; }
+}
+/* The homepage has its own legal links inside the navy panel. */
+.portal-shell:has(.atc365-home-simple) > .portal-legal-footer { display: none; }
