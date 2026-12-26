@@ -2132,3 +2132,38 @@ option {
     padding:24px 18px 36px !important;
   }
 }
+
+
+/* Flight planning is a wide operational workspace; do not insert the split-page photo here. */
+.portal-page-content:has(.flight-planner-page),
+.portal-page-content:has(.flight-preview-page) {
+  display:block !important;
+  min-height:calc(100vh - 64px);
+  padding:0;
+  background:#eaf0f4 !important;
+}
+.portal-page-content:has(.flight-planner-page)::before,
+.portal-page-content:has(.flight-preview-page)::before {
+  display:none !important;
+  content:none !important;
+}
+.portal-page-content:has(.flight-planner-page) > .portal-main,
+.portal-page-content:has(.flight-preview-page) > .portal-main {
+  box-sizing:border-box;
+  width:min(100% - 48px,1440px) !important;
+  max-width:1440px !important;
+  min-height:calc(100vh - 64px);
+  margin:0 auto !important;
+  padding:28px 0 56px !important;
+  background:transparent !important;
+}
+.portal-page-content:has(.flight-planner-page) .flight-workspace {
+  grid-template-columns:minmax(0,1fr) 285px;
+}
+@media(max-width:760px) {
+  .portal-page-content:has(.flight-planner-page) > .portal-main,
+  .portal-page-content:has(.flight-preview-page) > .portal-main {
+    width:min(100% - 28px,1440px) !important;
+    padding-top:20px !important;
+  }
+}
