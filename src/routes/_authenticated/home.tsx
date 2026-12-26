@@ -8,14 +8,13 @@ export const Route = createFileRoute("/_authenticated/home")({
 function Home() {
   return (
     <main className="portal-main atc365-home">
-      <section className="atc365-home-brand" aria-label="ATC365 member portal">
-        <img src="/atc365-logo.svg" alt="ATC365" />
-        <p>SMOOTH OPERATIONS</p>
-        <span>MEMBER PORTAL</span>
+      <section className="atc365-home-photo" aria-label="ATC365 aviation">
+        <img src="/1_20261220_154729_0000.png" alt="Aircraft in flight" />
       </section>
       <section className="atc365-home-content">
+        <img className="atc365-home-logo" src="/atc365-logo.svg" alt="ATC365" />
         <div className="atc365-home-hero">
-          <div className="atc365-home-eyebrow">MEMBER AREA</div>
+          <div className="atc365-home-eyebrow">MEMBER PORTAL</div>
           <h1>Welcome back</h1>
           <p>Choose where you want to go.</p>
         </div>
