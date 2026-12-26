@@ -1,5 +1,6 @@
-import { createFileRoute, Outlet, redirect, Link } from "@tanstack/react-router";
+import { createFileRoute, Outlet, redirect, Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import { Home, Plane, Map, FileText, BookOpen, GraduationCap, RadioTower, Award, Shield, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated")({
@@ -12,7 +13,9 @@ export const Route = createFileRoute("/_authenticated")({
 });
 
 function AuthenticatedLayout() {
-  const [openMenu, setOpenMenu] = useState<"exams" | "resources" | "profile" | null>(null);
+  const [openMenu, setOpenMenu] = useState<"profile" | null>(null);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
   const [staffAllowed, setStaffAllowed] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -53,35 +56,6 @@ function AuthenticatedLayout() {
             <img src="/2_20261220_154729_0001.png" alt="ATC365 logo" />
           </Link>
           <div className="portal-nav-actions" ref={menuRef}>
-            <Link to="/pilot-dashboard" className="play-nav-link" onClick={closeMenu}>Pilot Dashboard</Link>
-            <Link to="/charts" className="play-nav-link" onClick={closeMenu}>Charts</Link>
-            <Link to="/flightplans" className="play-nav-link" onClick={closeMenu}>Flight Plans</Link>
-            <Link to="/elibrary" className="play-nav-link" onClick={closeMenu}>Documents</Link>
-
-            <div className="topbar-dropdown">
-              <button
-                type="button"
-                className="topbar-menu-trigger"
-                aria-expanded={openMenu === "exams"}
-                aria-haspopup="menu"
-                onClick={() => setOpenMenu((current) => current === "exams" ? null : "exams")}
-              >
-                Exams <span className={openMenu === "exams" ? "topbar-chevron is-open" : "topbar-chevron"} aria-hidden="true">⌄</span>
-              </button>
-              {openMenu === "exams" && (
-                <div className="topbar-dropdown-menu" role="menu">
-                  <Link role="menuitem" to="/exam" onClick={closeMenu}>
-                    <span>Pilot Exam</span>
-                    <small> Pilot knowledge assessment</small>
-                  </Link>
-                  <Link role="menuitem" to="/atc-exam" onClick={closeMenu}>
-                    <span>ATC Exam</span>
-                    <small>Controller knowledge assessment</small>
-                  </Link>
-                </div>
-              )}
-            </div>
-
             <div className="topbar-dropdown">
               <button
                 type="button"
@@ -105,7 +79,30 @@ function AuthenticatedLayout() {
           </div>
         </nav>
       </header>
-      <Outlet />
+      <div className={sidebarCollapsed ? "portal-workspace sidebar-is-collapsed" : "portal-workspace"}>
+        <aside className="portal-sidebar" aria-label="Main navigation">
+          <div className="portal-sidebar-heading">
+            {!sidebarCollapsed && <span>Navigation</span>}
+            <button type="button" className="portal-sidebar-toggle" onClick={() => setSidebarCollapsed(value => !value)} aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"} title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}>
+              {sidebarCollapsed ? <PanelLeftOpen size={18}/> : <PanelLeftClose size={18}/>}
+            </button>
+          </div>
+          <nav className="portal-sidebar-links">
+            <Link to="/home" title="Home" aria-label="Home" className={pathname === "/home" ? "portal-sidebar-link is-active" : "portal-sidebar-link"} onClick={closeMenu}><Home size={19}/><span>Home</span></Link>
+            <Link to="/pilot-dashboard" title="Pilot Dashboard" aria-label="Pilot Dashboard" className={pathname === "/pilot-dashboard" ? "portal-sidebar-link is-active" : "portal-sidebar-link"} onClick={closeMenu}><Plane size={19}/><span>Pilot Dashboard</span></Link>
+            <Link to="/charts" title="Charts" aria-label="Charts" className={pathname === "/charts" ? "portal-sidebar-link is-active" : "portal-sidebar-link"} onClick={closeMenu}><Map size={19}/><span>Charts</span></Link>
+            <Link to="/flightplans" title="Flight Plans" aria-label="Flight Plans" className={pathname === "/flightplans" ? "portal-sidebar-link is-active" : "portal-sidebar-link"} onClick={closeMenu}><FileText size={19}/><span>Flight Plans</span></Link>
+            <Link to="/elibrary" title="Documents" aria-label="Documents" className={pathname === "/elibrary" ? "portal-sidebar-link is-active" : "portal-sidebar-link"} onClick={closeMenu}><BookOpen size={19}/><span>Documents</span></Link>
+            <div className="portal-sidebar-divider"/>
+            <Link to="/exam" title="Pilot Exam" aria-label="Pilot Exam" className={pathname === "/exam" ? "portal-sidebar-link is-active" : "portal-sidebar-link"} onClick={closeMenu}><GraduationCap size={19}/><span>Pilot Exam</span></Link>
+            <Link to="/atc-exam" title="ATC Exam" aria-label="ATC Exam" className={pathname === "/atc-exam" ? "portal-sidebar-link is-active" : "portal-sidebar-link"} onClick={closeMenu}><RadioTower size={19}/><span>ATC Exam</span></Link>
+            <Link to="/play" title="Play" aria-label="Play" className={pathname === "/play" ? "portal-sidebar-link is-active" : "portal-sidebar-link"} onClick={closeMenu}><Plane size={19}/><span>Play</span></Link>
+            <Link to="/promotions" title="Promotions" aria-label="Promotions" className={pathname === "/promotions" ? "portal-sidebar-link is-active" : "portal-sidebar-link"} onClick={closeMenu}><Award size={19}/><span>Promotions</span></Link>
+            {staffAllowed && <Link to="/admin" title="Staff" aria-label="Staff" className={pathname.startsWith("/admin") ? "portal-sidebar-link is-active" : "portal-sidebar-link"} onClick={closeMenu}><Shield size={19}/><span>Staff</span></Link>}
+          </nav>
+        </aside>
+        <div className="portal-page-content"><Outlet /></div>
+      </div>
       <footer className="portal-legal-footer">
         <span>© ATC365 2026</span>
         <Link to="/privacy-policy">Privacy Policy</Link>
