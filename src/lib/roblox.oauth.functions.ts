@@ -17,10 +17,11 @@ function randomToken(length: number): string {
 function getOAuthConfig() {
   const clientId = process.env["ROBLOX_CLIENT_ID"];
   const redirectUri = process.env["ROBLOX_REDIRECT_URI"];
-  if (!clientId || !redirectUri) {
+  const clientSecret = process.env["ROBLOX_CLIENT_SECRET"];
+  if (!clientId || !redirectUri || !clientSecret) {
     throw new Error("Roblox OAuth is not configured. Ask an ATC365 administrator to add the Roblox OAuth settings in Vercel.");
   }
-  return { clientId, redirectUri };
+  return { clientId, redirectUri, clientSecret };
 }
 
 export const beginRobloxOAuth = createServerFn({ method: "POST" })
@@ -68,7 +69,7 @@ export const completeRobloxOAuth = createServerFn({ method: "POST" })
     state: z.string().min(20).max(256),
   }).parse(data))
   .handler(async ({ data, context }) => {
-    const { clientId, redirectUri } = getOAuthConfig();
+    const { clientId, redirectUri, clientSecret } = getOAuthConfig();
     const userId = context.userId as string;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const admin = supabaseAdmin as any;
@@ -92,6 +93,7 @@ export const completeRobloxOAuth = createServerFn({ method: "POST" })
         grant_type: "authorization_code",
         code: data.code,
         client_id: clientId,
+        client_secret: clientSecret,
         redirect_uri: redirectUri,
         code_verifier: oauthState.code_verifier,
       }),

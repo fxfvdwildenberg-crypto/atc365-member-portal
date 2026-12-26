@@ -2,7 +2,7 @@ import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-ro
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
-import { getOrCreateRobloxVerificationCode, verifyAndLinkRoblox } from "@/lib/roblox.functions";
+import { beginRobloxOAuth } from "@/lib/roblox.oauth.functions";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/welcome")({
@@ -50,8 +50,6 @@ const countries = [
 
 function WelcomePage() {
   const navigate = useNavigate();
-  const verifyRoblox = useServerFn(verifyAndLinkRoblox);
-  const getRobloxCode = useServerFn(getOrCreateRobloxVerificationCode);
   const [step, setStep] = useState(0);
   const [tutorialStep, setTutorialStep] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -63,7 +61,6 @@ function WelcomePage() {
   const [robloxBusy, setRobloxBusy] = useState(false);
   const [robloxConnected, setRobloxConnected] = useState(false);
   const [robloxMessage, setRobloxMessage] = useState("");
-  const [verificationCode, setVerificationCode] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -72,17 +69,20 @@ function WelcomePage() {
       const { data: auth } = await supabase.auth.getUser();
       if (!auth.user) { if (active) setLoading(false); return; }
       const { data: profile, error: profileError } = await supabase.from("profiles")
-        .select("atc_id,discord_username,country,roblox_username,roblox_verification_code,pending_roblox_username,pending_roblox_user_id,onboarding_completed")
+        .select("atc_id,discord_username,country,roblox_username,onboarding_completed")
         .eq("id", auth.user.id).maybeSingle();
       if (!active) return;
       if (profileError) setError("Your profile could not be loaded. Please refresh the page.");
+      const linkedUsername = window.sessionStorage.getItem("atc365.roblox.linked");
+      const linkError = window.sessionStorage.getItem("atc365.roblox.error");
+      if (linkedUsername) { window.sessionStorage.removeItem("atc365.roblox.linked"); setRobloxMessage("Roblox account @" + linkedUsername + " connected successfully."); }
+      if (linkError) { window.sessionStorage.removeItem("atc365.roblox.error"); setRobloxMessage(linkError); }
       if (profile) {
         setAtcId(profile.atc_id);
         setDiscordName(profile.discord_username || "your Discord account");
         setCountry(profile.country || "Netherlands");
-        setRobloxUsername(profile.roblox_username || profile.pending_roblox_username || "");
+        setRobloxUsername(profile.roblox_username || "");
         setRobloxConnected(Boolean(profile.roblox_username));
-        setVerificationCode(profile.roblox_verification_code || "");
       }
       setLoading(false);
     }
@@ -90,36 +90,15 @@ function WelcomePage() {
     return () => { active = false; };
   }, []);
 
-  async function loadRobloxCode(forceNew = false) {
-    const username = robloxUsername.trim();
-    if (!username) { setRobloxMessage("Enter your Roblox username first."); return; }
-    setRobloxBusy(true);
-    setRobloxMessage("Saving your permanent verification code…");
-    try {
-      const result = await getRobloxCode({ data: { username, forceNew } });
-      setVerificationCode(result.code);
-      setRobloxUsername(result.username);
-      setRobloxMessage("Your code is saved to your ATC365 account.");
-    } catch (err) {
-      setRobloxMessage(err instanceof Error ? err.message : "Could not create your verification code.");
-    } finally { setRobloxBusy(false); }
-  }
   async function connectRoblox() {
-    const username = robloxUsername.trim();
-    if (!username) {
-      setRobloxMessage("Enter your Roblox username first.");
-      return;
-    }
     setRobloxBusy(true);
-    setRobloxMessage("Checking your Roblox profile…");
+    setRobloxMessage("Opening secure Roblox authorization…");
     try {
-      const result = await verifyRoblox({ data: { username } });
-      setRobloxUsername(result.username);
-      setRobloxConnected(true);
-      setRobloxMessage(`Roblox account @${result.username} connected successfully.`);
+      const result = await beginRobloxOAuth({ data: {} });
+      window.sessionStorage.setItem("atc365.roblox.returnTo", "/welcome");
+      window.location.assign(result.authorizationUrl);
     } catch (err) {
-      setRobloxMessage(err instanceof Error ? err.message : "Could not verify your Roblox account. Please try again.");
-    } finally {
+      setRobloxMessage(err instanceof Error ? err.message : "Could not start Roblox connection. Please try again.");
       setRobloxBusy(false);
     }
   }
@@ -218,19 +197,9 @@ function WelcomePage() {
               <strong>Roblox account connected</strong>
               <p className="welcome-copy mt-1">@{robloxUsername}</p>
             </div> : <div className="space-y-4">
-              <p className="welcome-copy">Enter your Roblox username. We'll give you a one-time code to put in the About section of your Roblox profile. Once it is saved, ATC365 can verify that you own the account.</p>
-              <div className="grid gap-2">
-                <label htmlFor="roblox-username" className="welcome-label">Roblox username</label>
-                <input id="roblox-username" name="roblox-username" type="text" autoComplete="off" spellCheck={false} value={robloxUsername} onChange={(event) => { setRobloxUsername(event.target.value); setVerificationCode(""); setRobloxMessage(""); }} onBlur={() => { if (robloxUsername.trim() && !verificationCode) void loadRobloxCode(false); }} placeholder="Enter your Roblox username" className="welcome-select" disabled={robloxBusy} />
-              </div>
-              <div className="welcome-info space-y-2">
-                <span className="welcome-field-label">YOUR VERIFICATION CODE</span>
-                <strong className="welcome-atc-id select-all">{verificationCode || "Enter your username first"}</strong>
-                <p className="welcome-hint">This 4-digit code is saved to your ATC365 account and stays the same after refresh or login. Put it in your Roblox profile's About section.</p>
-                <button type="button" disabled={!robloxUsername.trim() || robloxBusy} className="text-sm font-semibold text-blue-700 underline disabled:opacity-50" onClick={() => void loadRobloxCode(true)}>Generate a new code</button>
-              </div>
-              <Button type="button" disabled={robloxBusy || !robloxUsername.trim() || !verificationCode} onClick={() => void connectRoblox()}>
-                {robloxBusy ? "Verifying…" : "Verify Roblox account"}
+              <p className="welcome-copy">Connect your Roblox account securely using Roblox OAuth. ATC365 receives your Roblox user ID and basic profile information. Your Roblox password is never shared with ATC365.</p>
+              <Button type="button" disabled={robloxBusy} onClick={() => void connectRoblox()}>
+                {robloxBusy ? "Opening Roblox…" : "Connect Roblox account"}
               </Button>
             </div>}
             {robloxMessage && <p role="status" className="welcome-hint">{robloxMessage}</p>}
