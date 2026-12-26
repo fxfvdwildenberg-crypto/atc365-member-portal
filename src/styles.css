@@ -1624,3 +1624,35 @@
     margin-bottom: 34px;
   }
 }
+
+
+/* VATSIM-style navy home panel with clear blue navigation buttons. */
+.atc365-home-simple {
+  background: #0b1c2d;
+}
+.atc365-home-simple-panel {
+  background: #0b1c2d;
+}
+.atc365-home-simple-actions a {
+  border: 1px solid #315675;
+  background: #1b3d5b;
+  color: #fff;
+}
+.atc365-home-simple-actions a:hover {
+  border-color: #527a9c;
+  background: #254d70;
+}
+.atc365-home-simple-actions a:focus-visible {
+  outline: 2px solid #8db4d5;
+  outline-offset: 3px;
+}
+.atc365-home-simple-actions a.atc365-home-simple-logout {
+  margin-top: 12px;
+  border-color: #a92e3b;
+  background: #a92e3b;
+  color: #fff;
+}
+.atc365-home-simple-actions a.atc365-home-simple-logout:hover {
+  border-color: #c43b49;
+  background: #c43b49;
+}
