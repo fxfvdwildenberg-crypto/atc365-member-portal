@@ -1956,3 +1956,16 @@
 .welcome-tour p { margin-top:12px; color:#526174; font-size:.9rem; line-height:1.6; }
 .welcome-tour a { display:inline-flex; margin-top:16px; color:#176498; font-size:.9rem; font-weight:650; }
 .welcome-tour-controls { display:flex; flex-wrap:wrap; gap:8px; }
+
+
+/* ATC365 global typeface */
+html,
+body,
+#root,
+button,
+input,
+textarea,
+select,
+option {
+  font-family: "Agency FB", "Arial Narrow", Arial, sans-serif !important;
+}
