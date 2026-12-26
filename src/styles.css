@@ -1244,3 +1244,41 @@
 }
 
 .flight-saved-actions .flight-open-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+
+
+/* ATC365 VATSIM-inspired signed-in home and member landing pages. */
+.atc365-home { width:min(100% - 32px, 900px); padding-top:clamp(54px,9vh,104px); }
+.atc365-home-hero { margin-bottom:34px; }
+.atc365-home-eyebrow { color:#d5b45b; font-size:.7rem; font-weight:750; letter-spacing:.19em; }
+.atc365-home-hero h1 { margin-top:13px; color:#fff; font-size:clamp(2.1rem,5vw,3.35rem); line-height:1.08; font-weight:650; letter-spacing:-.045em; }
+.atc365-home-hero p { margin-top:14px; color:rgba(255,255,255,.72); font-size:1.04rem; }
+.atc365-home-actions { display:grid; grid-template-columns:1fr; gap:13px; }
+.atc365-home-action { min-height:104px; display:flex; align-items:center; gap:19px; padding:20px 24px; border:1px solid rgba(255,255,255,.17); border-radius:13px; color:#fff; text-decoration:none; background:rgba(13,20,36,.78); box-shadow:0 12px 35px rgba(0,0,0,.14); transition:transform .18s ease,border-color .18s ease,background .18s ease; }
+.atc365-home-action:hover { transform:translateY(-2px); border-color:rgba(213,180,91,.7); background:rgba(22,31,49,.94); }
+.atc365-home-action-primary { border-color:rgba(213,180,91,.58); background:linear-gradient(110deg,rgba(111,83,27,.45),rgba(13,20,36,.88) 65%); }
+.atc365-home-action-icon { width:52px; height:52px; flex:0 0 52px; display:grid; place-items:center; border-radius:11px; color:#e1c16d; background:rgba(213,180,91,.12); }
+.atc365-home-action-copy { display:grid; gap:5px; flex:1; }
+.atc365-home-action-copy strong { font-size:1.12rem; font-weight:650; }
+.atc365-home-action-copy small { color:rgba(255,255,255,.62); font-size:.84rem; }
+.atc365-home-arrow { color:rgba(255,255,255,.58); }
+.atc365-home-footer { display:flex; justify-content:space-between; margin-top:36px; color:rgba(255,255,255,.38); font-size:.66rem; font-weight:700; letter-spacing:.16em; }
+.atc365-subpage { width:min(100% - 32px,900px); padding-top:clamp(38px,7vh,76px); }
+.atc365-subpage-heading { margin-bottom:27px; }
+.atc365-subpage-heading h1 { margin-top:10px; color:#fff; font-size:clamp(2rem,4vw,2.7rem); font-weight:650; letter-spacing:-.04em; }
+.atc365-subpage-heading p { margin-top:9px; color:rgba(255,255,255,.67); }
+.atc365-subpage-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:15px; }
+.atc365-subpage-card { min-height:190px; display:flex; flex-direction:column; align-items:flex-start; padding:23px; border:1px solid rgba(255,255,255,.17); border-radius:13px; color:#fff; text-decoration:none; background:rgba(13,20,36,.82); transition:border-color .18s ease,transform .18s ease; }
+.atc365-subpage-card:hover { border-color:rgba(213,180,91,.7); transform:translateY(-2px); }
+.atc365-subpage-card-icon { color:#dfbd65; margin-bottom:20px; }
+.atc365-subpage-card strong { font-size:1.08rem; }
+.atc365-subpage-card small { margin-top:7px; color:rgba(255,255,255,.61); line-height:1.5; }
+.atc365-subpage-card span:last-child { margin-top:auto; padding-top:19px; color:#dfbd65; font-size:.8rem; font-weight:650; }
+.atc365-coming-soon { padding:27px; border:1px solid rgba(213,180,91,.32); border-radius:13px; background:rgba(13,20,36,.82); color:rgba(255,255,255,.76); }
+.atc365-coming-soon strong { display:block; margin-bottom:8px; color:#dfbd65; }
+@media(max-width:700px) {
+ .atc365-home { padding-top:48px; }
+ .atc365-home-action { min-height:90px; padding:16px; gap:13px; }
+ .atc365-home-action-icon { width:46px; height:46px; flex-basis:46px; }
+ .atc365-subpage-grid { grid-template-columns:1fr; }
+ .atc365-subpage-card { min-height:155px; }
+}
