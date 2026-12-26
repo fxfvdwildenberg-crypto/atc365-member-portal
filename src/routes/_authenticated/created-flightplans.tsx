@@ -88,7 +88,7 @@ function CreatedFlightplansPage() {
             const callsign = [p.airline, p.number].filter(Boolean).join("") || "Flight";
             const owner = "ATC365 Member";
             return (
-              <a className="created-flightplan-row created-flightplan-link" key={row.id} href={`/flightplans?id=${encodeURIComponent(row.id)}&source=created`}>
+              <a className="created-flightplan-row created-flightplan-link" key={row.id} href={`/flightplans?id=${encodeURIComponent(row.id)}&source=created`} onClick={() => sessionStorage.setItem("atc365-flightplan-return", "created")}>
                 <div className="created-flightplan-icon"><Plane size={19}/></div>
                 <div className="created-flightplan-main">
                   <div className="created-flightplan-topline"><strong>{callsign}</strong><span>{owner}</span></div>
