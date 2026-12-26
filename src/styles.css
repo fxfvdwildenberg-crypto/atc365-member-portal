@@ -1977,3 +1977,76 @@ option {
 .sidebar-is-collapsed .portal-sidebar { flex-basis:68px; }
 .portal-page-content:has(.atc365-home-simple) { min-width:0; flex:1 1 auto; overflow:hidden; }
 .portal-page-content > .atc365-home-simple { width:100%; max-width:none; }
+
+
+/* The main landing page intentionally has no application sidebar. */
+.portal-workspace:has(.atc365-home-simple) .portal-sidebar {
+  display:none !important;
+}
+.portal-workspace:has(.atc365-home-simple) {
+  display:block !important;
+}
+.portal-workspace:has(.atc365-home-simple) .portal-page-content {
+  width:100%;
+  min-width:0;
+  max-width:none;
+}
+.portal-workspace:has(.atc365-home-simple) .portal-page-content > .portal-main {
+  width:100%;
+  max-width:none;
+}
+
+/* Pilot dashboard uses the same ATC365 navy-and-blue identity as /home. */
+.portal-page-content:has(.atc365-pilot-dashboard) {
+  min-height:calc(100vh - 64px);
+  background:#0b1c2d;
+}
+.portal-page-content:has(.atc365-pilot-dashboard) > .portal-main {
+  width:min(100% - 48px,1180px);
+  margin:0 auto;
+  padding:34px 0 42px;
+}
+.atc365-pilot-dashboard .atc365-subpage-heading h1 {
+  color:#fff;
+  font-size:clamp(1.7rem,3vw,2.2rem);
+  letter-spacing:-.03em;
+}
+.atc365-pilot-dashboard .pilot-latest-section,
+.atc365-pilot-dashboard .pilot-dashboard-panel {
+  background:#fff;
+  border:1px solid #e5e7eb;
+  border-radius:4px;
+  box-shadow:none;
+}
+.atc365-pilot-dashboard .pilot-latest-card {
+  border-radius:3px;
+  border-color:#dbe3eb;
+  background:#f8fafc;
+}
+.atc365-pilot-dashboard .pilot-latest-card:hover {
+  border-color:#176498;
+  background:#f1f6fa;
+}
+.atc365-pilot-dashboard .pilot-plan-tag,
+.atc365-pilot-dashboard .pilot-latest-open,
+.atc365-pilot-dashboard .pilot-text-link,
+.atc365-pilot-dashboard .pilot-empty-state a {
+  color:#176498;
+}
+.atc365-pilot-dashboard .pilot-recent-icon {
+  border-radius:3px;
+  background:#eaf2f8;
+  color:#176498;
+}
+.atc365-pilot-dashboard .pilot-chart-bar {
+  background:#176498;
+}
+.atc365-pilot-dashboard .pilot-recent-list {
+  scrollbar-color:#94a3b8 transparent;
+}
+@media(max-width:760px) {
+  .portal-page-content:has(.atc365-pilot-dashboard) > .portal-main {
+    width:min(100% - 28px,1180px);
+    padding-top:24px;
+  }
+}
