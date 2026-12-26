@@ -156,19 +156,25 @@ function AccountPage() {
             <h3 className="text-lg font-semibold">Roblox account</h3>
             {profile.roblox_username && <span className="rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs text-emerald-300">Connected</span>}
           </div>
-          {profile.roblox_username ? (
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div><p className="font-medium">{profile.roblox_username}</p><p className="text-xs text-white/55">Your Roblox account is linked.</p></div>
-              <Button type="button" variant="outline" disabled={robloxFriendsLoading} onClick={refreshRobloxFriends}>{robloxFriendsLoading ? "Refreshing…" : "Refresh ATC365 friends"}</Button>
-            </div>
-          ) : (
-            <div className="space-y-3">
+          <div className="space-y-3">
+            {profile.roblox_username ? (
+              <div>
+                <p className="font-medium">@{profile.roblox_username}</p>
+                <p className="text-xs text-white/55">Your Roblox account is currently linked. You can change it at any time.</p>
+              </div>
+            ) : (
               <p className="text-sm text-white/60">Connect your Roblox account securely with Roblox OAuth. ATC365 receives your Roblox user ID and basic profile information; your Roblox password is never shared.</p>
-              <Button type="button" disabled={robloxBusy} onClick={() => void connectRoblox()}>
-                {robloxBusy ? "Opening Roblox…" : "Connect Roblox account"}
+            )}
+            <Button type="button" variant={profile.roblox_username ? "outline" : "default"} disabled={robloxBusy} onClick={() => void connectRoblox()}>
+              {robloxBusy ? "Opening Roblox…" : profile.roblox_username ? "Change Roblox account" : "Connect Roblox account"}
+            </Button>
+            <p className="text-xs text-white/45">The same Roblox account can be linked to multiple ATC365 accounts.</p>
+            {profile.roblox_username && (
+              <Button type="button" variant="outline" disabled={robloxFriendsLoading} onClick={refreshRobloxFriends}>
+                {robloxFriendsLoading ? "Refreshing…" : "Refresh ATC365 friends"}
               </Button>
-            </div>
-          )}
+            )}
+          </div>
           {robloxMessage && <p role="status" className="mt-3 text-sm text-white/65">{robloxMessage}</p>}
           {profile.roblox_username && (
             <div className="account-friends-section mt-5 pt-4">
