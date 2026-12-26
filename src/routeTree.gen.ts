@@ -26,6 +26,7 @@ import { Route as AuthenticatedExamRouteImport } from './routes/_authenticated/e
 import { Route as AuthenticatedHomeRouteImport } from './routes/_authenticated/home'
 import { Route as AuthenticatedFlightplansRouteImport } from './routes/_authenticated/flightplans'
 import { Route as AuthenticatedFlightplansPreviewRouteImport } from './routes/_authenticated/flightplans.preview'
+import { Route as AuthenticatedFlightplansIdRouteImport } from './routes/_authenticated.flightplans.$flightId'
 import { Route as AuthenticatedPlayRouteImport } from './routes/_authenticated/play'
 import { Route as AuthenticatedRewardsRouteImport } from './routes/_authenticated/rewards'
 import { Route as ApiPlayRouteImport } from './routes/api.play'
@@ -120,6 +121,11 @@ const AuthenticatedFlightplansPreviewRoute = AuthenticatedFlightplansPreviewRout
   path: '/flightplans/preview',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedFlightplansIdRoute = AuthenticatedFlightplansIdRouteImport.update({
+  id: '/flightplans/$flightId',
+  path: '/flightplans/$flightId',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedPlayRoute = AuthenticatedPlayRouteImport.update({
   id: '/play',
   path: '/play',
@@ -185,6 +191,8 @@ export interface FileRoutesByFullPath {
   '/exam': typeof AuthenticatedExamRoute
   '/flightplans': typeof AuthenticatedFlightplansRoute
   '/flightplans/preview': typeof AuthenticatedFlightplansPreviewRoute
+  '/flightplans/$flightId': typeof AuthenticatedFlightplansIdRoute
+  '/flightplans/$flightId': typeof AuthenticatedFlightplansIdRoute
   '/home': typeof AuthenticatedHomeRoute
   '/play': typeof AuthenticatedPlayRoute
   '/rewards': typeof AuthenticatedRewardsRoute
@@ -240,6 +248,7 @@ export interface FileRoutesById {
   '/_authenticated/exam': typeof AuthenticatedExamRoute
   '/_authenticated/flightplans': typeof AuthenticatedFlightplansRoute
   '/_authenticated/flightplans/preview': typeof AuthenticatedFlightplansPreviewRoute
+  '/_authenticated/flightplans/$flightId': typeof AuthenticatedFlightplansIdRoute
   '/_authenticated/home': typeof AuthenticatedHomeRoute
   '/_authenticated/play': typeof AuthenticatedPlayRoute
   '/_authenticated/rewards': typeof AuthenticatedRewardsRoute
@@ -269,6 +278,8 @@ export interface FileRouteTypes {
     | '/exam'
     | '/flightplans'
     | '/flightplans/preview'
+    | '/flightplans/$flightId'
+    | '/flightplans/$flightId'
     | '/home'
     | '/play'
     | '/rewards'
@@ -322,6 +333,7 @@ export interface FileRouteTypes {
     | '/_authenticated/exam'
     | '/_authenticated/flightplans'
     | '/_authenticated/flightplans/preview'
+    | '/_authenticated/flightplans/$flightId'
     | '/_authenticated/home'
     | '/_authenticated/play'
     | '/_authenticated/rewards'
@@ -460,6 +472,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedFlightplansPreviewRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/flightplans/$flightId': {
+      id: '/_authenticated/flightplans/$flightId'
+      path: '/flightplans/$flightId'
+      fullPath: '/flightplans/$flightId'
+      preLoaderRoute: typeof AuthenticatedFlightplansIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/home': {
       id: '/_authenticated/home'
       path: '/home'
@@ -562,6 +581,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedExamRoute: typeof AuthenticatedExamRoute
   AuthenticatedFlightplansRoute: typeof AuthenticatedFlightplansRoute
   AuthenticatedFlightplansPreviewRoute: typeof AuthenticatedFlightplansPreviewRoute
+  AuthenticatedFlightplansIdRoute: typeof AuthenticatedFlightplansIdRoute
   AuthenticatedHomeRoute: typeof AuthenticatedHomeRoute
   AuthenticatedPlayRoute: typeof AuthenticatedPlayRoute
   AuthenticatedRewardsRoute: typeof AuthenticatedRewardsRoute
@@ -577,6 +597,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedExamRoute: AuthenticatedExamRoute,
   AuthenticatedFlightplansRoute: AuthenticatedFlightplansRoute,
   AuthenticatedFlightplansPreviewRoute: AuthenticatedFlightplansPreviewRoute,
+  AuthenticatedFlightplansIdRoute: AuthenticatedFlightplansIdRoute,
   AuthenticatedHomeRoute: AuthenticatedHomeRoute,
   AuthenticatedPlayRoute: AuthenticatedPlayRoute,
   AuthenticatedRewardsRoute: AuthenticatedRewardsRoute,
