@@ -10,9 +10,6 @@ export const Route = createFileRoute("/welcome")({
   beforeLoad: async () => {
     const { data, error } = await supabase.auth.getUser();
     if (error || !data.user) throw redirect({ to: "/login", search: { next: "/welcome" } });
-    const { data: profile, error: profileError } = await supabase
-      .from("profiles").select("onboarding_completed").eq("id", data.user.id).maybeSingle();
-    if (!profileError && profile?.onboarding_completed) throw redirect({ to: "/home", replace: true });
   },
   head: () => ({ meta: [{ title: "Welcome — ATC365" }] }),
   component: WelcomePage,
