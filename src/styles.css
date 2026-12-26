@@ -2497,3 +2497,32 @@ option {
   .created-flightplan-date { display:none; }
   .created-flightplan-topline { align-items:flex-start;flex-direction:column;gap:3px; }
 }
+
+
+/* Play page must not inherit the white rounded content panel used by other pages. */
+.portal-page-content:has(.play-main) {
+  background:#0b1c2d !important;
+  border:0 !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+  color:#fff !important;
+}
+.portal-page-content:has(.play-main) > .portal-main,
+.portal-page-content:has(.play-main) .play-main {
+  background:#0b1c2d !important;
+  border:0 !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+  color:#fff !important;
+}
+.portal-page-content:has(.play-main) [data-slot="card"],
+.portal-page-content:has(.play-main) [class~="card"],
+.portal-page-content:has(.play-main) [class*="rounded"] {
+  background-color:#10263d !important;
+  border-color:rgba(255,255,255,.14) !important;
+  color:#fff !important;
+  box-shadow:none !important;
+}
+.portal-page-content:has(.play-main) [class*="rounded"] :is(h1,h2,h3,p,span,strong,label) {
+  color:inherit;
+}
