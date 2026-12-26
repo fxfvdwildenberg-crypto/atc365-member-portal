@@ -22,8 +22,11 @@ export function FlightPlanPreview() {
   const [plan, setPlan] = useState<Plan | null>(null);
   const [notice, setNotice] = useState("");
   const route = useMemo(() => plan ? [plan.sid, plan.route, plan.star].filter(Boolean).join(" ").replace(/\s+/g, " ").trim() : "", [plan]);
-  const fromCreatedFlightplans = new URLSearchParams(window.location.search).get("source") === "created";
-  const backToFlightplans = () => navigate({ to: fromCreatedFlightplans ? "/atc-page" : "/flightplans" });
+  const fromCreatedFlightplans = new URLSearchParams(window.location.search).get("source") === "created" || sessionStorage.getItem("atc365-flightplan-return") === "created";
+  const backToFlightplans = () => {
+    sessionStorage.removeItem("atc365-flightplan-return");
+    void navigate({ to: fromCreatedFlightplans ? "/atc-page" : "/flightplans" });
+  };
 
   const [loading, setLoading] = useState(true);
 
@@ -101,12 +104,12 @@ export function FlightPlanPreview() {
   }, []);
 
   if (loading) return <main className="portal-main flight-planner-page flight-preview-page">
-    <button className="flight-secondary-button" onClick={backToFlightplans}><ArrowLeft size={16}/> Back to Flight Planning</button>
+    <button className="flight-secondary-button" onClick={backToFlightplans}><ArrowLeft size={16}/> {fromCreatedFlightplans ? "Back to ATC Dashboard" : "Back to Flight Planning"}</button>
     <section className="flight-panel"><h1>Opening flight plan…</h1><p>Loading saved flight details from ATC365.</p></section>
   </main>;
 
   if (!plan) return <main className="portal-main flight-planner-page flight-preview-page">
-    <button className="flight-secondary-button" onClick={backToFlightplans}><ArrowLeft size={16}/> Back to Flight Planning</button>
+    <button className="flight-secondary-button" onClick={backToFlightplans}><ArrowLeft size={16}/> {fromCreatedFlightplans ? "Back to ATC Dashboard" : "Back to Flight Planning"}</button>
     <section className="flight-panel"><h1>Could not open flight plan</h1><p>{notice || "No flight plan was selected."}</p></section>
   </main>;
 
@@ -180,7 +183,7 @@ export function FlightPlanPreview() {
 
   return <main className="portal-main flight-planner-page flight-preview-page">
     <div className="flight-preview-actions">
-      <button className="flight-secondary-button" onClick={backToFlightplans}><ArrowLeft size={16}/> Back to Flight Planning</button>
+      <button className="flight-secondary-button" onClick={backToFlightplans}><ArrowLeft size={16}/> {fromCreatedFlightplans ? "Back to ATC Dashboard" : "Back to Flight Planning"}</button>
       <div>
         <button className="flight-secondary-button" onClick={editFlightPlan}><Pencil size={16}/> Edit flight plan</button>
         <button className="flight-generate-button" onClick={() => window.print()}><Printer size={16}/> Print flight plan</button>
