@@ -8,7 +8,7 @@ export const Route = createFileRoute("/_authenticated/atc-page")({
 
 const controllerPages = [
   { title: "Play", description: "Open the controller play area.", to: "/play", icon: Plane },
-  { title: "Created Flightplans", description: "View and manage submitted flight plans.", to: "/flightplans", icon: FileText },
+  { title: "Created Flightplans", description: "View and manage submitted flight plans.", to: "/created-flightplans", icon: FileText },
   { title: "Promote", description: "Submit an ATC rank promotion request.", to: "/promotions", icon: Award },
   { title: "Documents", description: "Open ATC365 documents and resources.", to: "/elibrary", icon: BookOpen },
   { title: "Charts", description: "Browse airport charts.", to: "/charts", icon: Map },
