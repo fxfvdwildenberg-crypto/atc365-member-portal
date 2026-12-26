@@ -1531,3 +1531,96 @@
   .atc365-vatsim-steps { grid-template-columns: 1fr; gap: 30px; padding: 66px 0; }
   .atc365-vatsim-bottom { align-items: flex-start; flex-direction: column; padding: 28px 24px; }
 }
+
+
+/* Minimal split homepage: aircraft photo left, white ATC365 navigation right. */
+.atc365-home-simple {
+  width: 100%;
+  max-width: none;
+  min-height: min(720px, calc(100vh - 76px));
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(360px, .88fr);
+  background: #fff;
+}
+.atc365-home-simple-photo {
+  min-height: min(720px, calc(100vh - 76px));
+  overflow: hidden;
+  background: #111c2d;
+}
+.atc365-home-simple-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: inherit;
+  object-fit: cover;
+  object-position: center;
+}
+.atc365-home-simple-panel {
+  min-height: min(720px, calc(100vh - 76px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 56px clamp(28px, 5vw, 76px);
+  background: #fff;
+}
+.atc365-home-simple-logo {
+  display: block;
+  width: min(100%, 270px);
+  height: auto;
+  max-height: 120px;
+  object-fit: contain;
+  margin: 0 auto 48px;
+}
+.atc365-home-simple-actions {
+  width: min(100%, 390px);
+  display: grid;
+  gap: 13px;
+}
+.atc365-home-simple-actions a {
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 22px;
+  border: 1px solid #d5b45b;
+  border-radius: 3px;
+  background: #fff;
+  color: #172235;
+  text-decoration: none;
+  text-align: center;
+  font-size: .98rem;
+  font-weight: 650;
+  transition: background .15s ease, border-color .15s ease;
+}
+.atc365-home-simple-actions a:hover {
+  background: #f7f5ef;
+  border-color: #b99a49;
+}
+.atc365-home-simple-actions a:focus-visible {
+  outline: 2px solid #b99a49;
+  outline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .atc365-home-simple {
+    min-height: auto;
+    grid-template-columns: 1fr;
+  }
+  .atc365-home-simple-photo {
+    min-height: 0;
+    height: clamp(230px, 38vh, 360px);
+  }
+  .atc365-home-simple-photo img {
+    min-height: 0;
+  }
+  .atc365-home-simple-panel {
+    min-height: 390px;
+    padding: 42px 24px 54px;
+  }
+  .atc365-home-simple-logo {
+    width: min(70%, 240px);
+    margin-bottom: 34px;
+  }
+}
