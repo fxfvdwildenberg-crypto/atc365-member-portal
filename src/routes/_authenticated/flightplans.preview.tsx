@@ -29,11 +29,7 @@ function FlightPlanPreview() {
     let active = true;
     async function loadPlan() {
       const id = new URLSearchParams(window.location.search).get("id");
-      // Legacy preview URLs should always open the dedicated saved-flight page.
-      if (id) {
-        window.location.replace(`/flightplans/${encodeURIComponent(id)}`);
-        return;
-      }
+      // Load the selected saved flight directly on this registered preview route.
       let cached: Plan | null = null;
       try {
         const raw = sessionStorage.getItem(PREVIEW_KEY);
