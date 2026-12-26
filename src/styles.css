@@ -2050,3 +2050,85 @@ option {
     padding-top:24px;
   }
 }
+
+
+/* Shared ATC365 page layout: image on the left, clean content surface on the right. */
+.portal-page-content:not(:has(.atc365-home-simple)) {
+  display:grid;
+  grid-template-columns:minmax(260px, 40%) minmax(0, 60%);
+  align-items:stretch;
+  min-height:calc(100vh - 64px);
+  background:#0b1c2d;
+}
+.portal-page-content:not(:has(.atc365-home-simple))::before {
+  content:"";
+  display:block;
+  min-width:0;
+  min-height:calc(100vh - 64px);
+  background:#111c2d url("/Screenshot_2026-09-24_144533.png") center / cover no-repeat;
+}
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main {
+  box-sizing:border-box;
+  width:100% !important;
+  max-width:none !important;
+  min-width:0;
+  min-height:calc(100vh - 64px);
+  margin:0 !important;
+  padding:clamp(24px,3.2vw,48px) clamp(22px,3.5vw,52px) 48px !important;
+  overflow-wrap:anywhere;
+  background:#fff;
+  color:#172235;
+}
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main h1,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main h2,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main h3,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main h4 {
+  color:#172235;
+}
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main p,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main label {
+  color:#526174;
+}
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main a:not([class*="button"]) {
+  color:#176498;
+}
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main input,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main textarea,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main select {
+  border-color:#cbd5e1;
+  border-radius:3px;
+  background:#fff;
+  color:#172235;
+}
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main button:not([data-variant="outline"]) {
+  border-radius:3px;
+}
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .bg-card,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .bg-background {
+  background:#f8fafc;
+}
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .text-foreground {
+  color:#172235;
+}
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .text-muted-foreground {
+  color:#64748b;
+}
+@media(max-width:900px) {
+  .portal-page-content:not(:has(.atc365-home-simple)) {
+    grid-template-columns:minmax(210px, 34%) minmax(0, 66%);
+  }
+}
+@media(max-width:680px) {
+  .portal-page-content:not(:has(.atc365-home-simple)) {
+    grid-template-columns:minmax(0, 1fr);
+    min-height:0;
+  }
+  .portal-page-content:not(:has(.atc365-home-simple))::before {
+    min-height:0;
+    height:clamp(190px,30vh,270px);
+  }
+  .portal-page-content:not(:has(.atc365-home-simple)) > .portal-main {
+    min-height:calc(100vh - 254px);
+    padding:24px 18px 36px !important;
+  }
+}
