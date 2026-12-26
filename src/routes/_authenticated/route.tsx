@@ -53,27 +53,10 @@ function AuthenticatedLayout() {
             <img src="/2_20261220_154729_0001.png" alt="ATC365 logo" />
           </Link>
           <div className="portal-nav-actions" ref={menuRef}>
-            <div className="topbar-dropdown">
-              <button
-                type="button"
-                className="topbar-menu-trigger"
-                aria-expanded={openMenu === "resources"}
-                aria-haspopup="menu"
-                onClick={() => setOpenMenu((current) => current === "resources" ? null : "resources")}
-              >
-                Resources <span className={openMenu === "resources" ? "topbar-chevron is-open" : "topbar-chevron"} aria-hidden="true">⌄</span>
-              </button>
-              {openMenu === "resources" && (
-                <div className="topbar-dropdown-menu" role="menu">
-                  <Link role="menuitem" to="/charts" onClick={closeMenu}>Charts</Link>
-                  <Link role="menuitem" to="/elibrary" onClick={closeMenu}>eLibrary</Link>
-                </div>
-              )}
-            </div>
-
+            <Link to="/pilot-dashboard" className="play-nav-link" onClick={closeMenu}>Pilot Dashboard</Link>
+            <Link to="/charts" className="play-nav-link" onClick={closeMenu}>Charts</Link>
             <Link to="/flightplans" className="play-nav-link" onClick={closeMenu}>Flight Plans</Link>
-            <Link to="/play" className="play-nav-link" onClick={closeMenu}>Play</Link>
-            <Link to="/promotion" className="play-nav-link" onClick={closeMenu}>Promotions</Link>
+            <Link to="/elibrary" className="play-nav-link" onClick={closeMenu}>Documents</Link>
 
             <div className="topbar-dropdown">
               <button
