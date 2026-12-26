@@ -41,7 +41,6 @@ function AccountPage() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [shareMessage, setShareMessage] = useState("");
-  const [robloxInput, setRobloxInput] = useState("");
   const [robloxBusy, setRobloxBusy] = useState(false);
   const [robloxMessage, setRobloxMessage] = useState("");
   const [robloxFriends, setRobloxFriends] = useState<RobloxAtc365Friends | null>(null);
@@ -67,7 +66,6 @@ function AccountPage() {
         setProfile(p);
         setDisplayName(p.display_name ?? p.discord_username);
         setBio(p.bio ?? "");
-        setRobloxInput(p.roblox_username || "");
         if (p.roblox_username) {
           setRobloxFriendsLoading(true);
           void loadRobloxFriends({ data: {} }).then(setRobloxFriends).catch((error) => {
