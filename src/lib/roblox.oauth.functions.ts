@@ -123,15 +123,7 @@ export const completeRobloxOAuth = createServerFn({ method: "POST" })
       throw new Error("Roblox returned incomplete account information. Please try again.");
     }
 
-    const { data: profiles, error: lookupError } = await admin
-      .from("profiles")
-      .select("id,roblox_user_id,roblox_username");
-    if (lookupError) throw new Error("ATC365 could not check whether this Roblox account is already linked.");
-    const duplicate = (profiles ?? []).find((profile: { id: string; roblox_user_id: number | null; roblox_username: string | null }) =>
-      profile.id !== userId &&
-      (Number(profile.roblox_user_id) === robloxUserId || profile.roblox_username?.toLowerCase() === robloxUsername.toLowerCase())
-    );
-    if (duplicate) throw new Error("This Roblox account is already connected to another ATC365 account.");
+
 
     const { error: saveError } = await admin.from("profiles")
       .update({ roblox_username: robloxUsername, roblox_user_id: robloxUserId })
