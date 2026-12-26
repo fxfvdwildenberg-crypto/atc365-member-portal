@@ -1864,3 +1864,52 @@
 }
 
 .pilot-recent-list { max-height:520px; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:rgba(213,180,91,.45) transparent; }
+
+/* Clean white pilot dashboard panels; keep the application sidebar dark. */
+.atc365-pilot-dashboard .atc365-subpage-heading h1 { color:#fff; }
+.atc365-pilot-dashboard .atc365-subpage-heading p,
+.atc365-pilot-dashboard .atc365-home-eyebrow { display:none; }
+.atc365-pilot-dashboard .pilot-latest-section,
+.atc365-pilot-dashboard .pilot-dashboard-panel {
+  background:#fff;
+  border:1px solid #e5e7eb;
+  border-radius:6px;
+  box-shadow:0 1px 3px rgba(15,23,42,.06);
+}
+.atc365-pilot-dashboard .pilot-section-heading h2,
+.atc365-pilot-dashboard .pilot-latest-route strong,
+.atc365-pilot-dashboard .pilot-recent-route strong,
+.atc365-pilot-dashboard .pilot-chart-summary strong,
+.atc365-pilot-dashboard .pilot-empty-state strong { color:#172235; }
+.atc365-pilot-dashboard .pilot-latest-card {
+  background:#f8fafc;
+  border:1px solid #e5e7eb;
+  color:#172235;
+}
+.atc365-pilot-dashboard .pilot-latest-card:hover { background:#f1f5f9; border-color:#cbd5e1; }
+.atc365-pilot-dashboard .pilot-latest-topline,
+.atc365-pilot-dashboard .pilot-latest-meta,
+.atc365-pilot-dashboard .pilot-recent-date,
+.atc365-pilot-dashboard .pilot-recent-route small,
+.atc365-pilot-dashboard .pilot-chart-summary span,
+.atc365-pilot-dashboard .pilot-empty-state { color:#64748b; }
+.atc365-pilot-dashboard .pilot-plan-tag,
+.atc365-pilot-dashboard .pilot-latest-open,
+.atc365-pilot-dashboard .pilot-text-link,
+.atc365-pilot-dashboard .pilot-empty-state a { color:#176498; }
+.atc365-pilot-dashboard .pilot-latest-route small { color:#64748b; }
+.atc365-pilot-dashboard .pilot-route-line { background:#94a3b8; }
+.atc365-pilot-dashboard .pilot-route-line:after { border-color:#64748b; }
+.atc365-pilot-dashboard .pilot-latest-meta,
+.atc365-pilot-dashboard .pilot-recent-row,
+.atc365-pilot-dashboard .pilot-chart-axis { border-color:#e5e7eb; }
+.atc365-pilot-dashboard .pilot-recent-row { color:#172235; }
+.atc365-pilot-dashboard .pilot-recent-row:hover .pilot-recent-route strong { color:#176498; }
+.atc365-pilot-dashboard .pilot-recent-icon { background:#eff6fb; color:#176498; }
+.atc365-pilot-dashboard .pilot-recent-row > svg:last-child { color:#94a3b8; }
+.atc365-pilot-dashboard .pilot-chart-value,
+.atc365-pilot-dashboard .pilot-chart-axis { color:#64748b; }
+.atc365-pilot-dashboard .pilot-chart-bar-track { background:#f1f5f9; }
+.atc365-pilot-dashboard .pilot-chart-bar { background:#176498; }
+.atc365-pilot-dashboard .pilot-load-error { color:#b91c1c; }
+.portal-sidebar { background:#0b1727 !important; }
