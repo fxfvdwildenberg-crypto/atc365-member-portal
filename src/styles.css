@@ -1913,3 +1913,46 @@
 .atc365-pilot-dashboard .pilot-chart-bar { background:#176498; }
 .atc365-pilot-dashboard .pilot-load-error { color:#b91c1c; }
 .portal-sidebar { background:#0b1727 !important; }
+
+
+/* Login uses the same split layout and imagery as the signed-in homepage. */
+.atc365-login-page { min-height:100vh; display:grid; grid-template-columns:minmax(0,1.12fr) minmax(360px,.88fr); background:#0b1c2d; }
+.atc365-login-photo { min-height:100vh; overflow:hidden; background:#111c2d; }
+.atc365-login-photo img { display:block; width:100%; height:100%; min-height:100vh; object-fit:cover; object-position:center; }
+.atc365-login-panel { min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:56px clamp(28px,5vw,76px) 28px; background:#0b1c2d; }
+.atc365-login-panel .atc365-home-simple-welcome { margin-bottom:26px; }
+.atc365-login-panel .atc365-home-simple-logo { width:min(100%,350px); max-height:150px; margin:0 auto 34px; }
+.atc365-login-panel .atc365-home-simple-actions { width:min(100%,460px); }
+.atc365-login-panel .discord-login-button { min-height:43px; width:100%; justify-content:flex-start; border:1px solid rgb(23 100 152); border-radius:2px; background-color:rgb(23 100 152 / var(--tw-bg-opacity,1)); color:#fff; font-size:.92rem; font-weight:550; }
+.atc365-login-panel .discord-login-button:hover { background-color:rgb(18 82 126 / var(--tw-bg-opacity,1)); }
+.atc365-login-error { width:min(100%,460px); margin-top:14px; color:#fecaca; font-size:.86rem; }
+.atc365-login-panel .atc365-home-simple-legal { margin-top:auto; }
+@media(max-width:760px) {
+  .atc365-login-page { grid-template-columns:1fr; }
+  .atc365-login-photo { min-height:0; height:clamp(230px,38vh,360px); }
+  .atc365-login-photo img { min-height:0; }
+  .atc365-login-panel { min-height:440px; padding:42px 24px 28px; }
+  .atc365-login-panel .atc365-home-simple-welcome { text-align:center; }
+  .atc365-login-panel .atc365-home-simple-logo { width:min(82%,300px); margin-bottom:28px; }
+  .atc365-login-panel .atc365-home-simple-legal { padding-top:30px; }
+}
+.welcome-main { width:min(100% - 32px,760px); padding-top:44px; }
+.welcome-progress-label { display:flex; justify-content:space-between; margin-bottom:12px; color:rgba(255,255,255,.68); font-size:.7rem; font-weight:700; letter-spacing:.13em; }
+.welcome-progress { height:4px; margin-bottom:24px; overflow:hidden; background:rgba(255,255,255,.18); }
+.welcome-progress span { display:block; height:100%; background:#176498; transition:width .2s ease; }
+.welcome-card { border-radius:4px; padding:clamp(22px,4vw,36px); }
+.welcome-title { margin-top:10px; color:#172235; font-size:clamp(1.7rem,3vw,2.2rem); font-weight:650; letter-spacing:-.035em; }
+.welcome-copy { color:#526174; font-size:.94rem; line-height:1.65; }
+.welcome-info { margin-top:20px; padding:16px; border:1px solid #e2e8f0; background:#f8fafc; }
+.welcome-field-label { display:block; color:#64748b; font-size:.68rem; font-weight:750; letter-spacing:.12em; }
+.welcome-atc-id { display:block; margin-top:5px; color:#172235; font-size:1.25rem; }
+.welcome-label { color:#334155; font-size:.86rem; font-weight:650; }
+.welcome-select { width:100%; min-height:44px; border:1px solid #cbd5e1; border-radius:3px; background:#fff; padding:8px 11px; color:#172235; }
+.welcome-hint { color:#526174; font-size:.83rem; }
+.welcome-error { margin-top:18px; color:#b91c1c; font-size:.88rem; }
+.welcome-controls { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; margin-top:28px; padding-top:20px; border-top:1px solid #e2e8f0; }
+.welcome-tour { margin-top:20px; padding:20px; border:1px solid #e2e8f0; background:#f8fafc; color:#172235; }
+.welcome-tour-top { display:flex; justify-content:space-between; gap:12px; font-weight:700; }
+.welcome-tour p { margin-top:12px; color:#526174; font-size:.9rem; line-height:1.6; }
+.welcome-tour a { display:inline-flex; margin-top:16px; color:#176498; font-size:.9rem; font-weight:650; }
+.welcome-tour-controls { display:flex; flex-wrap:wrap; gap:8px; }
