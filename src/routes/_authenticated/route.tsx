@@ -1,4 +1,4 @@
-import { createFileRoute, Outlet, redirect, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Outlet, redirect, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -12,7 +12,6 @@ export const Route = createFileRoute("/_authenticated")({
 });
 
 function AuthenticatedLayout() {
-  const navigate = useNavigate();
   const [openMenu, setOpenMenu] = useState<"exams" | "resources" | "profile" | null>(null);
   const [staffAllowed, setStaffAllowed] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -42,12 +41,6 @@ function AuthenticatedLayout() {
     };
   }, []);
 
-  async function signOut() {
-    await supabase.auth.signOut();
-    setOpenMenu(null);
-    navigate({ to: "/login", replace: true });
-  }
-
   function closeMenu() {
     setOpenMenu(null);
   }
@@ -57,7 +50,7 @@ function AuthenticatedLayout() {
       <header className="portal-nav">
         <nav className="portal-nav-inner">
           <Link to="/home" className="portal-brand" aria-label="ATC365 dashboard">
-            <img src="/2_20261220_154729_0001.png" alt="ATC365 logo" />
+            <img src="/atc365-logo.svg" alt="ATC365 logo" />
           </Link>
           <div className="portal-nav-actions" ref={menuRef}>
             <div className="topbar-dropdown">
@@ -122,7 +115,7 @@ function AuthenticatedLayout() {
                   <Link role="menuitem" to="/account" onClick={closeMenu}>Edit profile</Link>
                   <Link role="menuitem" to="/badges" onClick={closeMenu}>Badges</Link>
                   {staffAllowed && <Link role="menuitem" to="/admin" onClick={closeMenu}>Staff</Link>}
-                  <button type="button" role="menuitem" className="topbar-logout-item" onClick={() => void signOut()}>Log-out</button>
+                  <Link role="menuitem" to="/logout" onClick={closeMenu}>Log out</Link>
                 </div>
               )}
             </div>

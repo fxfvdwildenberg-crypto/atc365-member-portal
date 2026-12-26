@@ -176,7 +176,7 @@ function WelcomePage() {
       <header className="portal-nav">
         <div className="portal-nav-inner">
           <Link to="/home" className="portal-brand" aria-label="ATC365 home">
-            <img src="/2_20261220_154729_0001.png" alt="ATC365" />
+            <img src="/atc365-logo.svg" alt="ATC365" />
           </Link>
           <span className="text-sm text-white/75">Welcome, {discordName}</span>
         </div>
