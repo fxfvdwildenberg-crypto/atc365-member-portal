@@ -1745,3 +1745,20 @@
 }
 /* The homepage has its own legal links inside the navy panel. */
 .portal-shell:has(.atc365-home-simple) > .portal-legal-footer { display: none; }
+
+
+/* Keep every authenticated topbar label consistently white. */
+.portal-nav-actions .play-nav-link,
+.portal-nav-actions .topbar-menu-trigger,
+.portal-nav-actions .topbar-dropdown-menu a,
+.portal-nav-actions .topbar-dropdown-menu a span,
+.portal-nav-actions .topbar-dropdown-menu a small {
+  color: #fff !important;
+}
+.portal-nav-actions .play-nav-link:hover,
+.portal-nav-actions .topbar-dropdown-menu a:hover {
+  color: #fff !important;
+}
+.portal-nav-actions .topbar-dropdown-menu {
+  color: #fff;
+}
