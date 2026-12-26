@@ -16,10 +16,10 @@ function AuthenticatedLayout() {
   const [openMenu, setOpenMenu] = useState<"profile" | null>(null);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const [dashboardMode, setDashboardMode] = useState<"pilot" | "atc">(pathname === "/atc-page" || pathname === "/promotions" ? "atc" : "pilot");
+  const [dashboardMode, setDashboardMode] = useState<"pilot" | "atc">(pathname === "/atc-page" || pathname === "/promotions" || pathname === "/created-flightplans" ? "atc" : "pilot");
 
   useEffect(() => {
-    if (pathname === "/atc-page" || pathname === "/promotions") setDashboardMode("atc");
+    if (pathname === "/atc-page" || pathname === "/promotions" || pathname === "/created-flightplans") setDashboardMode("atc");
     if (pathname === "/pilot-dashboard") setDashboardMode("pilot");
   }, [pathname]);
   const [staffAllowed, setStaffAllowed] = useState(false);
@@ -106,7 +106,7 @@ function AuthenticatedLayout() {
               <>
                 <Link to="/atc-page" title="ATC Dashboard" aria-label="ATC Dashboard" className={pathname === "/atc-page" ? "portal-sidebar-link is-active" : "portal-sidebar-link"} onClick={closeMenu}><RadioTower size={19}/><span>ATC Dashboard</span></Link>
                 <Link to="/play" title="Play" aria-label="Play" className={pathname === "/play" ? "portal-sidebar-link is-active" : "portal-sidebar-link"} onClick={closeMenu}><Plane size={19}/><span>Play</span></Link>
-                <Link to="/flightplans" title="Created Flightplans" aria-label="Created Flightplans" className={pathname === "/flightplans" ? "portal-sidebar-link is-active" : "portal-sidebar-link"} onClick={closeMenu}><FileText size={19}/><span>Created Flightplans</span></Link>
+                <Link to="/created-flightplans" title="Created Flightplans" aria-label="Created Flightplans" className={pathname === "/created-flightplans" ? "portal-sidebar-link is-active" : "portal-sidebar-link"} onClick={closeMenu}><FileText size={19}/><span>Created Flightplans</span></Link>
                 <Link to="/promotions" title="Promote" aria-label="Promote" className={pathname === "/promotions" ? "portal-sidebar-link is-active" : "portal-sidebar-link"} onClick={closeMenu}><Award size={19}/><span>Promote</span></Link>
                 <Link to="/elibrary" title="Documents" aria-label="Documents" className={pathname === "/elibrary" ? "portal-sidebar-link is-active" : "portal-sidebar-link"} onClick={closeMenu}><BookOpen size={19}/><span>Documents</span></Link>
                 <Link to="/charts" title="Charts" aria-label="Charts" className={pathname === "/charts" ? "portal-sidebar-link is-active" : "portal-sidebar-link"} onClick={closeMenu}><Map size={19}/><span>Charts</span></Link>
