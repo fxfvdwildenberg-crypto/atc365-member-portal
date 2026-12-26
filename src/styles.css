@@ -2167,3 +2167,17 @@ option {
     padding-top:20px !important;
   }
 }
+
+
+/* Keep the split-photo layout readable on pages that already use white content cards. */
+.portal-page-content:has(.elibrary-main),
+.portal-page-content:has(.play-main),
+.portal-page-content:has(.account-main) {
+  background:#0b1c2d !important;
+}
+.portal-page-content:has(.elibrary-main) > .portal-main,
+.portal-page-content:has(.play-main) > .portal-main,
+.portal-page-content:has(.account-main) > .portal-main {
+  background:transparent !important;
+  color:#fff !important;
+}
