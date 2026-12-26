@@ -10,6 +10,16 @@ export const Route = createFileRoute("/welcome")({
   beforeLoad: async () => {
     const { data, error } = await supabase.auth.getUser();
     if (error || !data.user) throw redirect({ to: "/login", search: { next: "/welcome" } });
+
+    const { data: profile, error: profileError } = await supabase
+      .from("profiles")
+      .select("onboarding_completed")
+      .eq("id", data.user.id)
+      .maybeSingle();
+
+    if (!profileError && profile?.onboarding_completed) {
+      throw redirect({ to: "/home", replace: true });
+    }
   },
   head: () => ({ meta: [{ title: "Welcome — ATC365" }] }),
   component: WelcomePage,
@@ -62,7 +72,7 @@ function WelcomePage() {
       const { data: auth } = await supabase.auth.getUser();
       if (!auth.user) { if (active) setLoading(false); return; }
       const { data: profile, error: profileError } = await supabase.from("profiles")
-        .select("atc_id,discord_username,country,roblox_username,roblox_verification_code,pending_roblox_username,pending_roblox_user_id")
+        .select("atc_id,discord_username,country,roblox_username,roblox_verification_code,pending_roblox_username,pending_roblox_user_id,onboarding_completed")
         .eq("id", auth.user.id).maybeSingle();
       if (!active) return;
       if (profileError) setError("Your profile could not be loaded. Please refresh the page.");
@@ -111,6 +121,29 @@ function WelcomePage() {
       setRobloxMessage(err instanceof Error ? err.message : "Could not verify your Roblox account. Please try again.");
     } finally {
       setRobloxBusy(false);
+    }
+  }
+
+  async function finishOnboarding() {
+    setSaving(true);
+    setError("");
+    try {
+      const { data: auth, error: authError } = await supabase.auth.getUser();
+      if (authError || !auth.user) throw new Error("Your session expired. Please log in again.");
+      const { data, error: updateError } = await supabase
+        .from("profiles")
+        .update({ onboarding_completed: true })
+        .eq("id", auth.user.id)
+        .select("id")
+        .maybeSingle();
+      if (updateError) throw updateError;
+      if (!data) throw new Error("Your onboarding status could not be saved. Please try again.");
+      await navigate({ to: "/home", replace: true });
+    } catch (err) {
+      console.error("[ATC365 onboarding] Completion failed:", err);
+      setError(err instanceof Error ? err.message : "Could not finish onboarding. Please try again.");
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -230,7 +263,7 @@ function WelcomePage() {
               <Button type="button" variant="outline" disabled={tutorialStep === 0} onClick={() => setTutorialStep((current) => Math.max(0, current - 1))}>Previous page</Button>
               {tutorialStep < tutorialPages.length - 1
                 ? <Button type="button" onClick={() => setTutorialStep((current) => Math.min(tutorialPages.length - 1, current + 1))}>Next page</Button>
-                : <Button type="button" onClick={() => navigate({ to: "/home", replace: true })}>Finish tour · Enter ATC365</Button>}
+                : <Button type="button" disabled={saving} onClick={() => void finishOnboarding()}>{saving ? "Finishing…" : "Finish tour · Enter ATC365"}</Button>}
             </div>}
           </div>
           {step === 2 && !robloxConnected && <p className="mt-3 text-center text-xs text-slate-500">Connecting your Roblox account is required to continue. You must verify that you own the account.</p>}
