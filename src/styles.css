@@ -1969,3 +1969,11 @@ select,
 option {
   font-family: "Agency FB", "Arial Narrow", Arial, sans-serif !important;
 }
+
+
+/* Keep the authenticated navigation visible beside the split homepage. */
+.portal-workspace { display:flex !important; }
+.portal-sidebar { display:block !important; flex:0 0 226px; }
+.sidebar-is-collapsed .portal-sidebar { flex-basis:68px; }
+.portal-page-content:has(.atc365-home-simple) { min-width:0; flex:1 1 auto; overflow:hidden; }
+.portal-page-content > .atc365-home-simple { width:100%; max-width:none; }
