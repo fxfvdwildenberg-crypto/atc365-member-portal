@@ -1352,3 +1352,182 @@
 .atc365-logout-button:disabled { opacity:.55; cursor:wait; }
 .atc365-logout-secondary { background:transparent; color:#fff; border-color:rgba(255,255,255,.24); }
 .atc365-logout-secondary:hover { border-color:#d5b45b; }
+
+
+/* VATSIM-inspired ATC365 member landing page. */
+.atc365-home {
+  width: 100%;
+  max-width: none;
+  padding: 0 0 64px;
+  margin: 0;
+}
+.atc365-vatsim-hero {
+  position: relative;
+  min-height: min(650px, calc(100vh - 72px));
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  background: #101b2c;
+}
+.atc365-vatsim-hero-image {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 48%;
+}
+.atc365-vatsim-hero-shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(5, 13, 25, .66);
+}
+.atc365-vatsim-hero-content {
+  width: min(100% - 64px, 1120px);
+  margin: 0 auto;
+  padding: 90px 0 110px;
+}
+.atc365-vatsim-kicker,.atc365-vatsim-section-kicker {
+  color: #d5b45b;
+  font-size: .7rem;
+  font-weight: 750;
+  letter-spacing: .18em;
+}
+.atc365-vatsim-hero h1 {
+  max-width: 760px;
+  margin-top: 20px;
+  color: #fff;
+  font-size: clamp(2.8rem, 6.5vw, 5.4rem);
+  line-height: 1.02;
+  font-weight: 700;
+  letter-spacing: -.055em;
+}
+.atc365-vatsim-hero-content > p {
+  max-width: 590px;
+  margin-top: 22px;
+  color: rgba(255,255,255,.86);
+  font-size: clamp(1rem, 1.5vw, 1.18rem);
+  line-height: 1.75;
+}
+.atc365-vatsim-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+.atc365-vatsim-button {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 23px;
+  border: 1px solid #d5b45b;
+  border-radius: 3px;
+  font-size: .9rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+.atc365-vatsim-button-primary { background: #d5b45b; color: #111827; }
+.atc365-vatsim-button-primary:hover { background: #e4c875; border-color: #e4c875; }
+.atc365-vatsim-button-outline { background: rgba(9,18,31,.32); color: #fff; border-color: rgba(255,255,255,.7); }
+.atc365-vatsim-button-outline:hover { background: #fff; color: #101b2c; border-color: #fff; }
+.atc365-vatsim-hero-mark {
+  position: absolute;
+  right: max(32px, calc((100vw - 1120px) / 2));
+  bottom: 34px;
+}
+.atc365-vatsim-hero-mark img { width: 126px; height: auto; opacity: .92; }
+.atc365-vatsim-intro {
+  width: min(100% - 64px, 900px);
+  margin: 0 auto;
+  padding: 82px 0 46px;
+  text-align: center;
+}
+.atc365-vatsim-intro h2,.atc365-vatsim-steps h2,.atc365-vatsim-bottom h2 {
+  margin-top: 13px;
+  color: #fff;
+  font-size: clamp(1.8rem, 3.8vw, 2.8rem);
+  line-height: 1.13;
+  font-weight: 680;
+  letter-spacing: -.04em;
+}
+.atc365-vatsim-intro > p {
+  max-width: 730px;
+  margin: 17px auto 0;
+  color: rgba(255,255,255,.68);
+  font-size: 1rem;
+  line-height: 1.8;
+}
+.atc365-vatsim-paths {
+  width: min(100% - 64px, 1120px);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid rgba(255,255,255,.17);
+  border-bottom: 1px solid rgba(255,255,255,.17);
+}
+.atc365-vatsim-path {
+  min-height: 250px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 29px 27px 27px;
+  color: #fff;
+  text-decoration: none;
+  border-right: 1px solid rgba(255,255,255,.14);
+  transition: background .15s ease;
+}
+.atc365-vatsim-path:first-child { border-left: 1px solid rgba(255,255,255,.14); }
+.atc365-vatsim-path:hover { background: rgba(255,255,255,.045); }
+.atc365-vatsim-path-number { color: #d5b45b; font-size: .68rem; font-weight: 750; letter-spacing: .13em; }
+.atc365-vatsim-path h3 { margin-top: 26px; font-size: 1.35rem; font-weight: 650; letter-spacing: -.025em; }
+.atc365-vatsim-path p { margin-top: 10px; color: rgba(255,255,255,.64); font-size: .9rem; line-height: 1.65; }
+.atc365-vatsim-path span { margin-top: auto; padding-top: 23px; color: #e1c16d; font-size: .83rem; font-weight: 700; }
+.atc365-vatsim-path span b { padding-left: 7px; font-size: 1rem; }
+.atc365-vatsim-steps {
+  width: min(100% - 64px, 1120px);
+  margin: 0 auto;
+  padding: 92px 0;
+  display: grid;
+  grid-template-columns: .9fr 1.1fr;
+  gap: 80px;
+  align-items: center;
+}
+.atc365-vatsim-steps-copy > p { max-width: 440px; margin-top: 18px; color: rgba(255,255,255,.67); line-height: 1.8; }
+.atc365-vatsim-step-list { border-top: 1px solid rgba(255,255,255,.16); }
+.atc365-vatsim-step { display: flex; align-items: center; gap: 20px; padding: 20px 0; border-bottom: 1px solid rgba(255,255,255,.16); }
+.atc365-vatsim-step > span { width: 36px; height: 36px; flex: 0 0 36px; display: grid; place-items: center; border: 1px solid rgba(213,180,91,.65); border-radius: 50%; color: #e1c16d; font-size: .82rem; font-weight: 700; }
+.atc365-vatsim-step div { display: grid; gap: 5px; }
+.atc365-vatsim-step strong { color: #fff; font-size: .98rem; font-weight: 650; }
+.atc365-vatsim-step small { color: rgba(255,255,255,.6); font-size: .84rem; line-height: 1.5; }
+.atc365-vatsim-bottom {
+  width: min(100% - 64px, 1120px);
+  margin: 0 auto;
+  padding: 36px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  background: #14243a;
+  border: 1px solid rgba(213,180,91,.25);
+}
+.atc365-vatsim-bottom h2 { font-size: clamp(1.5rem, 3vw, 2.15rem); }
+@media (max-width: 760px) {
+  .atc365-vatsim-hero { min-height: 570px; }
+  .atc365-vatsim-hero-content { width: min(100% - 40px, 1120px); padding: 72px 0 110px; }
+  .atc365-vatsim-hero h1 { font-size: clamp(2.7rem, 12vw, 4.2rem); }
+  .atc365-vatsim-hero-mark { right: 20px; bottom: 22px; }
+  .atc365-vatsim-hero-mark img { width: 100px; }
+  .atc365-vatsim-intro,.atc365-vatsim-paths,.atc365-vatsim-steps,.atc365-vatsim-bottom { width: min(100% - 40px, 1120px); }
+  .atc365-vatsim-intro { padding: 60px 0 32px; }
+  .atc365-vatsim-paths { grid-template-columns: 1fr; }
+  .atc365-vatsim-path { min-height: 205px; border-left: 1px solid rgba(255,255,255,.14); border-right: 1px solid rgba(255,255,255,.14); border-bottom: 1px solid rgba(255,255,255,.14); }
+  .atc365-vatsim-path:first-child { border-bottom: 1px solid rgba(255,255,255,.14); }
+  .atc365-vatsim-path:last-child { border-bottom: 0; }
+  .atc365-vatsim-steps { grid-template-columns: 1fr; gap: 30px; padding: 66px 0; }
+  .atc365-vatsim-bottom { align-items: flex-start; flex-direction: column; padding: 28px 24px; }
+}
