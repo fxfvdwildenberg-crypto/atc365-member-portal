@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, BookOpen, CalendarDays, FileText, Plane, TrendingUp } from "lucide-react";
+import { ArrowRight, CalendarDays, FileText, Plane, TrendingUp } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/pilot-dashboard")({
@@ -38,7 +38,7 @@ function PilotDashboard() {
       start.setDate(start.getDate() - 29);
       const [latestResult, recentResult, monthResult] = await Promise.all([
         (supabase as any).from("flightplans").select("id, plan_data, created_at").eq("user_id", auth.user.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),
-        (supabase as any).from("flightplans").select("id, plan_data, created_at").eq("user_id", auth.user.id).order("created_at", { ascending: false }).limit(8),
+        (supabase as any).from("flightplans").select("id, plan_data, created_at").eq("user_id", auth.user.id).order("created_at", { ascending: false }).limit(1000),
         (supabase as any).from("flightplans").select("id, plan_data, created_at").eq("user_id", auth.user.id).gte("created_at", start.toISOString()).order("created_at", { ascending: true }).limit(1000),
       ]);
       if (!active) return;
@@ -56,7 +56,7 @@ function PilotDashboard() {
   const chartDays = useMemo(() => {
     const counts = new Map<string, number>();
     for (const plan of monthPlans) {
-      const key = plan.created_at?.slice(0, 10);
+      const key = plan.created_at ? dateKey(new Date(plan.created_at)) : "";
       if (key) counts.set(key, (counts.get(key) ?? 0) + 1);
     }
     const today = new Date();
@@ -120,11 +120,6 @@ function PilotDashboard() {
 
       {loadError && <p className="pilot-load-error" role="status">{loadError}</p>}
 
-      <section className="pilot-quick-links">
-        <Link to="/charts"><span><Plane size={19}/></span><strong>Charts</strong><small>Airport charts and procedures</small><ArrowRight size={16}/></Link>
-        <Link to="/flightplans"><span><FileText size={19}/></span><strong>Flight Plans</strong><small>Create and manage plans</small><ArrowRight size={16}/></Link>
-        <Link to="/elibrary"><span><BookOpen size={19}/></span><strong>Documents</strong><small>Manuals and pilot guides</small><ArrowRight size={16}/></Link>
-      </section>
     </main>
   );
 }
