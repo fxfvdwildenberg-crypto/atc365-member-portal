@@ -93,7 +93,7 @@ function CreatedFlightplansPage() {
             const callsign = [p.airline, p.number].filter(Boolean).join("") || "Flight";
             const owner = member?.discord_username || member?.roblox_username || member?.atc_id || "ATC365 Member";
             return (
-              <a className="created-flightplan-row" key={row.id} href={`/flightplans?id=${encodeURIComponent(row.id)}`}>
+              <article className="created-flightplan-row" key={row.id}>
                 <div className="created-flightplan-icon"><Plane size={19}/></div>
                 <div className="created-flightplan-main">
                   <div className="created-flightplan-topline"><strong>{callsign}</strong><span>{owner}</span></div>
@@ -101,7 +101,7 @@ function CreatedFlightplansPage() {
                   <div className="created-flightplan-meta"><span>{p.aircraft || "Aircraft not specified"}</span><span>{p.rules || "IFR"}</span><span>{p.level || "Level not set"}</span></div>
                 </div>
                 <div className="created-flightplan-date"><FileText size={14}/>{new Date(row.created_at).toLocaleDateString()}</div>
-              </a>
+              </article>
             );
           })}
         </div> : <div className="created-flightplans-empty"><FileText size={28}/><strong>No flightplans found</strong><span>{query ? "Try another search." : "Member-created flightplans will appear here."}</span></div>
