@@ -2333,3 +2333,60 @@ option {
   background:#0b1c2d !important;
   color:#fff !important;
 }
+
+
+/* Any rounded white/card surface in authenticated pages should use the ATC365 navy theme. */
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main
+:is(
+  [data-slot="card"],
+  [class~="card"],
+  [class*="card-"],
+  [class*="rounded"][class*="bg-white"],
+  [class*="rounded"][class*="bg-card"],
+  [class*="rounded"][class*="bg-background"],
+  [class*="rounded"][class*="bg-slate-"],
+  [class*="rounded"][class*="bg-gray-"],
+  [class*="rounded"][class*="bg-zinc-"],
+  [class*="rounded"][class*="bg-neutral-"]
+) {
+  background-color:#10263d !important;
+  border-color:rgba(255,255,255,.14) !important;
+  color:#fff !important;
+  box-shadow:none !important;
+}
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main
+:is(
+  [data-slot="card"],
+  [class~="card"],
+  [class*="card-"],
+  [class*="rounded"][class*="bg-white"],
+  [class*="rounded"][class*="bg-card"],
+  [class*="rounded"][class*="bg-background"],
+  [class*="rounded"][class*="bg-slate-"],
+  [class*="rounded"][class*="bg-gray-"],
+  [class*="rounded"][class*="bg-zinc-"],
+  [class*="rounded"][class*="bg-neutral-"]
+) :is(h1,h2,h3,h4,h5,h6,p,span,label,strong,small,dt,dd,li) {
+  color:#fff !important;
+}
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main
+:is(
+  [data-slot="card"],
+  [class~="card"],
+  [class*="card-"],
+  [class*="rounded"][class*="bg-white"],
+  [class*="rounded"][class*="bg-card"],
+  [class*="rounded"][class*="bg-background"],
+  [class*="rounded"][class*="bg-slate-"],
+  [class*="rounded"][class*="bg-gray-"],
+  [class*="rounded"][class*="bg-zinc-"],
+  [class*="rounded"][class*="bg-neutral-"]
+) :is(.text-muted-foreground,.text-gray-500,.text-gray-600,.text-slate-500,.text-slate-600,small) {
+  color:#c5d2df !important;
+}
+/* Keep form controls readable and distinct from the dark card surfaces. */
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main
+:is(input,textarea,select) {
+  background:#fff !important;
+  color:#172235 !important;
+}
