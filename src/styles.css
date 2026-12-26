@@ -2245,3 +2245,91 @@ option {
     min-height:calc(100vh - 64px - clamp(150px,24vh,220px));
   }
 }
+
+
+/* ATC365 dark content surfaces: replace the old white page panels with navy panels. */
+.portal-page-content:not(:has(.atc365-home-simple)) {
+  background:#0b1c2d !important;
+}
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main {
+  background:#0b1c2d !important;
+  color:#fff !important;
+}
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main h1,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main h2,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main h3,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main h4,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main p,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main label {
+  color:#fff;
+}
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .portal-card,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .account-card,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .welcome-card,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .flight-detail-overview,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .pilot-latest-section,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .pilot-dashboard-panel,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .rounded-xl,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .rounded-2xl,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .bg-white,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .bg-card,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .bg-background {
+  background:#10263d !important;
+  border-color:rgba(255,255,255,.14) !important;
+  color:#fff !important;
+  box-shadow:none;
+}
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .welcome-info,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .welcome-tour,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .pilot-latest-card {
+  background:#142d46 !important;
+  border-color:rgba(255,255,255,.14) !important;
+  color:#fff !important;
+}
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .text-foreground,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .text-muted-foreground,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .welcome-copy,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .welcome-hint,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .account-help,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .account-identity p,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .pilot-latest-meta,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .pilot-latest-topline,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .pilot-recent-date,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .pilot-recent-route small,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .pilot-chart-summary span,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .pilot-empty-state {
+  color:#c5d2df !important;
+}
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .pilot-section-heading h2,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .pilot-latest-route strong,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .pilot-recent-route strong,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .pilot-chart-summary strong,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .pilot-empty-state strong,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .account-field > label,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .account-social-grid label,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .welcome-title,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .welcome-atc-id,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .flight-detail-route strong,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .flight-detail-stats strong {
+  color:#fff !important;
+}
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main input,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main textarea,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main select,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .welcome-select {
+  background:#fff !important;
+  color:#172235 !important;
+  border-color:#64748b !important;
+}
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main a:not([class*="button"]) {
+  color:#e7c96f;
+}
+.portal-page-content:has(.flight-planner-page),
+.portal-page-content:has(.flight-preview-page) {
+  background:#0b1c2d !important;
+}
+.portal-page-content:has(.flight-planner-page) > .portal-main,
+.portal-page-content:has(.flight-preview-page) > .portal-main {
+  background:#0b1c2d !important;
+  color:#fff !important;
+}
