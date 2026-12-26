@@ -1,9 +1,16 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { FileText, Plane, RefreshCw, Search } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/created-flightplans")({
+  beforeLoad: async () => {
+    const { data: auth } = await supabase.auth.getUser();
+    if (!auth.user) throw redirect({ to: "/login" });
+    const { data: profile } = await (supabase as any).from("profiles")
+      .select("atc_rank").eq("id", auth.user.id).maybeSingle();
+    if (!profile?.atc_rank) throw redirect({ to: "/home" });
+  },
   head: () => ({ meta: [{ title: "Created Flightplans — ATC365" }] }),
   component: CreatedFlightplansPage,
 });
@@ -14,11 +21,9 @@ type FlightRow = {
   plan_data: Record<string, any> | null;
   created_at: string;
 };
-type Member = { id: string; atc_id: string | null; discord_username: string | null; roblox_username: string | null };
 
 function CreatedFlightplansPage() {
   const [rows, setRows] = useState<FlightRow[]>([]);
-  const [members, setMembers] = useState<Record<string, Member>>({});
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -40,14 +45,6 @@ function CreatedFlightplansPage() {
     }
     const plans = (data ?? []) as FlightRow[];
     setRows(plans);
-    const ids = [...new Set(plans.map((plan) => plan.user_id).filter(Boolean))];
-    if (ids.length) {
-      const { data: profiles } = await (supabase as any).from("profiles")
-        .select("id,atc_id,discord_username,roblox_username").in("id", ids);
-      const next: Record<string, Member> = {};
-      for (const profile of (profiles ?? []) as Member[]) next[profile.id] = profile;
-      setMembers(next);
-    } else setMembers({});
     setLoading(false);
   }, []);
 
@@ -58,12 +55,11 @@ function CreatedFlightplansPage() {
     if (!term) return rows;
     return rows.filter((row) => {
       const p = row.plan_data ?? {};
-      const member = members[row.user_id];
       return [p.airline, p.number, p.departure, p.arrival, p.aircraft, p.route, p.sid, p.star,
-        member?.atc_id, member?.discord_username, member?.roblox_username]
+        ]
         .some((value) => String(value ?? "").toLowerCase().includes(term));
     });
-  }, [rows, members, query]);
+  }, [rows, query]);
 
   return (
     <main className="portal-main created-flightplans-main">
@@ -89,9 +85,8 @@ function CreatedFlightplansPage() {
         filtered.length ? <div className="created-flightplans-list">
           {filtered.map((row) => {
             const p = row.plan_data ?? {};
-            const member = members[row.user_id];
             const callsign = [p.airline, p.number].filter(Boolean).join("") || "Flight";
-            const owner = member?.discord_username || member?.roblox_username || member?.atc_id || "ATC365 Member";
+            const owner = "ATC365 Member";
             return (
               <article className="created-flightplan-row" key={row.id}>
                 <div className="created-flightplan-icon"><Plane size={19}/></div>
