@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDownUp, Bookmark, Clock3, FileText, Plane, Plus, RotateCcw, RotateCw, Route as RouteIcon, Trash2, ZoomIn, ZoomOut, Maximize2 } from "lucide-react";
 import { ATC24_MAP_DATA } from "../../lib/atc24-map-data";
 import { supabase } from "@/integrations/supabase/client";
+import { FlightPlanPreview } from "./flightplans.preview";
 
 export const Route = createFileRoute("/_authenticated/flightplans")({
   head: () => ({ meta: [{ title: "Flight Planning | ATC365" }, { name: "description", content: "Create and manage ATC365 simulation flight plans." }] }),
@@ -143,7 +144,7 @@ function FlightPlans() {
       sessionStorage.setItem("atc365-flightplan-preview", JSON.stringify(previewPlan));
       setPlan(previewPlan);
       setNotice("Saved to My Flights. Opening flight plan…");
-      window.location.assign(`/flightplans/preview?id=${encodeURIComponent(previewPlan.id)}`);
+      window.location.assign(`/flightplans?id=${encodeURIComponent(previewPlan.id)}`);
     } catch (error) {
       setNotice("Could not save flight plan: " + (error instanceof Error ? error.message : "Unknown error"));
     }
@@ -157,6 +158,10 @@ function FlightPlans() {
     setNotice("Flight plan deleted.");
   }
   function newFlight() { setPlan(freshPlan()); setNotice(""); setTab("new"); }
+
+  // Keep the detail view on the already-working Flight Planning route.
+  // This avoids relying on the broken nested/dynamic route matching.
+  if (new URLSearchParams(window.location.search).has("id")) return <FlightPlanPreview />;
 
   return <main className="portal-main flight-planner-page">
     <div className="flight-planner-heading">
@@ -243,7 +248,7 @@ function FlightPlans() {
 
     </div>}
     {(tab==="saved"||tab==="history") && <section className="flight-panel flight-saved-panel"><PanelHeading icon={tab==="saved"?<Bookmark size={17}/>:<Clock3 size={17}/>} title={tab==="saved"?"My Flights":"Flight History"}/>
-      {saved.length===0?<div className="flight-empty-state"><Plane size={28}/><h3>No saved flights yet</h3><p>Generated flight plans are saved automatically and will appear here.</p><button className="flight-secondary-button" onClick={newFlight}><Plus size={16}/> Create a flight</button></div>:<div className="flight-saved-list">{saved.map(item=><article className="flight-saved-item" key={item.id}><div className="flight-saved-route"><strong>{item.departure}</strong><ArrowDownUp size={16}/><strong>{item.arrival}</strong><span>{item.airline}{item.number}</span></div><div className="flight-saved-meta"><span>{item.aircraft}</span><span>{item.date} · {item.time}Z</span><span>{item.rules}</span>{tab==="history"&&<span>Saved {new Date(item.savedAt).toLocaleString()}</span>}</div><div className="flight-saved-actions"><a className="flight-secondary-button flight-open-link" href={`/flightplans/preview?id=${encodeURIComponent(item.id)}`}>{tab==="history"?"Reuse plan":"Open"}</a>{tab==="saved"&&<button className="flight-icon-button" aria-label="Delete saved flight" onClick={()=>remove(item.id)}><Trash2 size={16}/></button>}</div></article>)}</div>}
+      {saved.length===0?<div className="flight-empty-state"><Plane size={28}/><h3>No saved flights yet</h3><p>Generated flight plans are saved automatically and will appear here.</p><button className="flight-secondary-button" onClick={newFlight}><Plus size={16}/> Create a flight</button></div>:<div className="flight-saved-list">{saved.map(item=><article className="flight-saved-item" key={item.id}><div className="flight-saved-route"><strong>{item.departure}</strong><ArrowDownUp size={16}/><strong>{item.arrival}</strong><span>{item.airline}{item.number}</span></div><div className="flight-saved-meta"><span>{item.aircraft}</span><span>{item.date} · {item.time}Z</span><span>{item.rules}</span>{tab==="history"&&<span>Saved {new Date(item.savedAt).toLocaleString()}</span>}</div><div className="flight-saved-actions"><a className="flight-secondary-button flight-open-link" href={`/flightplans?id=${encodeURIComponent(item.id)}`}>{tab==="history"?"Reuse plan":"Open"}</a>{tab==="saved"&&<button className="flight-icon-button" aria-label="Delete saved flight" onClick={()=>remove(item.id)}><Trash2 size={16}/></button>}</div></article>)}</div>}
     </section>}
   </main>;
 }
