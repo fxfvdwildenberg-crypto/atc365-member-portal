@@ -149,6 +149,7 @@ export type Database = {
           id: string
           roblox_username: string
           roblox_user_id: number | null
+          onboarding_completed: boolean
           verified: boolean
         }
         ComputedFields: never
@@ -167,6 +168,7 @@ export type Database = {
           id: string
           roblox_username: string
           roblox_user_id?: number | null
+          onboarding_completed?: boolean
           verified?: boolean
         }
         Update: {
@@ -184,6 +186,7 @@ export type Database = {
           id?: string
           roblox_username?: string
           roblox_user_id?: number | null
+          onboarding_completed?: boolean
           verified?: boolean
         }
         Relationships: []
