@@ -17,6 +17,7 @@ function Home() {
           <Link to="/pilot-dashboard">Pilot Dashboard</Link>
           <Link to="/atc-page">ATC Dashboard</Link>
           <Link to="/exams">Exams</Link>
+          <Link to="/logout" className="atc365-home-simple-logout">Log out</Link>
         </nav>
       </section>
     </main>
