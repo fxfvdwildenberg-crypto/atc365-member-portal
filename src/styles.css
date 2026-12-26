@@ -1862,3 +1862,5 @@
   .pilot-chart-bars { gap:2px; }
   .pilot-chart-value { font-size:.45rem; }
 }
+
+.pilot-recent-list { max-height:520px; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:rgba(213,180,91,.45) transparent; }
