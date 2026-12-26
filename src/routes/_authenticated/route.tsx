@@ -97,7 +97,7 @@ function AuthenticatedLayout() {
             <Link to="/exam" title="Pilot Exam" aria-label="Pilot Exam" className={pathname === "/exam" ? "portal-sidebar-link is-active" : "portal-sidebar-link"} onClick={closeMenu}><GraduationCap size={19}/><span>Pilot Exam</span></Link>
             <Link to="/atc-exam" title="ATC Exam" aria-label="ATC Exam" className={pathname === "/atc-exam" ? "portal-sidebar-link is-active" : "portal-sidebar-link"} onClick={closeMenu}><RadioTower size={19}/><span>ATC Exam</span></Link>
             <Link to="/play" title="Play" aria-label="Play" className={pathname === "/play" ? "portal-sidebar-link is-active" : "portal-sidebar-link"} onClick={closeMenu}><Plane size={19}/><span>Play</span></Link>
-            <Link to="/promotions" title="Promotions" aria-label="Promotions" className={pathname === "/promotions" ? "portal-sidebar-link is-active" : "portal-sidebar-link"} onClick={closeMenu}><Award size={19}/><span>Promotions</span></Link>
+            <Link to="/promotion" title="Promotions" aria-label="Promotions" className={pathname === "/promotion" ? "portal-sidebar-link is-active" : "portal-sidebar-link"} onClick={closeMenu}><Award size={19}/><span>Promotions</span></Link>
             {staffAllowed && <Link to="/admin" title="Staff" aria-label="Staff" className={pathname.startsWith("/admin") ? "portal-sidebar-link is-active" : "portal-sidebar-link"} onClick={closeMenu}><Shield size={19}/><span>Staff</span></Link>}
           </nav>
         </aside>
