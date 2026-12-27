@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { syncDiscordExamRoles } from "@/lib/discord-exam-roles";
 
 async function assignS1DiscordRole(discordId: string): Promise<boolean> {
   const botToken = process.env["DISCORD_BOT_TOKEN"];
@@ -96,6 +97,12 @@ export const startAtcExam = createServerFn({ method: "POST" })
   .inputValidator((data) => startSchema.parse(data ?? {}))
   .handler(async ({ context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    // Check Discord roles on every ATC exam start; the ATC role automatically passes both exams.
+    const discordRoles = await syncDiscordExamRoles(context.userId as string);
+    if (discordRoles.isAtc) {
+      return { exempt: true as const, reason: "Your ATC365 ATC role has been verified." };
+    }
 
     // A current IVAO or VATSIM S1-or-higher controller rating grants an immediate ATC Exam exemption.
     const { data: externalVerifications, error: verificationError } = await supabaseAdmin
