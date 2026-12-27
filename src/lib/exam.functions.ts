@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { syncDiscordExamRoles } from "@/lib/discord-exam-roles";
 
 const QUESTION_BANK = [
   { subject: "Air Law", prompt: "What does IFR stand for?", options: ["Instrument Flight Rules","International Flight Route","Internal Flight Regulations"], correct_index: 0, explanation: "IFR means Instrument Flight Rules." },
@@ -100,6 +101,12 @@ export const startExam = createServerFn({ method: "POST" })
   .handler(async ({ context }) => {
     const userId = context.userId as string;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    // Discord roles are checked server-side on every exam start. Pilot and ATC roles receive the appropriate passes.
+    const discordRoles = await syncDiscordExamRoles(userId);
+    if (discordRoles.isPilot || discordRoles.isAtc) {
+      return { exempt: true as const, reason: discordRoles.isAtc ? "Your ATC365 ATC role has been verified." : "Your ATC365 Pilot role has been verified." };
+    }
 
     // A current IVAO or VATSIM PPL-or-higher pilot rating grants an immediate Pilot Exam exemption.
     const { data: externalVerifications, error: verificationError } = await supabaseAdmin
