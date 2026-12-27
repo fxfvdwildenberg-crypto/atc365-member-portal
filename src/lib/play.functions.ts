@@ -1,9 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-
-const ATC365_ROLE_ID = "1491459844685824051";
-const DISCORD_GUILD_ID = "1490740444466909184";
+import { syncDiscordExamRoles } from "@/lib/discord-exam-roles";
 
 async function signTicket(value: string, secret: string): Promise<string> {
   const key = await crypto.subtle.importKey(
@@ -32,6 +30,12 @@ export const createPlayTicket = createServerFn({ method: "POST" })
     }
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    // Re-check current Discord roles on every Play access attempt and persist any role-based exam exemptions.
+    const discordRoles = await syncDiscordExamRoles(userId);
+    if (!discordRoles.isPilot && !discordRoles.isAtc) {
+      throw new Error("You need the ATC365 Pilot or ATC role to access Play.");
+    }
+
     const [{ data: passedExam, error: examError }, { data: profile, error: profileError }] =
       await Promise.all([
         supabaseAdmin
@@ -57,24 +61,6 @@ export const createPlayTicket = createServerFn({ method: "POST" })
     }
     if (!profile?.discord_id) {
       throw new Error("Your Discord account is not linked to ATC365.");
-    }
-
-    const memberResponse = await fetch(
-      `https://discord.com/api/v10/guilds/${DISCORD_GUILD_ID}/members/${encodeURIComponent(profile.discord_id)}`,
-      { headers: { Authorization: `Bot ${botToken}` } },
-    );
-
-    if (memberResponse.status === 404) {
-      throw new Error("You must be a member of the ATC365 Discord server and have the ATC365 role.");
-    }
-    if (!memberResponse.ok) {
-      console.error("[ATC365 play] Discord membership check failed:", memberResponse.status);
-      throw new Error("Your ATC365 role could not be verified. Please try again.");
-    }
-
-    const member = await memberResponse.json() as { roles?: string[] };
-    if (!member.roles?.includes(ATC365_ROLE_ID)) {
-      throw new Error("You need the ATC365 Discord role to access Play.");
     }
 
     const expires = Math.floor(Date.now() / 1000) + 90;
