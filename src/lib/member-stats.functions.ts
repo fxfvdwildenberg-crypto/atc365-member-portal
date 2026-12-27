@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { syncDiscordExamRoles } from "@/lib/discord-exam-roles";
 
 const emptySchema = z.object({});
 
@@ -10,6 +11,13 @@ export const getMyMemberStats = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const userId = context.userId as string;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    // Sync role-based exam exemptions as soon as the authenticated member dashboard loads.
+    try {
+      await syncDiscordExamRoles(userId);
+    } catch (error) {
+      console.error("[ATC365 stats] Discord role sync will be retried on exam or Play access:", error);
+    }
 
     const [{ data: profile, error: profileError }, { data: attempts, error: attemptsError }, { data: staffAccess, error: staffError }] =
       await Promise.all([
