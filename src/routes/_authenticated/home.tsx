@@ -81,6 +81,20 @@ function Home() {
         </article>
       </section>
 
+      <section className="ops-resource-panel ops-account-panel">
+        <div className="ops-section-heading">
+          <div>
+            <div className="ops-breadcrumb">MEMBER AREA</div>
+            <h2>Account and portal</h2>
+          </div>
+        </div>
+        <div className="ops-resource-table">
+          <Link to="/account"><span>Edit profile</span><small>Personal details and linked accounts</small><span className="ops-open-label">OPEN →</span></Link>
+          <Link to="/badges"><span>Badges</span><small>Your member achievements</small><span className="ops-open-label">OPEN →</span></Link>
+          <Link to="/logout" className="ops-logout-link"><span>Log out</span><small>Sign out of your ATC365 account</small><span className="ops-open-label">LOG OUT →</span></Link>
+        </div>
+      </section>
+
       <section className="ops-resource-panel">
         <div className="ops-section-heading">
           <div>
