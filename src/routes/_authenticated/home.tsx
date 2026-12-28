@@ -40,39 +40,60 @@ function Home() {
   }, []);
 
   return (
-    <main className="portal-main basic-home">
-      <header className="basic-home-header">
-        <p>ATC365 MEMBER PORTAL</p>
-        <h1>Welcome back, {username}</h1>
-        <span>Choose a section to continue.</span>
+    <main className="portal-main ops-home">
+      <header className="ops-page-heading">
+        <div>
+          <div className="ops-breadcrumb">ATC365 / MEMBER PORTAL</div>
+          <h1>Operations overview</h1>
+          <p>Signed in as <strong>{username}</strong></p>
+        </div>
       </header>
 
-      <section className="basic-home-section" aria-labelledby="basic-workspaces">
-        <h2 id="basic-workspaces">Workspaces</h2>
-        <nav className="basic-home-list" aria-label="Workspaces">
-          <Link to="/pilot-dashboard">
-            <span>Pilot dashboard</span>
-            <small>Flight activity and pilot tools</small>
-            <span className="basic-home-arrow" aria-hidden="true">→</span>
-          </Link>
-          <Link to="/atc-page">
-            <span>ATC dashboard</span>
-            <small>Controller tools and operations</small>
-            <span className="basic-home-arrow" aria-hidden="true">→</span>
-          </Link>
-        </nav>
+      <section className="ops-workspace-grid" aria-label="Workspaces">
+        <article className="ops-workspace-panel">
+          <div className="ops-panel-title">
+            <span className="ops-panel-index">01</span>
+            <div>
+              <h2>Pilot operations</h2>
+              <p>Flight planning and pilot resources</p>
+            </div>
+          </div>
+          <div className="ops-panel-links">
+            <Link to="/pilot-dashboard" className="ops-main-link">Pilot dashboard <span>→</span></Link>
+            <Link to="/flightplans">Flight planning <span>→</span></Link>
+            <Link to="/charts">Airport charts <span>→</span></Link>
+          </div>
+        </article>
+
+        <article className="ops-workspace-panel">
+          <div className="ops-panel-title">
+            <span className="ops-panel-index">02</span>
+            <div>
+              <h2>ATC operations</h2>
+              <p>Controller workspace and session tools</p>
+            </div>
+          </div>
+          <div className="ops-panel-links">
+            <Link to="/atc-page" className="ops-main-link">ATC dashboard <span>→</span></Link>
+            <Link to="/created-flightplans">Submitted flight plans <span>→</span></Link>
+            <Link to="/promotions">Rank promotions <span>→</span></Link>
+          </div>
+        </article>
       </section>
 
-      <section className="basic-home-section" aria-labelledby="basic-resources">
-        <h2 id="basic-resources">Resources</h2>
-        <nav className="basic-home-resource-links" aria-label="Resources">
-          <Link to="/exams">Exams</Link>
-          <Link to="/flightplans">Flight plans</Link>
-          <Link to="/charts">Airport charts</Link>
-          <Link to="/elibrary">eLibrary</Link>
-          <Link to="/badges">Badges</Link>
-          <Link to="/account">My account</Link>
-        </nav>
+      <section className="ops-resource-panel">
+        <div className="ops-section-heading">
+          <div>
+            <div className="ops-breadcrumb">PORTAL DIRECTORY</div>
+            <h2>Training and resources</h2>
+          </div>
+        </div>
+        <div className="ops-resource-table">
+          <Link to="/exams"><span>Exams</span><small>Pilot and ATC training</small><span className="ops-open-label">OPEN →</span></Link>
+          <Link to="/elibrary"><span>eLibrary</span><small>Handbooks and documents</small><span className="ops-open-label">OPEN →</span></Link>
+          <Link to="/badges"><span>Member badges</span><small>Your profile achievements</small><span className="ops-open-label">OPEN →</span></Link>
+          <Link to="/account"><span>Account settings</span><small>Profile and linked accounts</small><span className="ops-open-label">OPEN →</span></Link>
+        </div>
       </section>
     </main>
   );

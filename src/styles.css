@@ -3907,3 +3907,735 @@ option {
     margin-right: 0;
   }
 }
+
+
+/* ATC365 operations interface — SimBrief-inspired, not a product clone. */
+.portal-shell {
+  --ops-shell: #252a30;
+  --ops-nav: #191e23;
+  --ops-sidebar: #20262c;
+  --ops-main: #2a3036;
+  --ops-panel: #343b42;
+  --ops-panel-alt: #2e353c;
+  --ops-panel-input: #252b31;
+  --ops-border: #4a535c;
+  --ops-border-soft: #3e474f;
+  --ops-text: #e6eaed;
+  --ops-muted: #a4afb8;
+  --ops-link: #8fc1d4;
+  --ops-link-hover: #b6dce9;
+  --ops-action: #34788b;
+  --ops-action-hover: #40899d;
+  --ops-good: #72b77b;
+  min-height: 100vh;
+  color: var(--ops-text) !important;
+  background: var(--ops-shell) !important;
+  font-family: Arial, Helvetica, sans-serif !important;
+}
+.portal-shell,
+.portal-shell * {
+  font-family: Arial, Helvetica, sans-serif;
+}
+.portal-shell .portal-nav {
+  min-height: 56px;
+  background: var(--ops-nav) !important;
+  border-bottom: 1px solid #394149 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+.portal-shell .portal-nav-inner {
+  min-height: 56px;
+  max-width: none;
+  padding: 5px 18px;
+}
+.portal-shell .portal-brand img {
+  width: 88px;
+  height: 36px;
+  max-width: 88px;
+  object-fit: contain;
+}
+.portal-shell .portal-workspace {
+  max-width: none;
+  min-height: calc(100vh - 56px);
+  margin: 0;
+  background: var(--ops-main) !important;
+}
+.portal-shell .portal-sidebar {
+  background: var(--ops-sidebar) !important;
+  border-right: 1px solid #3c454d !important;
+  box-shadow: none !important;
+}
+.portal-shell .portal-sidebar-heading {
+  min-height: 40px;
+  color: #89959e !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: .12em !important;
+  text-transform: uppercase;
+}
+.portal-shell .portal-sidebar-links {
+  gap: 3px;
+}
+.portal-shell .portal-sidebar-link,
+.portal-shell .sidebar-is-collapsed .portal-sidebar-link {
+  min-height: 35px;
+  padding: 7px 11px;
+  border: 1px solid transparent !important;
+  border-radius: 3px !important;
+  background: transparent !important;
+  color: #c1c9cf !important;
+  box-shadow: none !important;
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  transition: background .12s ease, color .12s ease;
+}
+.portal-shell .portal-sidebar-link svg {
+  width: 16px;
+  height: 16px;
+  color: #8e9ba5 !important;
+}
+.portal-shell .portal-sidebar-link:hover {
+  background: #2a3239 !important;
+  color: #ffffff !important;
+}
+.portal-shell .portal-sidebar-link.is-active {
+  border-color: #3d5967 !important;
+  background: #30434e !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}
+.portal-shell .portal-sidebar-link.is-active svg {
+  color: var(--ops-link) !important;
+}
+.portal-shell .portal-sidebar-divider {
+  height: 1px;
+  margin: 8px 4px;
+  background: #3b444c !important;
+}
+.portal-shell .portal-sidebar-toggle {
+  border: 1px solid #46515a !important;
+  border-radius: 3px !important;
+  background: transparent !important;
+  color: #b7c0c7 !important;
+  box-shadow: none !important;
+}
+.portal-shell .portal-sidebar-toggle:hover {
+  background: #303941 !important;
+}
+.portal-shell .portal-page-content {
+  min-width: 0;
+  background: var(--ops-main) !important;
+}
+.portal-shell .portal-page-content > .portal-main {
+  width: min(100% - 44px, 1440px) !important;
+  max-width: 1440px !important;
+  margin: 0 auto !important;
+  padding: 27px 0 48px !important;
+  color: var(--ops-text) !important;
+  background: transparent !important;
+  overflow-wrap: anywhere;
+}
+.portal-shell .portal-main h1,
+.portal-shell .portal-main h2,
+.portal-shell .portal-main h3,
+.portal-shell .portal-main h4 {
+  color: var(--ops-text) !important;
+  font-family: Arial, Helvetica, sans-serif !important;
+  letter-spacing: normal !important;
+  text-shadow: none !important;
+}
+.portal-shell .portal-main h1 {
+  margin: 0;
+  font-size: 23px !important;
+  line-height: 1.3 !important;
+  font-weight: 600 !important;
+}
+.portal-shell .portal-main h2 {
+  font-size: 15px !important;
+  line-height: 1.35 !important;
+  font-weight: 600 !important;
+}
+.portal-shell .portal-main p,
+.portal-shell .portal-main label,
+.portal-shell .portal-main small,
+.portal-shell .portal-main .text-muted-foreground {
+  color: var(--ops-muted) !important;
+}
+.portal-shell .portal-main a {
+  text-underline-offset: 2px;
+}
+.portal-shell .portal-main .text-foreground,
+.portal-shell .portal-main .text-slate-900,
+.portal-shell .portal-main .text-gray-900 {
+  color: var(--ops-text) !important;
+}
+.portal-shell .portal-main .bg-card,
+.portal-shell .portal-main .bg-background,
+.portal-shell .portal-main .bg-white,
+.portal-shell .portal-main .rounded-2xl,
+.portal-shell .portal-main .rounded-xl,
+.portal-shell .portal-main .rounded-lg,
+.portal-shell .portal-main .portal-card,
+.portal-shell .portal-main .account-card,
+.portal-shell .portal-main .play-card,
+.portal-shell .portal-main .flight-panel,
+.portal-shell .portal-main .legal-card,
+.portal-shell .portal-main .badge-card,
+.portal-shell .portal-main .badge-summary-card,
+.portal-shell .portal-main .welcome-card,
+.portal-shell .portal-main .elibrary-card {
+  border: 1px solid var(--ops-border) !important;
+  border-radius: 4px !important;
+  background: var(--ops-panel) !important;
+  background-image: none !important;
+  color: var(--ops-text) !important;
+  box-shadow: none !important;
+}
+.portal-shell .portal-main [class*="shadow-"] {
+  box-shadow: none !important;
+}
+.portal-shell .portal-main input:not([type="checkbox"]):not([type="radio"]),
+.portal-shell .portal-main textarea,
+.portal-shell .portal-main select,
+.portal-shell .portal-main [role="combobox"] {
+  min-height: 35px;
+  border: 1px solid #59636d !important;
+  border-radius: 3px !important;
+  background: var(--ops-panel-input) !important;
+  color: var(--ops-text) !important;
+  box-shadow: none !important;
+}
+.portal-shell .portal-main input::placeholder,
+.portal-shell .portal-main textarea::placeholder {
+  color: #86939d !important;
+}
+.portal-shell .portal-main input:focus,
+.portal-shell .portal-main textarea:focus,
+.portal-shell .portal-main select:focus {
+  border-color: #6b9db2 !important;
+  outline: 1px solid #6b9db2 !important;
+  box-shadow: none !important;
+}
+.portal-shell .portal-main button {
+  border-radius: 3px;
+  box-shadow: none !important;
+}
+.portal-shell .portal-main button[data-variant="default"],
+.portal-shell .portal-main button.bg-primary,
+.portal-shell .portal-main .elibrary-download,
+.portal-shell .portal-main .flight-generate-button {
+  min-height: 34px;
+  border: 1px solid #43879a !important;
+  border-radius: 3px !important;
+  background: var(--ops-action) !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+.portal-shell .portal-main button[data-variant="default"]:hover,
+.portal-shell .portal-main button.bg-primary:hover,
+.portal-shell .portal-main .elibrary-download:hover,
+.portal-shell .portal-main .flight-generate-button:hover {
+  background: var(--ops-action-hover) !important;
+}
+.portal-shell .portal-main button[data-variant="outline"],
+.portal-shell .portal-main button[data-variant="secondary"] {
+  border: 1px solid #59636d !important;
+  border-radius: 3px !important;
+  background: #3b434b !important;
+  color: var(--ops-text) !important;
+  box-shadow: none !important;
+}
+.portal-shell .portal-main a:not([class*="button"]):not(.ops-main-link) {
+  color: var(--ops-link);
+}
+.portal-shell .portal-main a:hover {
+  color: var(--ops-link-hover);
+}
+.portal-shell .portal-main table {
+  width: 100%;
+  border-collapse: collapse !important;
+  box-shadow: none !important;
+}
+.portal-shell .portal-main thead,
+.portal-shell .portal-main th {
+  background: #2b3238 !important;
+}
+.portal-shell .portal-main th {
+  color: #aeb8c0 !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: .045em !important;
+  text-align: left;
+}
+.portal-shell .portal-main td,
+.portal-shell .portal-main th {
+  padding: 9px 11px !important;
+  border-bottom: 1px solid var(--ops-border-soft) !important;
+}
+.portal-shell .portal-main td {
+  color: #d7dde1 !important;
+  font-size: 12px;
+}
+.portal-shell .portal-main tbody tr:hover td {
+  background: #3a424a !important;
+}
+.portal-shell .topbar-dropdown-menu {
+  border: 1px solid #4b555e !important;
+  border-radius: 3px !important;
+  background: #252c32 !important;
+  box-shadow: 0 5px 18px rgba(0,0,0,.24) !important;
+}
+.portal-shell .topbar-dropdown-menu a {
+  border-radius: 2px !important;
+  color: #dfe5e9 !important;
+  font-size: 12px !important;
+}
+.portal-shell .topbar-dropdown-menu a:hover {
+  background: #39434c !important;
+}
+.portal-shell .profile-menu-trigger {
+  border: 1px solid #4a545c !important;
+  background: #252b31 !important;
+}
+.portal-shell .portal-legal-footer {
+  border-top: 1px solid #3b444c !important;
+  background: var(--ops-nav) !important;
+  color: #8e9aa4 !important;
+  font-size: 11px !important;
+}
+.portal-shell .portal-legal-footer a:hover {
+  color: #ffffff !important;
+}
+
+/* Home dashboard: compact operational panels and a simple directory table. */
+.ops-home {
+  max-width: 1180px !important;
+}
+.ops-page-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin: 0 0 22px;
+  padding: 0 0 16px;
+  border-bottom: 1px solid var(--ops-border);
+}
+.ops-breadcrumb {
+  margin-bottom: 7px;
+  color: #94a1aa;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .11em;
+}
+.ops-page-heading p {
+  margin-top: 5px;
+  font-size: 12px;
+}
+.ops-page-heading p strong {
+  color: #e2e8ec;
+  font-weight: 600;
+}
+.ops-workspace-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+.ops-workspace-panel,
+.ops-resource-panel {
+  min-width: 0;
+  border: 1px solid var(--ops-border);
+  border-radius: 4px;
+  background: var(--ops-panel);
+  box-shadow: none;
+}
+.ops-workspace-panel {
+  padding: 15px 16px 8px;
+}
+.ops-panel-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid var(--ops-border-soft);
+}
+.ops-panel-index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 25px;
+  flex: 0 0 28px;
+  border: 1px solid #59636d;
+  border-radius: 2px;
+  color: #9eb4c0;
+  font-size: 10px;
+  font-weight: 700;
+}
+.ops-panel-title h2 {
+  margin: 0 0 3px !important;
+}
+.ops-panel-title p {
+  margin: 0;
+  font-size: 11px;
+}
+.ops-panel-links {
+  display: grid;
+}
+.ops-panel-links a {
+  display: flex;
+  min-height: 37px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 7px;
+  border-bottom: 1px solid var(--ops-border-soft);
+  color: #dce3e8 !important;
+  font-size: 12px;
+  text-decoration: none;
+}
+.ops-panel-links a:last-child {
+  border-bottom: 0;
+}
+.ops-panel-links a:hover {
+  background: #3b444c;
+  color: #ffffff !important;
+}
+.ops-panel-links a span {
+  color: var(--ops-link);
+  font-size: 15px;
+}
+.ops-panel-links .ops-main-link {
+  font-weight: 700;
+}
+.ops-resource-panel {
+  margin-top: 15px;
+  padding: 15px 16px 4px;
+}
+.ops-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--ops-border-soft);
+}
+.ops-section-heading h2 {
+  margin: 0 !important;
+}
+.ops-resource-table {
+  display: grid;
+}
+.ops-resource-table a {
+  display: grid;
+  grid-template-columns: minmax(150px, .7fr) minmax(180px, 1fr) 65px;
+  align-items: center;
+  gap: 12px;
+  min-height: 38px;
+  padding: 0 7px;
+  border-bottom: 1px solid var(--ops-border-soft);
+  color: #e0e6ea !important;
+  text-decoration: none;
+  font-size: 12px;
+}
+.ops-resource-table a:last-child {
+  border-bottom: 0;
+}
+.ops-resource-table a:hover {
+  background: #3b444c;
+}
+.ops-resource-table a small {
+  color: #9ba8b1;
+  font-size: 11px;
+}
+.ops-open-label {
+  color: var(--ops-link);
+  font-size: 9px;
+  font-weight: 700;
+  text-align: right;
+}
+
+/* Flight planning panels use the same dispatch-console surfaces. */
+.portal-shell .portal-page-content > .portal-main.flight-planner-page .flight-planner-heading h1 {
+  color: var(--ops-text) !important;
+}
+.portal-shell .portal-page-content > .portal-main.flight-planner-page .flight-panel,
+.portal-shell .portal-page-content > .portal-main.flight-planner-page .flight-side-panel,
+.portal-shell .portal-page-content > .portal-main.flight-planner-page .flight-chart-panel,
+.portal-shell .portal-page-content > .portal-main.flight-planner-page .flight-advanced-section {
+  border: 1px solid var(--ops-border) !important;
+  border-radius: 4px !important;
+  background: var(--ops-panel) !important;
+  background-image: none !important;
+  color: var(--ops-text) !important;
+  box-shadow: none !important;
+}
+.portal-shell .portal-page-content > .portal-main.flight-planner-page .flight-panel-heading {
+  border-color: var(--ops-border-soft) !important;
+}
+.portal-shell .portal-page-content > .portal-main.flight-planner-page .flight-panel-heading h2,
+.portal-shell .portal-page-content > .portal-main.flight-planner-page .flight-side-title,
+.portal-shell .portal-page-content > .portal-main.flight-planner-page .flight-section-number {
+  color: var(--ops-text) !important;
+}
+.portal-shell .portal-page-content > .portal-main.flight-planner-page .flight-field label {
+  color: #c5ced4 !important;
+}
+.portal-shell .portal-page-content > .portal-main.flight-planner-page .flight-field input,
+.portal-shell .portal-page-content > .portal-main.flight-planner-page .flight-field select,
+.portal-shell .portal-page-content > .portal-main.flight-planner-page .flight-field textarea,
+.portal-shell .portal-page-content > .portal-main.flight-planner-page .flight-advanced-section input,
+.portal-shell .portal-page-content > .portal-main.flight-planner-page .flight-advanced-section select {
+  border: 1px solid #59636d !important;
+  border-radius: 3px !important;
+  background: var(--ops-panel-input) !important;
+  color: var(--ops-text) !important;
+  box-shadow: none !important;
+}
+.portal-shell .portal-page-content > .portal-main.flight-planner-page .flight-route-preview,
+.portal-shell .portal-page-content > .portal-main.flight-planner-page .flight-ofp-route,
+.portal-shell .portal-page-content > .portal-main.flight-planner-page .flight-saved-item,
+.portal-shell .portal-page-content > .portal-main.flight-planner-page .flight-advanced-grid {
+  border-color: var(--ops-border) !important;
+  background: #2b3238 !important;
+  color: var(--ops-text) !important;
+}
+.portal-shell .portal-page-content > .portal-main.flight-planner-page .flight-route-preview p,
+.portal-shell .portal-page-content > .portal-main.flight-planner-page .flight-ofp-route-text p,
+.portal-shell .portal-page-content > .portal-main.flight-planner-page .flight-route-cities strong,
+.portal-shell .portal-page-content > .portal-main.flight-planner-page .flight-summary-line strong {
+  color: var(--ops-text) !important;
+}
+.portal-shell .portal-page-content > .portal-main.flight-planner-page .flight-summary-line span,
+.portal-shell .portal-page-content > .portal-main.flight-planner-page .flight-route-cities small,
+.portal-shell .portal-page-content > .portal-main.flight-planner-page .flight-route-cities span {
+  color: var(--ops-muted) !important;
+}
+.portal-shell .portal-page-content > .portal-main.flight-planner-page .flight-tabs {
+  border-color: var(--ops-border) !important;
+}
+.portal-shell .portal-page-content > .portal-main.flight-planner-page .flight-tabs button {
+  color: var(--ops-muted) !important;
+}
+.portal-shell .portal-page-content > .portal-main.flight-planner-page .flight-tabs button.active {
+  border-bottom-color: var(--ops-link) !important;
+  color: #ffffff !important;
+}
+.portal-shell .portal-page-content > .portal-main.flight-planner-page .flight-map-toolbar,
+.portal-shell .portal-page-content > .portal-main.flight-planner-page .flight-map-legend {
+  background: #e9eef1 !important;
+  color: #34434e !important;
+}
+.portal-shell .portal-page-content > .portal-main.flight-planner-page .flight-chart-open {
+  background: #e9eef1 !important;
+}
+.portal-shell .portal-page-content > .portal-main.flight-preview-page .flight-print-document {
+  border: 1px solid #cbd3da !important;
+  background: #ffffff !important;
+  color: #202a35 !important;
+  box-shadow: none !important;
+}
+
+/* Restore contrast and useful states in forms, exams, tables and account pages. */
+.portal-shell .portal-main .text-primary,
+.portal-shell .portal-main .text-blue-700 {
+  color: var(--ops-link) !important;
+}
+.portal-shell .portal-main .text-emerald-400,
+.portal-shell .portal-main .text-green-600 {
+  color: var(--ops-good) !important;
+}
+.portal-shell .portal-main .border,
+.portal-shell .portal-main [class*="border-"] {
+  border-color: var(--ops-border) !important;
+}
+.portal-shell .portal-main .bg-slate-50,
+.portal-shell .portal-main .bg-slate-100,
+.portal-shell .portal-main .bg-gray-50 {
+  background: var(--ops-panel-alt) !important;
+}
+.portal-shell .portal-main .text-slate-500,
+.portal-shell .portal-main .text-slate-600,
+.portal-shell .portal-main .text-gray-500,
+.portal-shell .portal-main .text-gray-600 {
+  color: var(--ops-muted) !important;
+}
+.portal-shell .portal-main .exam-main article button,
+.portal-shell .portal-main .exam-main button[data-variant="outline"] {
+  border-color: var(--ops-border) !important;
+  background: #2b3238 !important;
+  color: var(--ops-text) !important;
+}
+.portal-shell .portal-main .exam-main article button:hover {
+  background: #3d464e !important;
+}
+.portal-shell .portal-main .profile-achievement,
+.portal-shell .portal-main .badge-card-earned {
+  border-color: #537b66 !important;
+  background: #293d34 !important;
+}
+.portal-shell .portal-main .badge-status-earned,
+.portal-shell .portal-main .badge-count {
+  color: var(--ops-good) !important;
+}
+.portal-shell .portal-main .elibrary-cover-placeholder {
+  background: #2a3239 !important;
+  color: #a6c5d2 !important;
+}
+.portal-shell .portal-main .account-info-panel,
+.portal-shell .portal-main .account-stat-tile,
+.portal-shell .portal-main .account-friend-row,
+.portal-shell .portal-main .welcome-info,
+.portal-shell .portal-main .welcome-tour,
+.portal-shell .portal-main .play-requirements {
+  border-color: var(--ops-border) !important;
+  background: var(--ops-panel-alt) !important;
+  color: var(--ops-text) !important;
+}
+.portal-shell .portal-main .account-info-panel h3,
+.portal-shell .portal-main .account-info-panel h4,
+.portal-shell .portal-main .account-info-panel strong,
+.portal-shell .portal-main .account-heading h1,
+.portal-shell .portal-main .account-identity h2 {
+  color: var(--ops-text) !important;
+}
+.portal-shell .portal-main .public-profile-footer {
+  color: var(--ops-muted) !important;
+}
+
+/* Sign-in and onboarding: same restrained console styling, no decorative backdrop. */
+.auth-page {
+  background: #252a30 !important;
+  color: var(--ops-text, #e6eaed) !important;
+}
+.auth-page::before {
+  display: none !important;
+  content: none !important;
+}
+.auth-page .auth-card {
+  border: 1px solid #4a535c !important;
+  border-radius: 4px !important;
+  background: #343b42 !important;
+  color: #e6eaed !important;
+  box-shadow: none !important;
+}
+.auth-page .auth-title {
+  color: #f0f3f5 !important;
+  font-size: 24px !important;
+  font-weight: 600 !important;
+  letter-spacing: normal !important;
+}
+.auth-page .auth-subtitle,
+.auth-page .auth-footer,
+.auth-page .auth-content label,
+.auth-page .auth-content .text-muted-foreground {
+  color: #a4afb8 !important;
+}
+.auth-page .auth-content input,
+.auth-page .auth-content select {
+  border: 1px solid #59636d !important;
+  border-radius: 3px !important;
+  background: #252b31 !important;
+  color: #e6eaed !important;
+  box-shadow: none !important;
+}
+.auth-page .auth-content button:not(.discord-login-button) {
+  border-radius: 3px !important;
+  box-shadow: none !important;
+}
+.auth-page .discord-login-button {
+  border-radius: 3px !important;
+}
+.portal-shell .welcome-card,
+.portal-shell .atc365-logout-card,
+.portal-shell .legal-card {
+  border: 1px solid #4a535c !important;
+  border-radius: 4px !important;
+  background: #343b42 !important;
+  color: #e6eaed !important;
+  box-shadow: none !important;
+}
+.portal-shell .welcome-card h1,
+.portal-shell .welcome-card h2,
+.portal-shell .atc365-logout-card h1,
+.portal-shell .legal-card h1,
+.portal-shell .legal-card h2,
+.portal-shell .legal-card strong {
+  color: #e6eaed !important;
+}
+.portal-shell .welcome-card p,
+.portal-shell .atc365-logout-card p,
+.portal-shell .legal-card p,
+.portal-shell .legal-card li {
+  color: #a4afb8 !important;
+}
+.portal-shell .welcome-card button,
+.portal-shell .atc365-logout-button {
+  border: 1px solid #43879a !important;
+  border-radius: 3px !important;
+  background: #34788b !important;
+  color: #ffffff !important;
+}
+.portal-shell .atc365-logout-secondary {
+  border: 1px solid #59636d !important;
+  border-radius: 3px !important;
+  color: #e6eaed !important;
+  background: #3b434b !important;
+}
+.portal-shell .legal-card a,
+.portal-shell .legal-back a {
+  color: var(--ops-link) !important;
+}
+
+/* Responsive behaviour: compact side navigation and stacked operations panels. */
+@media (max-width: 860px) {
+  .portal-shell .portal-sidebar {
+    flex: 0 0 205px;
+    width: 205px;
+  }
+}
+@media (max-width: 680px) {
+  .portal-shell .portal-workspace {
+    display: flex;
+    flex-direction: column;
+  }
+  .portal-shell .portal-sidebar,
+  .portal-shell .sidebar-is-collapsed .portal-sidebar {
+    width: 100%;
+    flex: 0 0 auto;
+    padding: 7px 10px;
+    border-right: 0 !important;
+    border-bottom: 1px solid #3c454d !important;
+  }
+  .portal-shell .portal-sidebar-heading {
+    display: none;
+  }
+  .portal-shell .portal-sidebar-links {
+    flex-direction: row;
+    gap: 5px;
+    overflow-x: auto;
+  }
+  .portal-shell .portal-sidebar-link,
+  .portal-shell .sidebar-is-collapsed .portal-sidebar-link {
+    flex: 0 0 auto;
+    min-height: 34px;
+    padding: 6px 9px;
+  }
+  .portal-shell .sidebar-is-collapsed .portal-sidebar-link span {
+    display: inline;
+  }
+  .portal-shell .portal-page-content > .portal-main {
+    width: min(100% - 28px, 1440px) !important;
+    padding: 23px 0 36px !important;
+  }
+  .ops-workspace-grid {
+    grid-template-columns: 1fr;
+  }
+  .ops-page-heading {
+    margin-bottom: 16px;
+  }
+  .ops-resource-table a {
+    grid-template-columns: minmax(100px, .7fr) minmax(110px, 1fr) 55px;
+    gap: 8px;
+  }
+  .portal-shell .portal-legal-footer {
+    margin-left: 0 !important;
+  }
+}
