@@ -3306,3 +3306,179 @@ body {
   .atc365-subpage-card:hover,
   .atc365-atc-dashboard-card:hover { transform: none !important; }
 }
+
+
+/* Final consistency pass: remove the previous split-photo page treatment. */
+html,
+body,
+#root,
+button,
+input,
+textarea,
+select,
+option {
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+}
+
+.portal-page-content:not(:has(.atc365-home-simple)) {
+  display: block !important;
+  min-height: calc(100vh - 68px);
+  background: var(--atc-page) !important;
+}
+.portal-page-content:not(:has(.atc365-home-simple))::before {
+  display: none !important;
+  content: none !important;
+}
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main {
+  box-sizing: border-box;
+  width: min(100% - 64px, 1240px) !important;
+  max-width: 1240px !important;
+  min-width: 0;
+  min-height: 0 !important;
+  margin: 0 auto !important;
+  padding: 48px 0 76px !important;
+  overflow-wrap: anywhere;
+  background: transparent !important;
+  color: var(--atc-text) !important;
+}
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main h1,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main h2,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main h3,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main h4,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .text-foreground {
+  color: var(--atc-text) !important;
+}
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main p,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main label,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .text-muted-foreground {
+  color: var(--atc-muted) !important;
+}
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main input:not([type="checkbox"]):not([type="radio"]),
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main textarea,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main select {
+  border-color: var(--atc-line) !important;
+  border-radius: 6px !important;
+  background: var(--atc-panel-raised) !important;
+  color: var(--atc-text) !important;
+}
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .bg-card,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .bg-background,
+.portal-page-content:not(:has(.atc365-home-simple)) > .portal-main .bg-white {
+  border-color: var(--atc-line) !important;
+  background: var(--atc-panel) !important;
+  color: var(--atc-text) !important;
+}
+.portal-page-content:has(.play-main),
+.portal-page-content:has(.play-main) > .portal-main {
+  background: var(--atc-page) !important;
+}
+
+/* Onboarding uses the same member-portal surfaces, while login keeps its own brand. */
+.welcome-main {
+  width: min(100% - 40px, 820px);
+  margin: 0 auto;
+  padding: 52px 0 72px;
+}
+.welcome-progress-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 11px;
+  color: var(--atc-muted);
+  font-size: .68rem;
+  font-weight: 750;
+  letter-spacing: .13em;
+}
+.welcome-progress {
+  height: 5px;
+  margin-bottom: 22px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--atc-panel-raised);
+}
+.welcome-progress span { background: var(--atc-gold); }
+.welcome-card {
+  border: 1px solid var(--atc-line) !important;
+  border-radius: 8px !important;
+  background: var(--atc-panel) !important;
+  color: var(--atc-text) !important;
+  box-shadow: none !important;
+}
+.welcome-title {
+  color: var(--atc-text) !important;
+  font-size: clamp(1.7rem, 3vw, 2.25rem);
+  font-weight: 650;
+}
+.welcome-copy,
+.welcome-hint { color: var(--atc-muted) !important; }
+.welcome-info,
+.welcome-tour {
+  border: 1px solid var(--atc-line) !important;
+  border-radius: 6px;
+  background: var(--atc-panel-raised) !important;
+  color: var(--atc-text) !important;
+}
+.welcome-field-label,
+.welcome-label,
+.welcome-tour-top { color: var(--atc-muted) !important; }
+.welcome-atc-id { color: var(--atc-gold) !important; }
+.welcome-select {
+  min-height: 44px;
+  border: 1px solid var(--atc-line) !important;
+  border-radius: 6px !important;
+  background: var(--atc-panel-raised) !important;
+  color: var(--atc-text) !important;
+}
+.welcome-tour a { color: var(--atc-gold) !important; }
+.welcome-controls { border-color: var(--atc-line) !important; }
+.welcome-error { color: oklch(0.78 0.12 25) !important; }
+
+/* Badge collection: earned and locked states stay understated and readable. */
+.badge-summary-card,
+.badge-card {
+  border: 1px solid var(--atc-line) !important;
+  border-radius: 8px !important;
+  background: var(--atc-panel) !important;
+  color: var(--atc-text) !important;
+  box-shadow: none !important;
+}
+.badge-card-earned {
+  border-color: oklch(0.79 0.13 82 / 55%) !important;
+  background: oklch(0.79 0.13 82 / 7%) !important;
+}
+.badge-heading,
+.badges-main h2,
+.badge-card h3 { color: var(--atc-text) !important; }
+.badge-eyebrow,
+.badge-total,
+.badge-description,
+.badge-status { color: var(--atc-muted) !important; }
+.badge-count { color: var(--atc-gold) !important; }
+.badge-icon {
+  border: 1px solid var(--atc-line) !important;
+  border-radius: 7px !important;
+  background: var(--atc-panel-raised) !important;
+  color: var(--atc-muted) !important;
+}
+.badge-icon-earned {
+  border-color: oklch(0.79 0.13 82 / 52%) !important;
+  background: oklch(0.79 0.13 82 / 12%) !important;
+  color: var(--atc-gold) !important;
+}
+.badge-status-earned { color: var(--atc-gold) !important; }
+.badges-main .h-2 { background: var(--atc-panel-raised) !important; }
+.badges-main .h-2 > div { background: var(--atc-gold) !important; }
+
+@media (max-width: 860px) {
+  .portal-page-content:not(:has(.atc365-home-simple)) > .portal-main {
+    width: min(100% - 40px, 1240px) !important;
+    padding: 36px 0 60px !important;
+  }
+}
+@media (max-width: 680px) {
+  .portal-page-content:not(:has(.atc365-home-simple)) > .portal-main {
+    width: min(100% - 32px, 1240px) !important;
+    padding: 32px 0 52px !important;
+  }
+  .welcome-main { width: min(100% - 28px, 820px); padding: 30px 0 48px; }
+}
