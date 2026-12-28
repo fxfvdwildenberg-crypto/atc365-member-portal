@@ -4639,3 +4639,46 @@ option {
     margin-left: 0 !important;
   }
 }
+
+
+/* Consistent grey operational panels across the signed-in portal. */
+.portal-shell {
+  --ops-panel: #343b42;
+  --ops-panel-alt: #343b42;
+}
+.portal-shell .portal-main :is(
+  .ops-workspace-panel, .ops-resource-panel, .portal-card, .account-card,
+  .play-card, .flight-panel, .flight-side-panel, .flight-chart-panel,
+  .flight-advanced-section, .flight-detail-overview, .legal-card,
+  .badge-card, .badge-summary-card, .welcome-card, .elibrary-card,
+  .account-info-panel, .account-stat-tile, .account-friend-row,
+  .welcome-info, .welcome-tour, .play-requirements, .profile-achievement,
+  .atc365-logout-card, .exam-main article, .exam-main .rounded-2xl,
+  .exam-main .rounded-xl
+) {
+  background: #343b42 !important;
+  background-color: #343b42 !important;
+  background-image: none !important;
+  color: #e6eaed !important;
+}
+.portal-shell .portal-main :is(
+  .bg-white, .bg-card, .bg-background, .bg-slate-50, .bg-slate-100,
+  .bg-gray-50, .bg-gray-100, .bg-blue-50, .bg-blue-100,
+  .bg-indigo-50, .bg-indigo-100
+) {
+  background: #343b42 !important;
+  background-color: #343b42 !important;
+}
+.portal-shell .portal-main :is(
+  .ops-workspace-panel, .ops-resource-panel, .flight-detail-overview,
+  .flight-route-preview, .flight-ofp-route, .flight-saved-item,
+  .flight-advanced-grid, .account-info-panel, .account-stat-tile,
+  .account-friend-row, .welcome-info, .welcome-tour, .play-requirements
+) {
+  border-color: #4a535c !important;
+}
+.ops-account-panel { margin-top: 15px; }
+.ops-logout-link .ops-open-label { color: #e3b1a9 !important; }
+@media (max-width: 680px) {
+  .ops-account-panel { margin-top: 12px; }
+}
