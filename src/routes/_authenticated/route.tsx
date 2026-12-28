@@ -1,6 +1,6 @@
 import { createFileRoute, Outlet, redirect, Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { Plane, Map, FileText, BookOpen, Award, PanelLeftClose, PanelLeftOpen, RadioTower } from "lucide-react";
+import { Plane, Map, FileText, BookOpen, Award, PanelLeftClose, PanelLeftOpen, RadioTower, Home, GraduationCap } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated")({
@@ -94,10 +94,15 @@ function AuthenticatedLayout() {
             </button>
           </div>
           <nav className="portal-sidebar-links">
+            <Link to="/home" title="Home" aria-label="Home" className={pathname === "/home" ? "portal-sidebar-link is-active" : "portal-sidebar-link"} onClick={closeMenu}>
+              <Home size={19}/><span>Home</span>
+            </Link>
+            <div className="portal-sidebar-divider"/>
             {dashboardMode === "pilot" ? (
               <>
                 <Link to="/pilot-dashboard" title="Pilot Dashboard" aria-label="Pilot Dashboard" className={pathname === "/pilot-dashboard" ? "portal-sidebar-link is-active" : "portal-sidebar-link"} onClick={closeMenu}><Plane size={19}/><span>Pilot Dashboard</span></Link>
                 <Link to="/flightplans" title="Flight Plans" aria-label="Flight Plans" className={pathname === "/flightplans" ? "portal-sidebar-link is-active" : "portal-sidebar-link"} onClick={closeMenu}><FileText size={19}/><span>Flight Plans</span></Link>
+                <Link to="/exams" title="Exams" aria-label="Exams" className={pathname === "/exams" ? "portal-sidebar-link is-active" : "portal-sidebar-link"} onClick={closeMenu}><GraduationCap size={19}/><span>Exams</span></Link>
                 <Link to="/charts" title="Charts" aria-label="Charts" className={pathname === "/charts" ? "portal-sidebar-link is-active" : "portal-sidebar-link"} onClick={closeMenu}><Map size={19}/><span>Charts</span></Link>
                 <Link to="/elibrary" title="Documents" aria-label="Documents" className={pathname === "/elibrary" ? "portal-sidebar-link is-active" : "portal-sidebar-link"} onClick={closeMenu}><BookOpen size={19}/><span>Documents</span></Link>
                 <Link to="/play" title="Play" aria-label="Play" className={pathname === "/play" ? "portal-sidebar-link is-active" : "portal-sidebar-link"} onClick={closeMenu}><Plane size={19}/><span>Play</span></Link>
@@ -105,6 +110,7 @@ function AuthenticatedLayout() {
             ) : (
               <>
                 <Link to="/atc-page" title="ATC Dashboard" aria-label="ATC Dashboard" className={pathname === "/atc-page" ? "portal-sidebar-link is-active" : "portal-sidebar-link"} onClick={closeMenu}><RadioTower size={19}/><span>ATC Dashboard</span></Link>
+                <Link to="/exams" title="Exams" aria-label="Exams" className={pathname === "/exams" ? "portal-sidebar-link is-active" : "portal-sidebar-link"} onClick={closeMenu}><GraduationCap size={19}/><span>Exams</span></Link>
                 <Link to="/play" title="Play" aria-label="Play" className={pathname === "/play" ? "portal-sidebar-link is-active" : "portal-sidebar-link"} onClick={closeMenu}><Plane size={19}/><span>Play</span></Link>
                 <Link to="/created-flightplans" title="Created Flightplans" aria-label="Created Flightplans" className={pathname === "/created-flightplans" ? "portal-sidebar-link is-active" : "portal-sidebar-link"} onClick={closeMenu}><FileText size={19}/><span>Created Flightplans</span></Link>
                 <Link to="/promotions" title="Promote" aria-label="Promote" className={pathname === "/promotions" ? "portal-sidebar-link is-active" : "portal-sidebar-link"} onClick={closeMenu}><Award size={19}/><span>Promote</span></Link>
@@ -112,6 +118,11 @@ function AuthenticatedLayout() {
                 <Link to="/charts" title="Charts" aria-label="Charts" className={pathname === "/charts" ? "portal-sidebar-link is-active" : "portal-sidebar-link"} onClick={closeMenu}><Map size={19}/><span>Charts</span></Link>
               </>
             )}
+            <div className="portal-sidebar-divider"/>
+            <Link to={dashboardMode === "pilot" ? "/atc-page" : "/pilot-dashboard"} title={dashboardMode === "pilot" ? "Switch to ATC workspace" : "Switch to Pilot workspace"} aria-label={dashboardMode === "pilot" ? "Switch to ATC workspace" : "Switch to Pilot workspace"} className="portal-sidebar-link portal-sidebar-switch" onClick={closeMenu}>
+              {dashboardMode === "pilot" ? <RadioTower size={19}/> : <Plane size={19}/>}
+              <span>{dashboardMode === "pilot" ? "ATC workspace" : "Pilot workspace"}</span>
+            </Link>
             <div className="portal-sidebar-divider"/>
             {staffAllowed && <Link to="/admin" title="Staff" aria-label="Staff" className={pathname.startsWith("/admin") ? "portal-sidebar-link is-active" : "portal-sidebar-link"} onClick={closeMenu}><Award size={19}/><span>Staff</span></Link>}
           </nav>
