@@ -27,6 +27,27 @@ async function assignS1DiscordRole(discordId: string): Promise<boolean> {
   }
 }
 
+// Reproducible per-attempt option order; grading rebuilds the same order server-side.
+function optionOrder(questionId: string, attemptId: string, count: number): number[] {
+  let seed = 2166136261;
+  for (const char of `${attemptId}:${questionId}`) seed = Math.imul(seed ^ char.charCodeAt(0), 16777619) >>> 0;
+  const order = Array.from({ length: count }, (_, i) => i);
+  for (let i = order.length - 1; i > 0; i--) {
+    seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5;
+    const j = (seed >>> 0) % (i + 1);
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+}
+function shuffled<T>(items: T[]): T[] {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
 const ATC_QUESTION_BANK = [
   { subject: "Phraseology", prompt: "A pilot reads back a clearance with an incorrect runway. What should the controller do?", options: ["Accept it if the rest is correct", "Correct the readback and obtain a correct readback", "Immediately cancel the flight plan"], correct_index: 1, explanation: "A safety-critical readback error must be corrected so both parties share the same understanding." },
   { subject: "Phraseology", prompt: "Which transmission is the clearest way to issue a heading?", options: ["Turn a bit left", "Turn left heading two four zero", "Go roughly southwest"], correct_index: 1, explanation: "Use concise, unambiguous phraseology and state the three-digit heading." },
@@ -64,6 +85,13 @@ const ATC_QUESTION_BANK = [
   { subject: "Traffic Management", prompt: "What should a controller do before transferring an aircraft to another frequency?", options: ["Ensure the receiving unit is appropriate and pass the transfer instruction at a suitable time", "Transfer every aircraft at the same instant", "Delete the flight plan"], correct_index: 0, explanation: "Frequency changes should be coordinated and timed to support safe continuity." },
   { subject: "Traffic Management", prompt: "What is the main purpose of a ground movement plan?", options: ["Keep taxiing traffic organised and prevent conflicts on movement areas", "Choose passenger meals", "Assign cruising flight levels"], correct_index: 0, explanation: "Ground control manages movement-area traffic, routes and runway crossings under local procedures." },
   { subject: "Traffic Management", prompt: "Two pilots request the same departure runway at once. What should the controller consider?", options: ["Readiness, separation, runway status, wake turbulence and traffic sequence", "Which pilot has the newer aircraft", "Which callsign is shorter"], correct_index: 0, explanation: "Departure order must be based on operational conditions and applicable separation." },
+  {"subject":"Phraseology","prompt":"When should a controller use 'CORRECTION'?","options":["To identify an error in the previous transmission and give the corrected information","To confirm that an aircraft has changed to another frequency","To advise that a runway inspection has been completed"],"correct_index":0,"explanation":"CORRECTION identifies and amends a transmission error."},
+  {"subject":"Separation","prompt":"Why must wake turbulence be considered when sequencing aircraft?","options":["A preceding aircraft can leave hazardous wake for following traffic","Wake turbulence determines the runway's magnetic direction","Wake turbulence sets the aircraft's transponder code"],"correct_index":0,"explanation":"Wake turbulence can affect following aircraft."},
+  {"subject":"Airspace & Rules","prompt":"What does an airspace class define?","options":["Applicable operating rules, ATC services and clearance requirements","The aircraft manufacturer's maximum take-off mass","The runway direction and aerodrome elevation"],"correct_index":0,"explanation":"Airspace classification determines applicable rules and services."},
+  {"subject":"Clearances & Procedures","prompt":"What should be checked before issuing a runway crossing clearance?","options":["Runway status, conflicting traffic and required coordination","Whether the aircraft has already received take-off clearance","Whether the pilot has selected the destination in the FMS"],"correct_index":0,"explanation":"Runway crossings require careful traffic and runway-status coordination."},
+  {"subject":"Emergencies","prompt":"What does transponder code 7500 indicate?","options":["Unlawful interference","Radio communication failure","General emergency"],"correct_index":0,"explanation":"7500 indicates unlawful interference."},
+  {"subject":"Weather & Aerodrome","prompt":"What does RVR describe?","options":["Visibility distance along the runway from the pilot's perspective","The height of cloud base above mean sea level","The wind speed measured at the aerodrome"],"correct_index":0,"explanation":"Runway visual range reports visibility along the runway."},
+  {"subject":"Traffic Management","prompt":"What is the purpose of a coordinated handoff between ATC units?","options":["Transfer control and relevant traffic information in an agreed manner","Reset aircraft navigation equipment before entering another sector","Allow pilots to select any frequency without instruction"],"correct_index":0,"explanation":"Coordination supports continuity of service and safe transfer of control."},
 ] as const;
 
 function amsterdamDayBounds(now = new Date()) {
@@ -176,15 +204,15 @@ export const startAtcExam = createServerFn({ method: "POST" })
       "Weather & Aerodrome": 5,
       "Traffic Management": 5,
     };
-    const selected = subjects.flatMap((subject) => {
+    const selected = shuffled(subjects.flatMap((subject) => {
       const available = (pool ?? []).filter((question) => question.subject === subject);
       const count = questionCounts[subject] ?? 0;
       if (available.length < count) throw new Error(`Not enough active questions for ${subject}.`);
-      return [...available].sort(() => Math.random() - 0.5).slice(0, count);
-    }).sort(() => Math.random() - 0.5);
+      return shuffled(available).slice(0, count);
+    }));
 
     if (selected.length !== 30) throw new Error("The ATC exam could not prepare 30 questions.");
-    const expiresAt = new Date(Date.now() + 45 * 60 * 1000).toISOString();
+    const expiresAt = new Date(Date.now() + 20 * 60 * 1000).toISOString();
     const { data: attempt, error: attemptError } = await supabaseAdmin.from("exam_attempts").insert({
       user_id: context.userId as string,
       exam_type: "atc",
@@ -212,7 +240,7 @@ export const startAtcExam = createServerFn({ method: "POST" })
         id: question.id,
         subject: question.subject,
         prompt: question.prompt,
-        options: question.options as string[],
+        options: optionOrder(question.id, attempt.id, (question.options as string[]).length).map((i) => (question.options as string[])[i]),
         number: index + 1,
       })),
     };
@@ -228,7 +256,7 @@ export const submitAtcExam = createServerFn({ method: "POST" })
       .eq("id", data.attemptId).eq("user_id", context.userId as string).maybeSingle();
     if (attemptError || !attempt) throw new Error("ATC exam attempt not found.");
     if (attempt.submitted_at) throw new Error("This ATC exam has already been submitted.");
-    if (new Date(attempt.expires_at).getTime() < Date.now()) throw new Error("Your 45-minute ATC exam time has expired.");
+    if (new Date(attempt.expires_at).getTime() < Date.now()) throw new Error("Your 20-minute ATC exam time has expired.");
 
     const { data: attemptQuestions, error: rowsError } = await supabaseAdmin.from("exam_attempt_questions")
       .select("question_id, position").eq("attempt_id", attempt.id).order("position");
@@ -259,15 +287,15 @@ export const submitAtcExam = createServerFn({ method: "POST" })
         questionId: question.id,
         subject: question.subject,
         prompt: question.prompt,
-        selectedAnswer: options[selectedIndex!],
+        selectedAnswer: options[optionOrder(question.id, attempt.id, options.length)[selectedIndex!]],
         correctAnswer: options[question.correct_index],
-        correct: selectedIndex === question.correct_index,
+        correct: optionOrder(question.id, attempt.id, options.length)[selectedIndex!] === question.correct_index,
         explanation: bankQuestion?.explanation ?? "Review the relevant ATC training material for this topic.",
       };
     });
 
     for (const answer of data.answers) {
-      const { error } = await supabaseAdmin.from("exam_attempt_questions").update({ selected_index: answer.selectedIndex })
+      const { error } = await supabaseAdmin.from("exam_attempt_questions").update({ selected_index: optionOrder(answer.questionId, attempt.id, (key.find((q) => q.id === answer.questionId)?.options as string[]).length)[answer.selectedIndex] })
         .eq("attempt_id", attempt.id).eq("question_id", answer.questionId);
       if (error) throw new Error("Your ATC answers could not be saved.");
     }
