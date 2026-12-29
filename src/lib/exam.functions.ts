@@ -290,7 +290,7 @@ export const submitExam = createServerFn({ method: "POST" })
     for (const answer of data.answers) {
       const { error } = await supabaseAdmin
         .from("exam_attempt_questions")
-        .update({ selected_index: optionOrder(answer.questionId, attempt.id, (answerKey.find((q) => q.id === answer.questionId)?.options as string[]).length)[answer.selectedIndex] })
+        .update({ selected_index: optionOrder(answer.questionId, attempt.id, ((answerKey.find((q) => q.id === answer.questionId)?.options ?? []) as string[]).length)[answer.selectedIndex] })
         .eq("attempt_id", attempt.id)
         .eq("question_id", answer.questionId);
       if (error) throw new Error("Your answers could not be saved.");
