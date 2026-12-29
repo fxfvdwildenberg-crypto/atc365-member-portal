@@ -854,7 +854,7 @@
 }
 .account-info-panel h3, .account-info-panel h4 { color: oklch(0.28 0.02 255); }
 .account-info-panel strong { color: oklch(0.25 0.025 255); }
-.account-stat-tile, .account-friend-row {
+.account-stat-tile {
   border: 1px solid oklch(0.90 0.01 255);
   border-radius: 9px;
   background: white;
@@ -863,7 +863,6 @@
 .account-muted { color: oklch(0.53 0.018 255); font-size: .82rem; }
 .account-inline-link { color: oklch(0.52 0.15 255); font-size: .88rem; font-weight: 650; }
 .account-inline-link:hover { color: oklch(0.43 0.16 255); }
-.account-friends-section { border-top: 1px solid oklch(0.88 0.012 255); }
 .public-roblox-name { margin-top: 5px; color: oklch(0.53 0.018 255); font-size: .82rem; }
 .badges-main { width: min(100% - 32px, 1000px); padding-top: 48px; }
 .badge-summary-card, .badge-card {
@@ -4481,7 +4480,7 @@ option {
 }
 .portal-shell .portal-main .account-info-panel,
 .portal-shell .portal-main .account-stat-tile,
-.portal-shell .portal-main .account-friend-row,
+.portal-shell .portal-main
 .portal-shell .portal-main .welcome-info,
 .portal-shell .portal-main .welcome-tour,
 .portal-shell .portal-main .play-requirements {
@@ -4651,7 +4650,7 @@ option {
   .play-card, .flight-panel, .flight-side-panel, .flight-chart-panel,
   .flight-advanced-section, .flight-detail-overview, .legal-card,
   .badge-card, .badge-summary-card, .welcome-card, .elibrary-card,
-  .account-info-panel, .account-stat-tile, .account-friend-row,
+  .account-info-panel, .account-stat-tile,
   .welcome-info, .welcome-tour, .play-requirements, .profile-achievement,
   .atc365-logout-card, .exam-main article, .exam-main .rounded-2xl,
   .exam-main .rounded-xl
