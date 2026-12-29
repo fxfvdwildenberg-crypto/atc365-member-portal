@@ -36,7 +36,7 @@ function WelcomePage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [robloxBusy, setRobloxBusy] = useState(false);
-  const [country, setCountry] = useState("Netherlands");
+  const [country, setCountry] = useState("United States");
   const [discordName, setDiscordName] = useState("your Discord account");
   const [atcId, setAtcId] = useState("");
   const [robloxUsername, setRobloxUsername] = useState("");
@@ -57,7 +57,7 @@ function WelcomePage() {
       if (profile) {
         setAtcId(profile.atc_id || "");
         setDiscordName(profile.discord_username || "your Discord account");
-        setCountry(profile.country || "Netherlands");
+        setCountry(profile.country || "United States");
         setRobloxUsername(profile.roblox_username || "");
         setRobloxConnected(Boolean(profile.roblox_username));
       }
