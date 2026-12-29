@@ -854,7 +854,7 @@
 }
 .account-info-panel h3, .account-info-panel h4 { color: oklch(0.28 0.02 255); }
 .account-info-panel strong { color: oklch(0.25 0.025 255); }
-.account-stat-tile, .account-friend-row {
+.account-stat-tile {
   border: 1px solid oklch(0.90 0.01 255);
   border-radius: 9px;
   background: white;
@@ -863,7 +863,6 @@
 .account-muted { color: oklch(0.53 0.018 255); font-size: .82rem; }
 .account-inline-link { color: oklch(0.52 0.15 255); font-size: .88rem; font-weight: 650; }
 .account-inline-link:hover { color: oklch(0.43 0.16 255); }
-.account-friends-section { border-top: 1px solid oklch(0.88 0.012 255); }
 .public-roblox-name { margin-top: 5px; color: oklch(0.53 0.018 255); font-size: .82rem; }
 .badges-main { width: min(100% - 32px, 1000px); padding-top: 48px; }
 .badge-summary-card, .badge-card {
@@ -4481,7 +4480,7 @@ option {
 }
 .portal-shell .portal-main .account-info-panel,
 .portal-shell .portal-main .account-stat-tile,
-.portal-shell .portal-main .account-friend-row,
+.portal-shell .portal-main
 .portal-shell .portal-main .welcome-info,
 .portal-shell .portal-main .welcome-tour,
 .portal-shell .portal-main .play-requirements {
@@ -4651,7 +4650,7 @@ option {
   .play-card, .flight-panel, .flight-side-panel, .flight-chart-panel,
   .flight-advanced-section, .flight-detail-overview, .legal-card,
   .badge-card, .badge-summary-card, .welcome-card, .elibrary-card,
-  .account-info-panel, .account-stat-tile, .account-friend-row,
+  .account-info-panel, .account-stat-tile,
   .welcome-info, .welcome-tour, .play-requirements, .profile-achievement,
   .atc365-logout-card, .exam-main article, .exam-main .rounded-2xl,
   .exam-main .rounded-xl
@@ -4673,7 +4672,7 @@ option {
   .ops-workspace-panel, .ops-resource-panel, .flight-detail-overview,
   .flight-route-preview, .flight-ofp-route, .flight-saved-item,
   .flight-advanced-grid, .account-info-panel, .account-stat-tile,
-  .account-friend-row, .welcome-info, .welcome-tour, .play-requirements
+  .welcome-info, .welcome-tour, .play-requirements
 ) {
   border-color: #4a535c !important;
 }
@@ -4723,4 +4722,47 @@ option {
   background-color: #2b3238 !important;
   color: #929da6 !important;
   opacity: 0.75;
+}
+
+
+/* Last-resort surface normalization: catch opacity variants such as bg-white/5
+   and dark navy utilities such as bg-slate-900 that exact class selectors miss. */
+.portal-shell .portal-page-content > .portal-main [class*="bg-white"],
+.portal-shell .portal-page-content > .portal-main [class*="bg-blue-"],
+.portal-shell .portal-page-content > .portal-main [class*="bg-indigo-"],
+.portal-shell .portal-page-content > .portal-main [class*="bg-sky-"],
+.portal-shell .portal-page-content > .portal-main [class*="bg-slate-"],
+.portal-shell .portal-page-content > .portal-main [class*="bg-gray-"],
+.portal-shell .portal-page-content > .portal-main [class*="bg-background"],
+.portal-shell .portal-page-content > .portal-main [class*="bg-card"],
+.portal-shell .portal-page-content > .portal-main [class*="bg-primary"],
+.portal-shell .portal-page-content > .portal-main [class*="bg-secondary"],
+.portal-shell .portal-page-content > .portal-main [class*="bg-accent"],
+.portal-shell .portal-page-content > .portal-main [class*="bg-gradient-to-"],
+.portal-shell .portal-page-content > .portal-main [class*="bg-[#"],
+.portal-shell .portal-page-content > .portal-main [class*="bg-[var("] {
+  border-color: #4a535c !important;
+  background: #343b42 !important;
+  background-color: #343b42 !important;
+  background-image: none !important;
+  color: #e6eaed !important;
+}
+
+/* Every card-like block in the signed-in content uses one neutral grey surface. */
+.portal-shell .portal-page-content > .portal-main :is(
+  .rounded-2xl, .rounded-xl, .rounded-lg,
+  .portal-card, .account-card, .account-info-panel, .account-stat-tile,
+  .ops-workspace-panel, .ops-resource-panel, .play-card, .flight-panel,
+  .flight-side-panel, .flight-chart-panel, .flight-advanced-section,
+  .flight-detail-overview, .flight-route-preview, .flight-ofp-route,
+  .flight-saved-item, .legal-card, .badge-card, .badge-summary-card,
+  .welcome-card, .elibrary-card, .admin-list, .admin-list-row,
+  .profile-achievement, .atc365-logout-card, .play-requirements,
+  .welcome-info, .welcome-tour, .exam-main article
+) {
+  border-color: #4a535c !important;
+  background: #343b42 !important;
+  background-color: #343b42 !important;
+  background-image: none !important;
+  color: #e6eaed !important;
 }
