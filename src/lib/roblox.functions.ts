@@ -4,7 +4,6 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { robloxBioContainsVerificationCode } from "@/lib/roblox-verification";
 
 type RobloxUser = { id: number; name: string; displayName?: string };
-type RobloxFriendsResponse = { data?: RobloxUser[]; nextPageCursor?: string | null };
 
 function generateRobloxVerificationCode(): string {
   const values = new Uint32Array(1);
@@ -113,77 +112,4 @@ export const verifyAndLinkRoblox = createServerFn({ method: "POST" })
     if (updateError) throw new Error("Your Roblox account could not be saved. Please try again.");
     return { username: robloxUser.name, displayName: robloxUser.displayName ?? robloxUser.name, userId: robloxUser.id,
       avatarUrl: "https://www.roblox.com/headshot-thumbnail/image?userId=" + robloxUser.id + "&width=150&height=150&format=png" };
-  });
-export const getMyRobloxAtc365Friends = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((data) => z.object({}).parse(data ?? {}))
-  .handler(async ({ context }) => {
-    const userId = context.userId as string;
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: profile, error: profileError } = await supabaseAdmin
-      .from("profiles")
-      .select("roblox_username,roblox_user_id")
-      .eq("id", userId)
-      .maybeSingle();
-    if (profileError || !profile?.roblox_username) {
-      return { connected: false as const, friends: [] as Array<{ atcId: string; discordUsername: string; displayName: string | null; robloxUsername: string }> };
-    }
-
-    const robloxUserId = profile.roblox_user_id ?? (await resolveRobloxUser(profile.roblox_username)).id;
-    if (!profile.roblox_user_id) {
-      const { error: idSaveError } = await supabaseAdmin
-        .from("profiles")
-        .update({ roblox_user_id: robloxUserId })
-        .eq("id", userId);
-      if (idSaveError) throw new Error("Your Roblox account ID could not be saved. Please relink your Roblox account.");
-    }
-    const robloxApiKey = process.env["ROBLOX_API_KEY"];
-    if (!robloxApiKey) {
-      throw new Error("Roblox API is not configured yet. Please contact an ATC365 administrator.");
-    }
-
-    // Roblox now requires authentication for friends-list requests.
-    // Use the supported API-key-authenticated friends/find endpoint.
-    const allRobloxFriends: RobloxUser[] = [];
-    let cursor: string | null = null;
-    for (let page = 0; page < 10; page += 1) {
-      const friendsUrl = new URL(`https://friends.roblox.com/v1/users/${robloxUserId}/friends/find`);
-      friendsUrl.searchParams.set("limit", "100");
-      if (cursor) friendsUrl.searchParams.set("cursor", cursor);
-
-      const friendsResponse = await fetch(friendsUrl, {
-        headers: { "x-api-key": robloxApiKey },
-        signal: AbortSignal.timeout(15_000),
-      });
-      if (!friendsResponse.ok) {
-        console.error("[ATC365 Roblox] Friends API returned:", friendsResponse.status);
-        throw new Error("Roblox friends could not be loaded. Check the Roblox API key permissions.");
-      }
-
-      const friendsPayload = await friendsResponse.json() as RobloxFriendsResponse;
-      allRobloxFriends.push(...(friendsPayload.data ?? []));
-      cursor = friendsPayload.nextPageCursor ?? null;
-      if (!cursor) break;
-    }
-
-    const friendNames = new Set(allRobloxFriends.map((friend) => friend.name.toLowerCase()));
-    if (friendNames.size === 0) return { connected: true as const, friends: [] };
-
-    const { data: members, error: membersError } = await supabaseAdmin
-      .from("profiles")
-      .select("atc_id,discord_username,display_name,roblox_username")
-      .not("roblox_username", "is", null);
-    if (membersError) throw new Error("ATC365 member matches could not be loaded.");
-
-    const friends = (members ?? [])
-      .filter((member) => member.roblox_username && friendNames.has(member.roblox_username.toLowerCase()))
-      .map((member) => ({
-        atcId: member.atc_id,
-        discordUsername: member.discord_username,
-        displayName: member.display_name,
-        robloxUsername: member.roblox_username,
-      }))
-      .sort((a, b) => a.robloxUsername.localeCompare(b.robloxUsername));
-
-    return { connected: true as const, friends };
   });
