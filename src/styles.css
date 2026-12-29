@@ -4682,3 +4682,45 @@ option {
 @media (max-width: 680px) {
   .ops-account-panel { margin-top: 12px; }
 }
+
+
+/* Force every interactive portal button to use the same grey console treatment. */
+.portal-shell button,
+.portal-shell [role="button"],
+.portal-shell input[type="button"],
+.portal-shell input[type="submit"],
+.portal-shell input[type="reset"],
+.portal-shell a[class*="bg-"],
+.portal-shell a[class*="button"],
+.portal-shell [data-slot="button"] {
+  border: 1px solid #59636d !important;
+  border-radius: 4px !important;
+  background: #343b42 !important;
+  background-color: #343b42 !important;
+  background-image: none !important;
+  color: #e6eaed !important;
+  box-shadow: none !important;
+}
+
+.portal-shell button:hover,
+.portal-shell [role="button"]:hover,
+.portal-shell input[type="button"]:hover,
+.portal-shell input[type="submit"]:hover,
+.portal-shell input[type="reset"]:hover,
+.portal-shell a[class*="bg-"]:hover,
+.portal-shell a[class*="button"]:hover,
+.portal-shell [data-slot="button"]:hover {
+  border-color: #73808b !important;
+  background: #424b53 !important;
+  background-color: #424b53 !important;
+  color: #ffffff !important;
+}
+
+.portal-shell button:disabled,
+.portal-shell [role="button"][aria-disabled="true"],
+.portal-shell input:disabled {
+  background: #2b3238 !important;
+  background-color: #2b3238 !important;
+  color: #929da6 !important;
+  opacity: 0.75;
+}
