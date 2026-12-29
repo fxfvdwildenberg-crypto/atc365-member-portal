@@ -3,6 +3,27 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { syncDiscordExamRoles } from "@/lib/discord-exam-roles";
 
+// Reproducible per-attempt option order; grading rebuilds the same order server-side.
+function optionOrder(questionId: string, attemptId: string, count: number): number[] {
+  let seed = 2166136261;
+  for (const char of `${attemptId}:${questionId}`) seed = Math.imul(seed ^ char.charCodeAt(0), 16777619) >>> 0;
+  const order = Array.from({ length: count }, (_, i) => i);
+  for (let i = order.length - 1; i > 0; i--) {
+    seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5;
+    const j = (seed >>> 0) % (i + 1);
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+}
+function shuffled<T>(items: T[]): T[] {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
 const QUESTION_BANK = [
   { subject: "Air Law", prompt: "What does IFR stand for?", options: ["Instrument Flight Rules","International Flight Route","Internal Flight Regulations"], correct_index: 0, explanation: "IFR means Instrument Flight Rules." },
   { subject: "Air Law", prompt: "What does squawk 7700 indicate?", options: ["General emergency","Radio communication failure","Unlawful interference"], correct_index: 0, explanation: "7700 is the general emergency code." },
@@ -34,6 +55,16 @@ const QUESTION_BANK = [
   { subject: "Communications", prompt: "What does 'Wilco' mean?", options: ["I will comply","I have received your transmission only","Unable to communicate"], correct_index: 0, explanation: "Wilco means will comply." },
   { subject: "Communications", prompt: "What should a pilot do if a clearance is unreadable?", options: ["Request repetition or clarification","Guess from context","Proceed without confirmation"], correct_index: 0, explanation: "Safety-critical instructions must be understood." },
   { subject: "Communications", prompt: "What is the purpose of a readback?", options: ["Allow ATC to verify critical instructions were understood correctly","Replace the flight plan","Request a weather report"], correct_index: 0, explanation: "Readbacks help catch misunderstandings." },
+  {"subject":"Air Law","prompt":"What is the purpose of a NOTAM?","options":["Distribute time-critical information about operational changes or hazards","Record the aircraft's permanent registration and ownership details","Replace the flight crew's required pre-flight weather assessment"],"correct_index":0,"explanation":"NOTAMs provide operationally relevant information about changes or hazards."},
+  {"subject":"Aircraft General Knowledge","prompt":"What can an APU provide when the main engines are shut down?","options":["Electrical power and, on equipped aircraft, pneumatic air","Primary forward thrust for the aircraft during taxi","Independent steering and braking power for the landing gear"],"correct_index":0,"explanation":"An APU commonly supplies electrical and pneumatic power."},
+  {"subject":"Instrumentation","prompt":"What does an attitude indicator display?","options":["Pitch and bank relative to the artificial horizon","Distance and bearing to the next navigation waypoint","Engine pressure, temperature and fuel flow information"],"correct_index":0,"explanation":"The attitude indicator displays pitch and bank."},
+  {"subject":"Performance","prompt":"How does a headwind generally affect take-off ground roll?","options":["It generally reduces the ground distance required, all else equal","It always increases the required ground distance","It has no effect on take-off performance"],"correct_index":0,"explanation":"A headwind generally reduces ground roll."},
+  {"subject":"Flight Planning","prompt":"Why should pilots check NOTAMs before departure?","options":["To identify temporary restrictions, outages and operational changes","To confirm the aircraft's current maintenance release","To replace the need to check destination weather"],"correct_index":0,"explanation":"NOTAMs highlight operational changes relevant to the flight."},
+  {"subject":"Meteorology","prompt":"What is a significant hazard associated with freezing precipitation?","options":["Rapid ice accumulation that can degrade aircraft performance","Guaranteed improvement in runway braking action","A permanent reduction in wind speed at all flight levels"],"correct_index":0,"explanation":"Freezing precipitation can cause hazardous ice accumulation."},
+  {"subject":"General Navigation","prompt":"What is the difference between track and heading?","options":["Track is the path over the ground; heading is the direction the nose points","Track is altitude; heading is the aircraft's vertical speed","Track is always true north; heading is always magnetic north"],"correct_index":0,"explanation":"Wind can cause track and heading to differ."},
+  {"subject":"Radio Navigation","prompt":"What does GNSS provide to an appropriately equipped aircraft?","options":["Satellite-based position and navigation information","A direct voice connection to the nearest control tower","An independent measurement of engine temperature"],"correct_index":0,"explanation":"GNSS provides satellite-based navigation data."},
+  {"subject":"Principles of Flight","prompt":"What is the purpose of aircraft trim?","options":["Reduce sustained control forces needed to maintain a flight condition","Increase engine thrust without changing the thrust setting","Automatically prevent every possible stall or overspeed"],"correct_index":0,"explanation":"Trim reduces sustained control pressure."},
+  {"subject":"Communications","prompt":"When should a pilot say 'UNABLE'?","options":["When the pilot cannot comply with an instruction or request as issued","When a clearance has been received and understood correctly","When confirming that a frequency change is complete"],"correct_index":0,"explanation":"UNABLE communicates that an instruction cannot be complied with."},
 ] as const;
 
 async function assignAtplDiscordRole(discordId: string): Promise<boolean> {
@@ -155,14 +186,14 @@ export const startExam = createServerFn({ method: "POST" })
       .in("prompt", QUESTION_BANK.map((question) => question.prompt));
 
     if (poolError) throw new Error("The exam question bank could not be loaded.");
-    const questions = SUBJECTS.flatMap((subject) => {
+    const questions = shuffled(SUBJECTS.flatMap((subject) => {
       const available = (pool ?? []).filter((q) => q.subject === subject);
       if (available.length < 3) throw new Error(`Not enough active questions are available for ${subject}.`);
-      return [...available].sort(() => Math.random() - 0.5).slice(0, 3);
-    });
+      return shuffled(available).slice(0, 3);
+    }));
 
     const now = new Date();
-    const expiresAt = new Date(now.getTime() + 45 * 60 * 1000).toISOString();
+    const expiresAt = new Date(now.getTime() + 20 * 60 * 1000).toISOString();
     const { data: attempt, error: attemptError } = await supabaseAdmin
       .from("exam_attempts")
       .insert({
@@ -195,7 +226,7 @@ export const startExam = createServerFn({ method: "POST" })
         id: q.id,
         subject: q.subject,
         prompt: q.prompt,
-        options: q.options as string[],
+        options: optionOrder(q.id, attempt.id, (q.options as string[]).length).map((i) => (q.options as string[])[i]),
         number: index + 1,
       })),
     };
@@ -253,13 +284,13 @@ export const submitExam = createServerFn({ method: "POST" })
       if (!Array.isArray(options) || !Number.isInteger(selected) || selected! < 0 || selected! >= options.length) {
         throw new Error("One or more selected answers are invalid.");
       }
-      if (selected === question.correct_index) correct += 1;
+      if (optionOrder(question.id, attempt.id, options.length)[selected!] === question.correct_index) correct += 1;
     }
 
     for (const answer of data.answers) {
       const { error } = await supabaseAdmin
         .from("exam_attempt_questions")
-        .update({ selected_index: answer.selectedIndex })
+        .update({ selected_index: optionOrder(answer.questionId, attempt.id, (answerKey.find((q) => q.id === answer.questionId)?.options as string[]).length)[answer.selectedIndex] })
         .eq("attempt_id", attempt.id)
         .eq("question_id", answer.questionId);
       if (error) throw new Error("Your answers could not be saved.");
@@ -298,9 +329,9 @@ export const submitExam = createServerFn({ method: "POST" })
         questionId: question.id,
         subject: question.subject,
         prompt: question.prompt,
-        selectedAnswer: options[selectedIndex],
+        selectedAnswer: options[optionOrder(question.id, attempt.id, options.length)[selectedIndex]],
         correctAnswer: options[question.correct_index],
-        correct: selectedIndex === question.correct_index,
+        correct: optionOrder(question.id, attempt.id, options.length)[selectedIndex] === question.correct_index,
         explanation: bankItem?.explanation ?? "Review the relevant pilot training material for this subject.",
       };
     });
