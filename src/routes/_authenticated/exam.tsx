@@ -35,7 +35,7 @@ function ExamPage() {
   const [error, setError] = useState<string | null>(null);
   const [captureNotice, setCaptureNotice] = useState(false);
   const [expiresAt, setExpiresAt] = useState<string | null>(null);
-  const [remaining, setRemaining] = useState(45 * 60);
+  const [remaining, setRemaining] = useState(20 * 60);
   const [result, setResult] = useState<{ correct: number; total: number; score: number; passed: boolean; roleAssigned: boolean; review: ExamReviewItem[] } | null>(null);
   const [exemptionMessage, setExemptionMessage] = useState<string | null>(null);
 
@@ -131,7 +131,7 @@ function ExamPage() {
       setQuestions(exam.questions as ExamQuestion[]);
       setAttemptId(exam.attemptId);
       setExpiresAt(exam.expiresAt);
-      setRemaining(45 * 60);
+      setRemaining(20 * 60);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not start the exam.");
     } finally { setBusy(false); }
@@ -180,7 +180,7 @@ function ExamPage() {
             <h2 className="text-xl font-semibold">Ready to begin?</h2>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
               You will receive 30 randomly selected questions: three from each of the 10 ATPL subjects. Your questions may differ from another candidate’s exam.
-              You have 45 minutes and need at least 80% (24/30) to pass.
+              You have 20 minutes and need at least 80% (24/30) to pass.
             </p>
             <Button className="mt-6" onClick={beginExam} disabled={busy}>{busy ? "Preparing exam…" : "Start exam"}</Button>
             <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground">
