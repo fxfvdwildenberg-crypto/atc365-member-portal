@@ -2,7 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { getMyMemberStats } from "@/lib/member-stats.functions";
-import { getMyRobloxAtc365Friends } from "@/lib/roblox.functions";
 import { beginRobloxOAuth } from "@/lib/roblox.oauth.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,11 +17,7 @@ type Profile = {
   bio: string;
   verified: boolean;
   roblox_username: string;
-  roblox_verification_code: string | null;
-  pending_roblox_username: string | null;
 };
-
-type RobloxAtc365Friends = Awaited<ReturnType<typeof getMyRobloxAtc365Friends>>;
 
 type MemberStats = Awaited<ReturnType<typeof getMyMemberStats>>;
 
@@ -34,7 +29,6 @@ export const Route = createFileRoute("/_authenticated/account")({
 function AccountPage() {
   const loadStats = useServerFn(getMyMemberStats);
   const startRobloxOAuth = useServerFn(beginRobloxOAuth);
-  const loadRobloxFriends = useServerFn(getMyRobloxAtc365Friends);
   const [stats, setStats] = useState<MemberStats | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [staffRole, setStaffRole] = useState("");
@@ -46,11 +40,18 @@ function AccountPage() {
   const [shareMessage, setShareMessage] = useState("");
   const [robloxBusy, setRobloxBusy] = useState(false);
   const [robloxMessage, setRobloxMessage] = useState("");
-  const [robloxFriends, setRobloxFriends] = useState<RobloxAtc365Friends | null>(null);
-  const [robloxFriendsLoading, setRobloxFriendsLoading] = useState(false);
 
   useEffect(() => {
     let active = true;
+    const linkedRoblox = window.sessionStorage.getItem("atc365.roblox.linked");
+    const robloxError = window.sessionStorage.getItem("atc365.roblox.error");
+    if (linkedRoblox) {
+      setRobloxMessage("Connected @" + linkedRoblox + ".");
+      window.sessionStorage.removeItem("atc365.roblox.linked");
+    } else if (robloxError) {
+      setRobloxMessage(robloxError);
+      window.sessionStorage.removeItem("atc365.roblox.error");
+    }
     void loadStats({ data: {} }).then((result) => { if (active) setStats(result); }).catch((error) => console.error("[ATC365 profile] Stats could not be loaded:", error));
     async function load() {
       try {
@@ -75,16 +76,6 @@ function AccountPage() {
         setDisplayName(p.display_name ?? p.discord_username ?? "");
         setBio(p.bio ?? "");
 
-        if (p.roblox_username) {
-          setRobloxFriendsLoading(true);
-          void loadRobloxFriends({ data: {} }).then((friends) => {
-            if (active) setRobloxFriends(friends);
-          }).catch((error) => {
-            if (active) setRobloxMessage(error instanceof Error ? error.message : "Could not load Roblox friends.");
-          }).finally(() => {
-            if (active) setRobloxFriendsLoading(false);
-          });
-        }
       } catch (error) {
         console.error("[ATC365 profile] Profile could not be loaded:", error);
         if (active) setMessage(error instanceof Error ? error.message : "An unexpected error occurred while loading your profile.");
@@ -119,14 +110,6 @@ function AccountPage() {
       setRobloxMessage(error instanceof Error ? error.message : "Could not start Roblox connection.");
       setRobloxBusy(false);
     }
-  }
-
-  async function refreshRobloxFriends() {
-    setRobloxFriendsLoading(true);
-    setRobloxMessage("");
-    try { setRobloxFriends(await loadRobloxFriends({ data: {} })); }
-    catch (error) { setRobloxMessage(error instanceof Error ? error.message : "Could not load Roblox friends."); }
-    finally { setRobloxFriendsLoading(false); }
   }
 
   async function save(event: React.FormEvent<HTMLFormElement>) {
@@ -174,29 +157,22 @@ function AccountPage() {
             <h3 className="text-lg font-semibold">Roblox account</h3>
             {profile.roblox_username && <span className="rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs text-emerald-300">Connected</span>}
           </div>
-          {profile.roblox_username ? (
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div><p className="font-medium">{profile.roblox_username}</p><p className="text-xs text-white/55">Your Roblox account is linked.</p></div>
-              <Button type="button" variant="outline" disabled={robloxFriendsLoading} onClick={refreshRobloxFriends}>{robloxFriendsLoading ? "Refreshing…" : "Refresh ATC365 friends"}</Button>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
+              {profile.roblox_username ? (
+                <>
+                  <p className="font-medium">@{profile.roblox_username}</p>
+                  <p className="text-xs text-white/55">Your Roblox account is linked. You can replace it using Roblox OAuth.</p>
+                </>
+              ) : (
+                <p className="text-sm text-white/60">No Roblox account is connected yet. Connect one securely through Roblox OAuth.</p>
+              )}
             </div>
-          ) : (
-            <div className="space-y-3">
-              <p className="text-sm text-white/60">Connect your Roblox account securely through Roblox. ATC365 only receives the profile information you authorize.</p>
-              <Button type="button" disabled={robloxBusy} onClick={() => void connectRoblox()}>
-                {robloxBusy ? "Redirecting to Roblox…" : "Connect with Roblox"}
-              </Button>
-            </div>
-          )}
+            <Button type="button" variant="outline" disabled={robloxBusy} onClick={() => void connectRoblox()}>
+              {robloxBusy ? "Redirecting to Roblox…" : profile.roblox_username ? "Change Roblox account" : "Connect with Roblox"}
+            </Button>
+          </div>
           {robloxMessage && <p role="status" className="mt-3 text-sm text-white/65">{robloxMessage}</p>}
-          {profile.roblox_username && (
-            <div className="account-friends-section mt-5 pt-4">
-              <div className="mb-3 flex items-center justify-between gap-2"><h4 className="font-semibold">Roblox friends on ATC365</h4>{robloxFriends?.connected && <span className="text-xs text-white/50">{robloxFriends.friends.length} matched</span>}</div>
-              {robloxFriendsLoading ? <p className="text-sm text-white/55">Checking your Roblox friends…</p> :
-                robloxFriends?.connected && robloxFriends.friends.length > 0 ? (
-                  <div className="space-y-2">{robloxFriends.friends.map((friend) => <div key={friend.atcId} className="account-friend-row flex items-center justify-between gap-3 rounded-lg px-3 py-2"><div className="min-w-0"><p className="truncate text-sm font-medium">{friend.displayName || friend.discordUsername}</p><p className="truncate text-xs text-white/50">Roblox: {friend.robloxUsername} · {friend.atcId}</p></div><Link className="shrink-0 text-xs text-sky-300 hover:text-sky-200" to="/u/$atcId" params={{ atcId: friend.atcId }}>Profile</Link></div>)}</div>
-                ) : robloxFriends?.connected ? <p className="text-sm text-white/55">None of your Roblox friends are linked to ATC365 yet.</p> : <p className="text-sm text-white/55">Connect your Roblox account to find ATC365 friends.</p>}
-            </div>
-          )}
         </section>
         <div className="account-field">
           <label htmlFor="display-name">Display name</label>
