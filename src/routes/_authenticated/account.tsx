@@ -53,28 +53,44 @@ function AccountPage() {
     let active = true;
     void loadStats({ data: {} }).then((result) => { if (active) setStats(result); }).catch((error) => console.error("[ATC365 profile] Stats could not be loaded:", error));
     async function load() {
-      const { data: auth } = await supabase.auth.getUser();
-      if (!auth.user) return;
-      const { data: roleData } = await (supabase as any).rpc("current_staff_role");
-      if (active) setStaffRole(roleData ?? "");
-      const { data } = await supabase.from("profiles")
-        .select("*")
-        .eq("id", auth.user.id).maybeSingle();
-      if (active && data) {
+      try {
+        const { data: auth, error: authError } = await supabase.auth.getUser();
+        if (authError) throw authError;
+        if (!auth.user) {
+          if (active) setMessage("Your session could not be found. Please sign in again.");
+          return;
+        }
+
+        const [{ data: roleData }, { data, error: profileError }] = await Promise.all([
+          (supabase as any).rpc("current_staff_role"),
+          supabase.from("profiles").select("*").eq("id", auth.user.id).maybeSingle(),
+        ]);
+        if (profileError) throw profileError;
+        if (!data) throw new Error("No ATC365 profile was found for this account.");
+
+        if (!active) return;
         const p = data as Profile;
+        setStaffRole(roleData ?? "");
         setProfile(p);
-        setDisplayName(p.display_name ?? p.discord_username);
+        setDisplayName(p.display_name ?? p.discord_username ?? "");
         setBio(p.bio ?? "");
-        setRobloxInput(p.roblox_username || p.pending_roblox_username || "");
-        setRobloxCode(p.roblox_verification_code || "");
+
         if (p.roblox_username) {
           setRobloxFriendsLoading(true);
-          void loadRobloxFriends({ data: {} }).then(setRobloxFriends).catch((error) => {
-            setRobloxMessage(error instanceof Error ? error.message : "Could not load Roblox friends.");
-          }).finally(() => setRobloxFriendsLoading(false));
+          void loadRobloxFriends({ data: {} }).then((friends) => {
+            if (active) setRobloxFriends(friends);
+          }).catch((error) => {
+            if (active) setRobloxMessage(error instanceof Error ? error.message : "Could not load Roblox friends.");
+          }).finally(() => {
+            if (active) setRobloxFriendsLoading(false);
+          });
         }
+      } catch (error) {
+        console.error("[ATC365 profile] Profile could not be loaded:", error);
+        if (active) setMessage(error instanceof Error ? error.message : "An unexpected error occurred while loading your profile.");
+      } finally {
+        if (active) setLoading(false);
       }
-      if (active) setLoading(false);
     }
     void load();
     return () => { active = false; };
@@ -125,7 +141,7 @@ function AccountPage() {
   }
 
   if (loading) return <main className="portal-main"><p>Loading your account…</p></main>;
-  if (!profile) return <main className="portal-main"><p>Could not load your profile. Please refresh.</p></main>;
+  if (!profile) return <main className="portal-main"><p role="alert">{message || "Could not load your profile. Please refresh."}</p></main>;
 
   return (
     <main className="portal-main account-main">
