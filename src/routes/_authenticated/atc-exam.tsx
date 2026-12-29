@@ -24,7 +24,7 @@ function AtcExamPage() {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [attemptId, setAttemptId] = useState<string | null>(null);
   const [expiresAt, setExpiresAt] = useState<string | null>(null);
-  const [remaining, setRemaining] = useState(45 * 60);
+  const [remaining, setRemaining] = useState(20 * 60);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [current, setCurrent] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -115,7 +115,7 @@ function AtcExamPage() {
       setQuestions(exam.questions as Question[]);
       setAttemptId(exam.attemptId);
       setExpiresAt(exam.expiresAt);
-      setRemaining(45 * 60);
+      setRemaining(20 * 60);
       setCaptureNotice(false);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not start the ATC exam.");
@@ -159,7 +159,7 @@ function AtcExamPage() {
           <h2 className="text-xl font-semibold text-foreground">Before you begin</h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
             <div className="rounded-xl bg-muted p-4"><strong className="block text-2xl text-foreground">30</strong><span className="text-sm text-muted-foreground">Questions</span></div>
-            <div className="rounded-xl bg-muted p-4"><strong className="block text-2xl text-foreground">45:00</strong><span className="text-sm text-muted-foreground">Time limit</span></div>
+            <div className="rounded-xl bg-muted p-4"><strong className="block text-2xl text-foreground">20:00</strong><span className="text-sm text-muted-foreground">Time limit</span></div>
             <div className="rounded-xl bg-muted p-4"><strong className="block text-2xl text-foreground">80%</strong><span className="text-sm text-muted-foreground">Pass mark</span></div>
           </div>
           <ul className="mt-5 list-disc space-y-2 pl-5 text-sm text-muted-foreground">
