@@ -58,7 +58,7 @@ function createWebsiteDiscordComponentEmbed() {
           {
             type: 10,
             content:
-              "**ATC365**\\n-# Smooth Operations\\n\\n> Inspired by professional flight simulation networks such as VATSIM and IVAO, ATC365 strives to bring realistic air traffic control to PTFS through authentic phraseology, structured procedures, and a dedicated aviation community.",
+              "**ATC365**\n-# Smooth Operations\n\n> Inspired by professional flight simulation networks such as VATSIM and IVAO, ATC365 strives to bring realistic air traffic control to PTFS through authentic phraseology, structured procedures, and a dedicated aviation community.",
           },
           {
             type: 14,
@@ -68,7 +68,7 @@ function createWebsiteDiscordComponentEmbed() {
           {
             type: 10,
             content:
-              "> Since 2026, ATC365 is the most realistic server in PTFS, bringing Oceanic airspaces, better procedures, and even more to give people that dont have a strong enough PC for IVAO or VATSIM to still get a realistic experience\\n> ***#CheckItOut!***",
+              "> Since 2026, ATC365 is the most realistic server in PTFS, bringing Oceanic airspaces, better procedures, and even more to give people that dont have a strong enough PC for IVAO or VATSIM to still get a realistic experience\n> ***#CheckItOut!***",
           },
           {
             type: 14,
