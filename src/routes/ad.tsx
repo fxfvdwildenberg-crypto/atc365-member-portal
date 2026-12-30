@@ -10,7 +10,7 @@ const discordComponentEmbed = {
         items: [
           {
             media: {
-              url: "getRotatingAdPreviewImage()",
+              url: "https://atc365.vercel.app/Every%20Flight%2C%20Has%20it's%20own%20voice_20261230_183819_0000.png",
             },
           },
         ],
@@ -63,7 +63,7 @@ const discordComponentEmbed = {
         items: [
           {
             media: {
-              url: "getRotatingAdPreviewImage()",
+              url: "https://atc365.vercel.app/Every%20Flight%2C%20Has%20it's%20own%20voice_20261230_183819_0000.png",
             },
           },
         ],
@@ -73,7 +73,7 @@ const discordComponentEmbed = {
 };
 
 const rotatingAdPreviewImages = [
-  "getRotatingAdPreviewImage()",
+  "https://atc365.vercel.app/Every%20Flight%2C%20Has%20it's%20own%20voice_20261230_183819_0000.png",
   "https://atc365.vercel.app/Copy%20of%20Copy%20of%20Add%20a%20little%20bit%20of%20body%20text%20(Video)_20261230_172101_0000.gif",
   "https://atc365.vercel.app/Copy%20of%20Add%20a%20little%20bit%20of%20body%20text%20(Video)_20261230_172928_0000.gif",
   "https://atc365.vercel.app/Copy%20of%20Add%20a%20little%20bit%20of%20body%20text%20(Video)_20261230_172241_0000.gif",
@@ -105,8 +105,7 @@ export const Route = createFileRoute("/ad")({
       { property: "og:type", content: "website" },
       {
         property: "og:image",
-        content:
-          "getRotatingAdPreviewImage()",
+        content: getRotatingAdPreviewImage(),
       },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "ATC365 — Smooth Operations" },
@@ -117,8 +116,7 @@ export const Route = createFileRoute("/ad")({
       },
       {
         name: "twitter:image",
-        content:
-          "getRotatingAdPreviewImage()",
+        content: getRotatingAdPreviewImage(),
       },
     ]
   }),
