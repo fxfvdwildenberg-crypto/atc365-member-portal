@@ -107,60 +107,57 @@ function getRotatingBottomAdImage() {
 
 function createWebsiteDiscordComponentEmbed(bottomImage = getRotatingBottomAdImage()) {
   return {
-    components: [
-      {
-        type: 17,
-        accent_color: 16777215,
-        components: [
-          {
-            type: 12,
-            items: [{ media: { url: fixedTopAdImage } }],
-          },
-          {
-            type: 10,
-            content:
-              "**ATC365**\n-# Smooth Operations\n\n> Inspired by professional flight simulation networks such as VATSIM and IVAO, ATC365 strives to bring realistic air traffic control to PTFS through authentic phraseology, structured procedures, and a dedicated aviation community.",
-          },
-          {
-            type: 14,
-            divider: true,
-            spacing: 1,
-          },
-          {
-            type: 10,
-            content:
-              "> Since 2026, ATC365 is the most realistic server in PTFS, bringing Oceanic airspaces, better procedures, and even more to give people that dont have a strong enough PC for IVAO or VATSIM to still get a realistic experience\n> ***#CheckItOut!***",
-          },
-          {
-            type: 14,
-            divider: true,
-            spacing: 1,
-          },
-          {
-            type: 12,
-            items: [{ media: { url: bottomImage } }],
-          },
-          {
-            type: 1,
-            components: [
-              {
-                type: 2,
-                style: 5,
-                label: "Join us",
-                url: "https://discord.gg/Ahsgnwa5KT",
-              },
-              {
-                type: 2,
-                style: 5,
-                label: "Website",
-                url: "https://atc365.vercel.app",
-              },
-            ],
-          },
-        ],
-      },
-    ],
-    flags: 32768,
+    component: {
+      type: 17,
+      accent_color: 16777215,
+      components: [
+        {
+          type: 12,
+          items: [{ media: { url: fixedTopAdImage } }],
+        },
+        {
+          type: 10,
+          content:
+            "**ATC365**\\n-# Smooth Operations\\n\\n> Inspired by professional flight simulation networks such as VATSIM and IVAO, ATC365 strives to bring realistic air traffic control to PTFS through authentic phraseology, structured procedures, and a dedicated aviation community.",
+        },
+        {
+          type: 14,
+          divider: true,
+          spacing: 1,
+        },
+        {
+          type: 10,
+          content:
+            "> Since 2026, ATC365 is the most realistic server in PTFS, bringing Oceanic airspaces, better procedures, and even more to give people that dont have a strong enough PC for IVAO or VATSIM to still get a realistic experience\\n> ***#CheckItOut!***",
+        },
+        {
+          type: 14,
+          divider: true,
+          spacing: 1,
+        },
+        {
+          type: 12,
+          items: [{ media: { url: bottomImage } }],
+        },
+        {
+          type: 1,
+          components: [
+            {
+              type: 2,
+              style: 5,
+              label: "Join us",
+              url: "https://discord.gg/Ahsgnwa5KT",
+            },
+            {
+              type: 2,
+              style: 5,
+              label: "Website",
+              url: "https://atc365.vercel.app",
+            },
+          ],
+        },
+      ],
+    },
   };
 }
 
