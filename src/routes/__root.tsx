@@ -105,7 +105,7 @@ function getRotatingBottomAdImage() {
   return rotatingBottomAdImages[index];
 }
 
-function createWebsiteDiscordComponentEmbed() {
+function createWebsiteDiscordComponentEmbed(bottomImage = getRotatingBottomAdImage()) {
   return {
     components: [
       {
@@ -138,7 +138,7 @@ function createWebsiteDiscordComponentEmbed() {
           },
           {
             type: 12,
-            items: [{ media: { url: getRotatingBottomAdImage() } }],
+            items: [{ media: { url: bottomImage } }],
           },
           {
             type: 1,
@@ -282,7 +282,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     scripts: [{
       id: "discord:component-embed",
       type: "application/json",
-      children: JSON.stringify(profileDiscordComponentEmbed || (matches.some((match) => match.routeId === "/ad") ? createWebsiteDiscordComponentEmbed() : normalDiscordComponentEmbed)),
+      children: JSON.stringify(profileDiscordComponentEmbed || (() => {
+        const adRoute = matches.find((match) => /^\/ad[1-5]?$/.test(match.routeId));
+        if (!adRoute) return normalDiscordComponentEmbed;
+        const fixedAdIndex = adRoute.routeId === "/ad" ? null : Number(adRoute.routeId.slice(3)) - 1;
+        return createWebsiteDiscordComponentEmbed(
+          fixedAdIndex === null ? getRotatingBottomAdImage() : rotatingBottomAdImages[fixedAdIndex],
+        );
+      })()),
     }],
     links: [
       {
