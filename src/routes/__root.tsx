@@ -13,6 +13,67 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
+const normalDiscordComponentEmbed = {
+  "component": {
+    "type": 17,
+    "accent_color": 12223744,
+    "components": [
+      {
+        "type": 12,
+        "items": [
+          {
+            "media": {
+              "url": "https://atc365.vercel.app/Screenshot_2026-09-24_144533.png"
+            }
+          }
+        ]
+      },
+      {
+        "type": 10,
+        "content": "**ATC365** is a realistic ATC server in PTFS that has studied ICAO to give you the most realistic ATC experience"
+      },
+      {
+        "type": 12,
+        "items": [
+          {
+            "media": {
+              "url": "https://atc365.vercel.app/20261221_103737_0000.png"
+            }
+          }
+        ]
+      },
+      {
+        "type": 1,
+        "components": [
+          {
+            "type": 2,
+            "style": 5,
+            "label": "Discord",
+            "url": "https://discord.gg/Ahsgnwa5KT"
+          },
+          {
+            "type": 2,
+            "style": 5,
+            "label": "Website",
+            "url": "https://atc365.vercel.app"
+          }
+        ]
+      },
+      {
+        "type": 12,
+        "items": [
+          {
+            "media": {
+              "url": "https://atc365.vercel.app/20261220_112117_0000.png"
+            }
+          }
+        ]
+      }
+    ]
+  }
+};
+
+
 const fixedTopAdImage =
   "https://atc365.vercel.app/Every%20Flight%2C%20Has%20it's%20own%20voice_20261230_183819_0000.png";
 
@@ -221,7 +282,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     scripts: [{
       id: "discord:component-embed",
       type: "application/json",
-      children: JSON.stringify(profileDiscordComponentEmbed || createWebsiteDiscordComponentEmbed()),
+      children: JSON.stringify(profileDiscordComponentEmbed || (matches.some((match) => match.routeId === "/ad") ? createWebsiteDiscordComponentEmbed() : normalDiscordComponentEmbed)),
     }],
     links: [
       {
