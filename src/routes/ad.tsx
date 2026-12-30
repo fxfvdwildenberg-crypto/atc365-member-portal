@@ -10,7 +10,7 @@ const discordComponentEmbed = {
         items: [
           {
             media: {
-              url: "https://atc365.vercel.app/Screenshot_2026-09-24_144533.png",
+              url: "https://atc365.vercel.app/Every%20Flight%2C%20Has%20it's%20own%20voice_20261230_183819_0000.png",
             },
           },
         ],
@@ -18,7 +18,7 @@ const discordComponentEmbed = {
       {
         type: 10,
         content:
-          "    **ATC365**\n\n> We strive to become the most realistic ATC server in PTFS. Inspired by flight simulation networks such as VATSIM and IVAO, alongside real-world aviation phraseology and procedures, we aim to deliver an authentic aviation experience.",
+          "    **ATC365**\n\n> Inspired by professional flight simulation networks such as VATSIM and IVAO, ATC365 strives to bring realistic air traffic control to PTFS through authentic phraseology, structured procedures, and a dedicated aviation community.",
       },
       {
         type: 14,
@@ -63,7 +63,7 @@ const discordComponentEmbed = {
         items: [
           {
             media: {
-              url: "https://atc365.vercel.app/20261220_112117_0000.png",
+              url: "https://atc365.vercel.app/Every%20Flight%2C%20Has%20it's%20own%20voice_20261230_183819_0000.png",
             },
           },
         ],
@@ -92,7 +92,7 @@ export const Route = createFileRoute("/ad")({
       {
         property: "og:image",
         content:
-          "https://atc365.vercel.app/Screenshot_2026-09-24_144533.png",
+          "https://atc365.vercel.app/Every%20Flight%2C%20Has%20it's%20own%20voice_20261230_183819_0000.png",
       },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "ATC365 — Smooth Operations" },
@@ -104,7 +104,7 @@ export const Route = createFileRoute("/ad")({
       {
         name: "twitter:image",
         content:
-          "https://atc365.vercel.app/Screenshot_2026-09-24_144533.png",
+          "https://atc365.vercel.app/Every%20Flight%2C%20Has%20it's%20own%20voice_20261230_183819_0000.png",
       },
     ]
   }),
