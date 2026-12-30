@@ -13,136 +13,95 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
-const normalDiscordComponentEmbed = {
-  "component": {
-    "type": 17,
-    "accent_color": 12223744,
-    "components": [
+const fixedTopAdImage =
+  "https://atc365.vercel.app/Every%20Flight%2C%20Has%20it's%20own%20voice_20261230_183819_0000.png";
+
+const rotatingBottomAdImages = [
+  "https://atc365.vercel.app/Copy%20of%20Copy%20of%20Copy%20of%20Add%20a%20little%20bit%20of%20body%20text%20(Video)_20261230_171930_0000.gif",
+  "https://atc365.vercel.app/Copy%20of%20Copy%20of%20Add%20a%20little%20bit%20of%20body%20text%20(Video)_20261230_172101_0000.gif",
+  "https://atc365.vercel.app/Copy%20of%20Add%20a%20little%20bit%20of%20body%20text%20(Video)_20261230_172928_0000.gif",
+  "https://atc365.vercel.app/Copy%20of%20Add%20a%20little%20bit%20of%20body%20text%20(Video)_20261230_172241_0000.gif",
+  "https://atc365.vercel.app/Add%20a%20little%20bit%20of%20body%20text%20(Video)_20261230_172736_0000.gif",
+];
+
+function getRotatingBottomAdImage() {
+  const slot = Math.floor(Date.now() / (20 * 60 * 1000));
+  const randomForSlot = (value: number) => {
+    const raw = Math.sin(value * 127.1 + 311.7) * 43758.5453;
+    return raw - Math.floor(raw);
+  };
+  let index = Math.floor(randomForSlot(slot) * rotatingBottomAdImages.length);
+  const previousIndex = Math.floor(
+    randomForSlot(slot - 1) * rotatingBottomAdImages.length,
+  );
+  if (index === previousIndex) {
+    index =
+      (index +
+        1 +
+        Math.floor(randomForSlot(slot + 999) * (rotatingBottomAdImages.length - 1))) %
+      rotatingBottomAdImages.length;
+  }
+  return rotatingBottomAdImages[index];
+}
+
+function createWebsiteDiscordComponentEmbed() {
+  return {
+    components: [
       {
-        "type": 12,
-        "items": [
+        type: 17,
+        accent_color: 16777215,
+        components: [
           {
-            "media": {
-              "url": "https://atc365.vercel.app/Screenshot_2026-09-24_144533.png"
-            }
-          }
-        ]
-      },
-      {
-        "type": 10,
-        "content": "**ATC365** is a realistic ATC server in PTFS that has studied ICAO to give you the most realistic ATC experience"
-      },
-      {
-        "type": 12,
-        "items": [
-          {
-            "media": {
-              "url": "https://atc365.vercel.app/20261221_103737_0000.png"
-            }
-          }
-        ]
-      },
-      {
-        "type": 1,
-        "components": [
-          {
-            "type": 2,
-            "style": 5,
-            "label": "Discord",
-            "url": "https://discord.gg/Ahsgnwa5KT"
+            type: 12,
+            items: [{ media: { url: fixedTopAdImage } }],
           },
           {
-            "type": 2,
-            "style": 5,
-            "label": "Website",
-            "url": "https://atc365.vercel.app"
-          }
-        ]
-      },
-      {
-        "type": 12,
-        "items": [
+            type: 10,
+            content:
+              "**ATC365**\\n-# Smooth Operations\\n\\n> Inspired by professional flight simulation networks such as VATSIM and IVAO, ATC365 strives to bring realistic air traffic control to PTFS through authentic phraseology, structured procedures, and a dedicated aviation community.",
+          },
           {
-            "media": {
-              "url": "https://atc365.vercel.app/20261220_112117_0000.png"
-            }
-          }
-        ]
-      }
-    ]
-  }
-};
-
-const adDiscordComponentEmbed = {
-  "component": {
-    "type": 17,
-    "accent_color": 12223744,
-    "components": [
-      {
-        "type": 12,
-        "items": [
+            type: 14,
+            divider: true,
+            spacing: 1,
+          },
           {
-            "media": {
-              "url": "https://atc365.vercel.app/Screenshot_2026-09-24_144533.png"
-            }
-          }
-        ]
-      },
-      {
-        "type": 10,
-        "content": "    **ATC365**\n\n> We strive to become the most realistic ATC server in PTFS. Inspired by flight simulation networks such as VATSIM and IVAO, alongside real-world aviation phraseology and procedures, we aim to deliver an authentic aviation experience."
-      },
-      {
-        "type": 14,
-        "divider": true,
-        "spacing": 1
-      },
-      {
-        "type": 10,
-        "content": "> Ever wanted a more realistic alternative to ATC24?"
-      },
-      {
-        "type": 14,
-        "divider": true,
-        "spacing": 1
-      },
-      {
-        "type": 10,
-        "content": "> Then ATC365 might just be the perfect server for you!"
-      },
-      {
-        "type": 14,
-        "divider": true,
-        "spacing": 1
-      },
-      {
-        "type": 9,
-        "components": [
+            type: 10,
+            content:
+              "> Since 2026, ATC365 is the most realistic server in PTFS, bringing Oceanic airspaces, better procedures, and even more to give people that dont have a strong enough PC for IVAO or VATSIM to still get a realistic experience\\n> ***#CheckItOut!***",
+          },
           {
-            "type": 10,
-            "content": "  **ATC365**\n*“Smooth Operations.”*"
-          }
+            type: 14,
+            divider: true,
+            spacing: 1,
+          },
+          {
+            type: 12,
+            items: [{ media: { url: getRotatingBottomAdImage() } }],
+          },
+          {
+            type: 1,
+            components: [
+              {
+                type: 2,
+                style: 5,
+                label: "Join us",
+                url: "https://discord.gg/Ahsgnwa5KT",
+              },
+              {
+                type: 2,
+                style: 5,
+                label: "Website",
+                url: "https://atc365.vercel.app",
+              },
+            ],
+          },
         ],
-        "accessory": {
-          "type": 2,
-          "style": 5,
-          "label": "Discord",
-          "url": "https://discord.gg/Ahsgnwa5KT"
-        }
       },
-      {
-        "type": 12,
-        "items": [
-          {
-            "media": {
-              "url": "https://atc365.vercel.app/20261220_112117_0000.png"
-            }
-          }
-        ]
-      }
-    ]
-  }
-};
+    ],
+    flags: 32768,
+  };
+}
 
 function NotFoundComponent() {
   return (
@@ -262,7 +221,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     scripts: [{
       id: "discord:component-embed",
       type: "application/json",
-      children: JSON.stringify(profileDiscordComponentEmbed || (matches.some((match) => match.routeId === "/ad") ? adDiscordComponentEmbed : normalDiscordComponentEmbed)),
+      children: JSON.stringify(profileDiscordComponentEmbed || createWebsiteDiscordComponentEmbed()),
     }],
     links: [
       {
