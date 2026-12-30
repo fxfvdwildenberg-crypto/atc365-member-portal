@@ -10,7 +10,7 @@ const discordComponentEmbed = {
         items: [
           {
             media: {
-              url: "https://atc365.vercel.app/Copy%20of%20Copy%20of%20Copy%20of%20Add%20a%20little%20bit%20of%20body%20text%20(Video)_20261230_171930_0000.gif",
+              url: "getRotatingAdPreviewImage()",
             },
           },
         ],
@@ -63,7 +63,7 @@ const discordComponentEmbed = {
         items: [
           {
             media: {
-              url: "https://atc365.vercel.app/Copy%20of%20Copy%20of%20Copy%20of%20Add%20a%20little%20bit%20of%20body%20text%20(Video)_20261230_171930_0000.gif",
+              url: "getRotatingAdPreviewImage()",
             },
           },
         ],
@@ -71,6 +71,20 @@ const discordComponentEmbed = {
     ],
   },
 };
+
+const rotatingAdPreviewImages = [
+  "getRotatingAdPreviewImage()",
+  "https://atc365.vercel.app/Copy%20of%20Copy%20of%20Add%20a%20little%20bit%20of%20body%20text%20(Video)_20261230_172101_0000.gif",
+  "https://atc365.vercel.app/Copy%20of%20Add%20a%20little%20bit%20of%20body%20text%20(Video)_20261230_172928_0000.gif",
+  "https://atc365.vercel.app/Copy%20of%20Add%20a%20little%20bit%20of%20body%20text%20(Video)_20261230_172241_0000.gif",
+  "https://atc365.vercel.app/Add%20a%20little%20bit%20of%20body%20text%20(Video)_20261230_172736_0000.gif",
+];
+
+function getRotatingAdPreviewImage() {
+  const slot = Math.floor(Date.now() / (20 * 60 * 1000));
+  const value = Math.sin(slot * 127.1 + 311.7) * 43758.5453;
+  return rotatingAdPreviewImages[Math.floor((value - Math.floor(value)) * rotatingAdPreviewImages.length)];
+}
 
 export const Route = createFileRoute("/ad")({
   head: () => ({
@@ -92,7 +106,7 @@ export const Route = createFileRoute("/ad")({
       {
         property: "og:image",
         content:
-          "https://atc365.vercel.app/Copy%20of%20Copy%20of%20Copy%20of%20Add%20a%20little%20bit%20of%20body%20text%20(Video)_20261230_171930_0000.gif",
+          "getRotatingAdPreviewImage()",
       },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "ATC365 — Smooth Operations" },
@@ -104,7 +118,7 @@ export const Route = createFileRoute("/ad")({
       {
         name: "twitter:image",
         content:
-          "https://atc365.vercel.app/Copy%20of%20Copy%20of%20Copy%20of%20Add%20a%20little%20bit%20of%20body%20text%20(Video)_20261230_171930_0000.gif",
+          "getRotatingAdPreviewImage()",
       },
     ]
   }),
