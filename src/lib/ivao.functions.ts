@@ -7,8 +7,7 @@ export const startIvaoConnection = createServerFn({ method: "POST" })
   .inputValidator((data) => z.object({}).parse(data))
   .handler(async ({ context }) => {
     const clientId = process.env["IVAO_CLIENT_ID"];
-    const redirectUri = process.env["IVAO_REDIRECT_URI"] ||
-      (process.env["APP_URL"] ? `${(process.env["APP_URL"].endsWith("/") ? process.env["APP_URL"].slice(0, -1) : process.env["APP_URL"])}/api/ivao/callback` : "https://atc365.vercel.app/api/ivao/callback");
+    const redirectUri = "https://atc365.vercel.app/auth/ivao/callback";
     if (!clientId) throw new Error("IVAO connection is not configured yet. Please contact an ATC365 administrator.");
 
     const discoveryResponse = await fetch("https://api.ivao.aero/.well-known/openid-configuration", { cache: "no-store" });
