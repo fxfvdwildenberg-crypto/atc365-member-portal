@@ -6,25 +6,15 @@ function textValue(...values: unknown[]): string | null {
   for (const value of values) if (typeof value === "string" && value.trim()) return value.trim();
   return null;
 }
-function findIvaoVid(value: unknown, depth = 0): string | null {
-  if (depth > 6 || value == null) return null;
-  if (Array.isArray(value)) {
-    for (const item of value) { const found = findIvaoVid(item, depth + 1); if (found) return found; }
-    return null;
-  }
-  if (typeof value !== "object") return null;
-  const object = value as JsonObject;
-  for (const key of ["vid", "userId", "userID", "user_id", "id", "sub"]) {
-    const candidate = object[key];
-    const normalized = typeof candidate === "number" && Number.isSafeInteger(candidate) && candidate > 0
-      ? String(candidate)
-      : typeof candidate === "string" ? candidate.trim() : "";
-    // Accept up to 40 Unicode letters, numbers, marks, symbols (including emoji),
-    // or punctuation characters in the external identifier.
-    if (/^[\p{L}\p{M}\p{N}\p{S}\p{P}]{1,40}$/u.test(normalized)) return normalized;
-  }
-  for (const child of Object.values(object)) {
-    if (child && typeof child === "object") { const found = findIvaoVid(child, depth + 1); if (found) return found; }
+function getIvaoVid(userInfo: unknown, profilePayload: unknown): string | null {
+  // IVAO's official UserDto defines the authenticated user's Core API id as a number.
+  // Read only the top-level user id; recursive searching can mistake division/rating ids for a VID.
+  const root = asObject(profilePayload);
+  const profile = asObject(root.user ?? root.data ?? root.profile ?? root);
+  const info = asObject(userInfo);
+  for (const candidate of [profile.id, info.sub, info.id]) {
+    if (typeof candidate === "number" && Number.isSafeInteger(candidate) && candidate > 0) return String(candidate);
+    if (typeof candidate === "string" && /^\\d{1,20}$/.test(candidate.trim())) return candidate.trim();
   }
   return null;
 }
@@ -145,7 +135,7 @@ export const Route = createFileRoute("/api/ivao/callback")({
 
           const body = new URLSearchParams({
             grant_type: "authorization_code", code, client_id: clientId, client_secret: clientSecret,
-            redirect_uri: redirectUri, code_verifier: oauthState.code_verifier || "",
+            redirect_uri: redirectUri,
           });
           const tokenResponse = await fetch(discovery.token_endpoint, {
             method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" }, body,
@@ -166,10 +156,11 @@ export const Route = createFileRoute("/api/ivao/callback")({
             if (userInfoResponse.ok) userInfo = await userInfoResponse.json().catch(() => null);
           }
           const profileResponse = await fetch("https://api.ivao.aero/v2/users/me", { headers, cache: "no-store" });
-          const profilePayload: unknown = profileResponse.ok ? await profileResponse.json().catch(() => ({})) : {};
+          if (!profileResponse.ok) throw new Error("IVAO profile request failed (HTTP " + profileResponse.status + ").");
+          const profilePayload: unknown = await profileResponse.json();
           const profileRoot = asObject(profilePayload);
           const profile = asObject(profileRoot.user ?? profileRoot.data ?? profileRoot.profile ?? profileRoot);
-          const vid = findIvaoVid(userInfo) ?? findIvaoVid(profilePayload);
+          const vid = getIvaoVid(userInfo, profilePayload);
           if (!vid) {
             console.error("[ATC365 IVAO] Could not find a VID in the authenticated user response.", {
               userInfoKeys: Object.keys(asObject(userInfo)),
