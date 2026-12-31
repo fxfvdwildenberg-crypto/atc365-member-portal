@@ -23,6 +23,62 @@ function collectRatingCodes(value: unknown): string[] {
   return [...new Set(found)];
 }
 
+
+const IVAO_ATC365_ROLE_IDS = {
+  S1: "1493256521772044470",
+  S2: "1585744583122231406",
+  S3: "1585744776383172618",
+  C1: "1585744853269086389",
+  C2: "1585745363166429194",
+} as const;
+
+function rolesForIvaoRatings(codes: string[]): string[] {
+  const roles = new Set<string>();
+  if (codes.includes("AS3")) {
+    roles.add(IVAO_ATC365_ROLE_IDS.S1);
+    roles.add(IVAO_ATC365_ROLE_IDS.S2);
+  }
+  if (codes.includes("ADC")) {
+    roles.add(IVAO_ATC365_ROLE_IDS.S1);
+    roles.add(IVAO_ATC365_ROLE_IDS.S3);
+  }
+  if (codes.includes("APC")) {
+    roles.add(IVAO_ATC365_ROLE_IDS.S1);
+    roles.add(IVAO_ATC365_ROLE_IDS.C1);
+  }
+  if (codes.includes("ACC") || codes.includes("SEC")) {
+    roles.add(IVAO_ATC365_ROLE_IDS.S1);
+    roles.add(IVAO_ATC365_ROLE_IDS.C2);
+  }
+  return [...roles];
+}
+
+async function assignIvaoAtc365Roles(userId: string, codes: string[]): Promise<void> {
+  const roleIds = rolesForIvaoRatings(codes);
+  if (!roleIds.length) return;
+  const botToken = process.env["DISCORD_BOT_TOKEN"];
+  const guildId = process.env["DISCORD_GUILD_ID"] || "1490740444466909184";
+  if (!botToken) {
+    console.error("[ATC365 IVAO] DISCORD_BOT_TOKEN is missing; IVAO roles could not be assigned.");
+    return;
+  }
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: profile, error } = await supabaseAdmin.from("profiles").select("discord_id").eq("id", userId).maybeSingle();
+  if (error || !profile?.discord_id) {
+    console.error("[ATC365 IVAO] Could not find linked Discord ID for role assignment:", error);
+    return;
+  }
+  for (const roleId of roleIds) {
+    const response = await fetch(
+      `https://discord.com/api/v10/guilds/${encodeURIComponent(guildId)}/members/${encodeURIComponent(profile.discord_id)}/roles/${encodeURIComponent(roleId)}`,
+      { method: "PUT", headers: { Authorization: `Bot ${botToken}`, "Content-Length": "0" } },
+    );
+    if (!response.ok) {
+      console.error("[ATC365 IVAO] Discord role assignment failed:", roleId, response.status, (await response.text()).slice(0, 400));
+    }
+  }
+}
+
 export const Route = createFileRoute("/api/ivao/callback")({
   server: {
     handlers: {
@@ -87,7 +143,7 @@ export const Route = createFileRoute("/api/ivao/callback")({
           if (ratingsResponse.ok) ratingPayload = await ratingsResponse.json();
           const codes = collectRatingCodes(ratingPayload);
           const pilotCodes = codes.filter((rating) => /^(PP|SPP|CP|ATP|SFI|CFI)$/.test(rating));
-          const atcCodes = codes.filter((rating) => /^(AS2|AS3|ADC|APC|ACC|SEC|SAI|CAI)$/.test(rating));
+          const atcCodes = codes.filter((rating) => /^(AS1|AS3|ADC|APC|ACC|SEC)$/.test(rating));
           const pilotRating = pilotCodes.join(", ") || null;
           const atcRating = atcCodes.join(", ") || null;
           const pilotExempt = pilotCodes.length > 0;
@@ -101,6 +157,7 @@ export const Route = createFileRoute("/api/ivao/callback")({
             updated_at: new Date().toISOString(),
           }, { onConflict: "user_id,provider" });
           if (saveError) throw new Error("Your IVAO account was verified, but ATC365 could not save the link.");
+          await assignIvaoAtc365Roles(oauthState.user_id, atcCodes);
 
           const summary = pilotExempt || atcExempt
             ? "IVAO account linked and ratings verified."
