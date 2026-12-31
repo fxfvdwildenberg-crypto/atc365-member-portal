@@ -94,8 +94,8 @@ export const Route = createFileRoute("/auth/ivao/callback")({
           const ratingsResponse = await fetch(`https://api.ivao.aero/v2/training/ratings/user/${encodeURIComponent(vid)}`, { headers, cache: "no-store" });
           if (ratingsResponse.ok) ratingPayload = await ratingsResponse.json();
           const codes = collectRatingCodes(ratingPayload);
-          const pilotCodes = codes.filter((rating) => /^(PP|SPP|CP|ATP)$/.test(rating));
-          const atcCodes = codes.filter((rating) => /^(AS[123]|ADC|APC|ACC|SEC)$/.test(rating));
+          const pilotCodes = codes.filter((rating) => /^(PP|SPP|CP|ATP|SFI|CFI)$/.test(rating));
+          const atcCodes = codes.filter((rating) => /^(AS2|AS3|ADC|APC|ACC|SEC|SAI|CAI)$/.test(rating));
           const pilotRating = pilotCodes.join(", ") || null;
           const atcRating = atcCodes.join(", ") || null;
           const username = textValue(profile.name, profile.username, profile.callsign) || vid;
