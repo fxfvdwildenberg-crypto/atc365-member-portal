@@ -14,7 +14,7 @@ function getIvaoVid(userInfo: unknown, profilePayload: unknown): string | null {
   const info = asObject(userInfo);
   for (const candidate of [profile.id, info.sub, info.id]) {
     if (typeof candidate === "number" && Number.isSafeInteger(candidate) && candidate > 0) return String(candidate);
-    if (typeof candidate === "string" && /^\\d{1,20}$/.test(candidate.trim())) return candidate.trim();
+    if (typeof candidate === "string" && /^\d{1,20}$/.test(candidate.trim())) return candidate.trim();
   }
   return null;
 }
