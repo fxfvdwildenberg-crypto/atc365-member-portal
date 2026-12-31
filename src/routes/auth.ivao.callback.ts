@@ -17,7 +17,7 @@ function findIvaoVid(value: unknown, depth = 0): string | null {
   for (const key of ["vid", "userId", "userID", "user_id", "id", "sub"]) {
     const candidate = object[key];
     const normalized = typeof candidate === "number" ? String(candidate) : typeof candidate === "string" ? candidate.trim() : "";
-    if (/^\\d{3,10}$/.test(normalized)) return normalized;
+    if (/^\d{3,10}$/.test(normalized)) return normalized;
   }
   for (const child of Object.values(object)) {
     if (child && typeof child === "object") { const found = findIvaoVid(child, depth + 1); if (found) return found; }
