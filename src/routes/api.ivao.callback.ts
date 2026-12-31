@@ -30,6 +30,7 @@ const IVAO_ATC365_ROLE_IDS = {
   S3: "1585744776383172618",
   C1: "1585744853269086389",
   C2: "1585745363166429194",
+  PILOT: "1491459844685824051",
 } as const;
 
 function rolesForIvaoRatings(codes: string[]): string[] {
@@ -49,6 +50,9 @@ function rolesForIvaoRatings(codes: string[]): string[] {
   if (codes.includes("ACC") || codes.includes("SEC")) {
     roles.add(IVAO_ATC365_ROLE_IDS.S1);
     roles.add(IVAO_ATC365_ROLE_IDS.C2);
+  }
+  if (["AS3", "ADC", "APC", "ACC", "SEC"].some((rating) => codes.includes(rating))) {
+    roles.add(IVAO_ATC365_ROLE_IDS.PILOT);
   }
   return [...roles];
 }
