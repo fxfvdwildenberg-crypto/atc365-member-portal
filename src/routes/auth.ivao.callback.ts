@@ -6,6 +6,24 @@ function textValue(...values: unknown[]): string | null {
   for (const value of values) if (typeof value === "string" && value.trim()) return value.trim();
   return null;
 }
+function findIvaoVid(value: unknown, depth = 0): string | null {
+  if (depth > 6 || value == null) return null;
+  if (Array.isArray(value)) {
+    for (const item of value) { const found = findIvaoVid(item, depth + 1); if (found) return found; }
+    return null;
+  }
+  if (typeof value !== "object") return null;
+  const object = value as JsonObject;
+  for (const key of ["vid", "userId", "userID", "user_id", "id", "sub"]) {
+    const candidate = object[key];
+    const normalized = typeof candidate === "number" ? String(candidate) : typeof candidate === "string" ? candidate.trim() : "";
+    if (/^\\d{3,10}$/.test(normalized)) return normalized;
+  }
+  for (const child of Object.values(object)) {
+    if (child && typeof child === "object") { const found = findIvaoVid(child, depth + 1); if (found) return found; }
+  }
+  return null;
+}
 function collectRatingCodes(value: unknown): string[] {
   const found: string[] = [];
   const visit = (item: unknown, depth = 0) => {
@@ -118,7 +136,7 @@ export const Route = createFileRoute("/auth/ivao/callback")({
         try {
           const discoveryResponse = await fetch("https://api.ivao.aero/.well-known/openid-configuration", { cache: "no-store" });
           if (!discoveryResponse.ok) throw new Error("Could not load IVAO OAuth configuration.");
-          const discovery = await discoveryResponse.json() as { token_endpoint?: string };
+          const discovery = await discoveryResponse.json() as { token_endpoint?: string; userinfo_endpoint?: string };
           if (!discovery.token_endpoint) throw new Error("IVAO token endpoint is missing.");
 
           const body = new URLSearchParams({
@@ -143,12 +161,26 @@ export const Route = createFileRoute("/auth/ivao/callback")({
 
           const headers: Record<string, string> = { Authorization: `Bearer ${accessToken}`, Accept: "application/json" };
           if (apiKey) headers.apiKey = apiKey;
+
+          // Prefer the OIDC userinfo endpoint for the authenticated identity. IVAO's
+          // Core API profile is also queried for display name and compatibility.
+          let userInfo: unknown = null;
+          if (discovery.userinfo_endpoint) {
+            const userInfoResponse = await fetch(discovery.userinfo_endpoint, { headers, cache: "no-store" });
+            if (userInfoResponse.ok) userInfo = await userInfoResponse.json().catch(() => null);
+          }
           const profileResponse = await fetch("https://api.ivao.aero/v2/users/me", { headers, cache: "no-store" });
-          if (!profileResponse.ok) throw new Error("IVAO sign-in worked, but ATC365 could not read your IVAO profile.");
-          const profilePayload = asObject(await profileResponse.json());
-          const profile = asObject(profilePayload.user ?? profilePayload.data ?? profilePayload);
-          const vid = textValue(profile.vid, profile.id, profile.userId, profile.userID);
-          if (!vid) throw new Error("IVAO did not return a valid user ID.");
+          const profilePayload: unknown = profileResponse.ok ? await profileResponse.json().catch(() => ({})) : {};
+          const profileRoot = asObject(profilePayload);
+          const profile = asObject(profileRoot.user ?? profileRoot.data ?? profileRoot.profile ?? profileRoot);
+          const vid = findIvaoVid(userInfo) ?? findIvaoVid(profilePayload);
+          if (!vid) {
+            console.error("[ATC365 IVAO] Could not find a VID in the authenticated user response.", {
+              userInfoKeys: Object.keys(asObject(userInfo)),
+              profileKeys: Object.keys(profileRoot),
+            });
+            throw new Error("IVAO sign-in completed, but IVAO did not provide a readable VID. Please try again later.");
+          }
 
           let ratingPayload: unknown = [];
           const ratingsResponse = await fetch(`https://api.ivao.aero/v2/training/ratings/user/${encodeURIComponent(vid)}`, { headers, cache: "no-store" });
