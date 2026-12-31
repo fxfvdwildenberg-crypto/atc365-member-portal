@@ -16,8 +16,12 @@ function findIvaoVid(value: unknown, depth = 0): string | null {
   const object = value as JsonObject;
   for (const key of ["vid", "userId", "userID", "user_id", "id", "sub"]) {
     const candidate = object[key];
-    const normalized = typeof candidate === "number" ? String(candidate) : typeof candidate === "string" ? candidate.trim() : "";
-    if (/^\d{3,10}$/.test(normalized)) return normalized;
+    const normalized = typeof candidate === "number" && Number.isSafeInteger(candidate) && candidate > 0
+      ? String(candidate)
+      : typeof candidate === "string" ? candidate.trim() : "";
+    // IVAO's Core API returns the VID in the user's "id" field. Do not
+    // assume a fixed VID length: the API identifier may exceed 10 digits.
+    if (/^\d{1,20}$/.test(normalized)) return normalized;
   }
   for (const child of Object.values(object)) {
     if (child && typeof child === "object") { const found = findIvaoVid(child, depth + 1); if (found) return found; }
