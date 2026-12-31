@@ -16,17 +16,13 @@ export const startIvaoConnection = createServerFn({ method: "POST" })
     if (!discovery.authorization_endpoint) throw new Error("IVAO sign-in is currently unavailable.");
 
     const state = Array.from(crypto.getRandomValues(new Uint8Array(32)), (b) => b.toString(16).padStart(2, "0")).join("");
-    const verifierBytes = crypto.getRandomValues(new Uint8Array(48));
-    const verifier = btoa(String.fromCharCode(...verifierBytes)).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/g, "");
-    const challengeBytes = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
-    const challenge = btoa(String.fromCharCode(...challengeBytes)).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/g, "");
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("external_network_oauth_states").insert({
       state,
       user_id: context.userId as string,
       provider: "ivao",
-      code_verifier: verifier,
+      code_verifier: null,
       expires_at: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
     });
     if (error) throw new Error("Could not start IVAO account linking. Please try again.");
@@ -35,9 +31,8 @@ export const startIvaoConnection = createServerFn({ method: "POST" })
     authorization.searchParams.set("response_type", "code");
     authorization.searchParams.set("client_id", clientId);
     authorization.searchParams.set("redirect_uri", redirectUri);
-    authorization.searchParams.set("scope", "openid profile training");
+    // Follow IVAO's official server-side OAuth sample.
+    authorization.searchParams.set("scope", "profile configuration training");
     authorization.searchParams.set("state", state);
-    authorization.searchParams.set("code_challenge", challenge);
-    authorization.searchParams.set("code_challenge_method", "S256");
     return { url: authorization.toString() };
   });
