@@ -171,10 +171,14 @@ function AtcExamPage() {
             <li>Copy shortcuts and context menus are restricted while the exam is active. Leaving the exam window triggers a privacy screen.</li>
           </ul>
           <Button className="mt-6" onClick={begin} disabled={busy}>{busy ? "Preparing ATC exam…" : "Start ATC exam"}</Button>
-          <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground">
-            <span>Have an IVAO account? <button type="button" onClick={beginIvaoLink} disabled={busy} className="font-medium text-primary underline underline-offset-4 hover:opacity-80 disabled:opacity-50">Connect IVAO</button></span>
-            <span>Have a VATSIM account? <button type="button" onClick={beginVatsimLink} disabled={busy} className="font-medium text-primary underline underline-offset-4 hover:opacity-80 disabled:opacity-50">Connect VATSIM</button></span>
-          </div>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+              <button type="button" onClick={beginIvaoLink} disabled={busy} className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border bg-background px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50">
+                Continue with IVAO →
+              </button>
+              <button type="button" onClick={beginVatsimLink} disabled={busy} className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border bg-background px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50">
+                Continue with VATSIM →
+              </button>
+            </div>
         </section>
       )}
 
