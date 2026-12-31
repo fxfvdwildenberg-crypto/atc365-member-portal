@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { getMyMemberStats } from "@/lib/member-stats.functions";
 import { beginRobloxOAuth } from "@/lib/roblox.oauth.functions";
+import { startIvaoConnection } from "@/lib/ivao.functions";
+import { startVatsimConnection } from "@/lib/vatsim.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -29,6 +31,8 @@ export const Route = createFileRoute("/_authenticated/account")({
 function AccountPage() {
   const loadStats = useServerFn(getMyMemberStats);
   const startRobloxOAuth = useServerFn(beginRobloxOAuth);
+  const connectIvao = useServerFn(startIvaoConnection);
+  const connectVatsim = useServerFn(startVatsimConnection);
   const [stats, setStats] = useState<MemberStats | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [staffRole, setStaffRole] = useState("");
@@ -40,9 +44,20 @@ function AccountPage() {
   const [shareMessage, setShareMessage] = useState("");
   const [robloxBusy, setRobloxBusy] = useState(false);
   const [robloxMessage, setRobloxMessage] = useState("");
+  const [networkBusy, setNetworkBusy] = useState<"ivao" | "vatsim" | null>(null);
+  const [networkMessage, setNetworkMessage] = useState("");
 
   useEffect(() => {
     let active = true;
+    const params = new URLSearchParams(window.location.search);
+    const ivaoStatus = params.get("ivao");
+    const vatsimStatus = params.get("vatsim");
+    const providerStatus = ivaoStatus ? `IVAO ${ivaoStatus}` : vatsimStatus ? `VATSIM ${vatsimStatus}` : "";
+    const providerMessage = params.get("message");
+    if (providerStatus) {
+      setNetworkMessage(`${providerStatus}: ${providerMessage || "Account connection processed."}`);
+      window.history.replaceState({}, "", window.location.pathname);
+    }
     const linkedRoblox = window.sessionStorage.getItem("atc365.roblox.linked");
     const robloxError = window.sessionStorage.getItem("atc365.roblox.error");
     if (linkedRoblox) {
@@ -112,6 +127,20 @@ function AccountPage() {
     }
   }
 
+  async function connectExternalNetwork(provider: "ivao" | "vatsim") {
+    setNetworkBusy(provider);
+    setNetworkMessage("");
+    try {
+      const result = provider === "ivao"
+        ? await connectIvao({ data: {} })
+        : await connectVatsim({ data: {} });
+      window.location.assign(result.url);
+    } catch (error) {
+      setNetworkMessage(error instanceof Error ? error.message : `Could not start ${provider.toUpperCase()} connection.`);
+      setNetworkBusy(null);
+    }
+  }
+
   async function save(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!profile) return;
@@ -173,6 +202,21 @@ function AccountPage() {
             </Button>
           </div>
           {robloxMessage && <p role="status" className="mt-3 text-sm text-white/65">{robloxMessage}</p>}
+        </section>
+        <section className="account-info-panel mb-6">
+          <div className="mb-3">
+            <h3 className="text-lg font-semibold">External networks</h3>
+            <p className="mt-1 text-sm text-white/60">Connect your IVAO or VATSIM account to verify your pilot and ATC ratings. After authorization, you will return to this profile page.</p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Button type="button" variant="outline" disabled={networkBusy !== null} onClick={() => void connectExternalNetwork("ivao")}>
+              {networkBusy === "ivao" ? "Redirecting to IVAO…" : "Connect with IVAO"}
+            </Button>
+            <Button type="button" variant="outline" disabled={networkBusy !== null} onClick={() => void connectExternalNetwork("vatsim")}>
+              {networkBusy === "vatsim" ? "Redirecting to VATSIM…" : "Connect with VATSIM"}
+            </Button>
+          </div>
+          {networkMessage && <p role="status" className="mt-3 text-sm text-white/65">{networkMessage}</p>}
         </section>
         <div className="account-field">
           <label htmlFor="display-name">Display name</label>
