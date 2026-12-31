@@ -19,9 +19,9 @@ function findIvaoVid(value: unknown, depth = 0): string | null {
     const normalized = typeof candidate === "number" && Number.isSafeInteger(candidate) && candidate > 0
       ? String(candidate)
       : typeof candidate === "string" ? candidate.trim() : "";
-    // IVAO's Core API returns the VID in the user's "id" field. Do not
-    // assume a fixed VID length: the API identifier may exceed 10 digits.
-    if (/^\d{1,20}$/.test(normalized)) return normalized;
+    // Accept up to 40 Unicode letters, numbers, marks, symbols (including emoji),
+    // or punctuation characters in the external identifier.
+    if (/^[\p{L}\p{M}\p{N}\p{S}\p{P}]{1,40}$/u.test(normalized)) return normalized;
   }
   for (const child of Object.values(object)) {
     if (child && typeof child === "object") { const found = findIvaoVid(child, depth + 1); if (found) return found; }
