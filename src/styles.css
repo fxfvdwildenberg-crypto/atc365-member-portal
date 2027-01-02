@@ -5963,3 +5963,86 @@ option {
 .portal-shell.atc365-navigation-shell .portal-page-content span {
   color:#263440;
 }
+
+
+/* FINAL FIX 2027-01-02: override the legacy navy selectors with equal-or-higher specificity.
+   Keep the ATC365 teal sidebar; all signed-in page content is light. */
+.portal-shell.atc365-navigation-shell {
+  --ops-shell:#f5f7f9 !important;
+  --ops-main:#f5f7f9 !important;
+  --ops-panel:#ffffff !important;
+  --ops-panel-alt:#f7f9fa !important;
+  --ops-panel-input:#ffffff !important;
+  --ops-text:#263746 !important;
+  --ops-muted:#687783 !important;
+  background:#f5f7f9 !important;
+  background-image:none !important;
+  color:#263746 !important;
+}
+.portal-shell.atc365-navigation-shell > .portal-workspace,
+.portal-shell.atc365-navigation-shell .portal-page-content,
+.portal-shell.atc365-navigation-shell .portal-page-content > .portal-main,
+.portal-shell.atc365-navigation-shell .portal-page-content:has(.flight-planner-page),
+.portal-shell.atc365-navigation-shell .portal-page-content:has(.flight-preview-page),
+.portal-shell.atc365-navigation-shell .portal-page-content:has(.play-main),
+.portal-shell.atc365-navigation-shell .portal-page-content:has(.play-main) > .portal-main,
+.portal-shell.atc365-navigation-shell .portal-page-content:has(.play-main) .play-main {
+  background:#f5f7f9 !important;
+  background-color:#f5f7f9 !important;
+  background-image:none !important;
+  color:#263746 !important;
+}
+.portal-shell.atc365-navigation-shell .portal-page-content:not(:has(.atc365-home-simple)) > .portal-main
+:is(
+  [data-slot="card"], [class~="card"], [class*="card-"],
+  [class*="rounded"][class*="bg-white"], [class*="rounded"][class*="bg-card"],
+  [class*="rounded"][class*="bg-background"], [class*="rounded"][class*="bg-slate-"],
+  [class*="rounded"][class*="bg-gray-"], [class*="rounded"][class*="bg-zinc-"],
+  [class*="rounded"][class*="bg-neutral-"], .portal-card, .account-card,
+  .welcome-card, .flight-detail-overview, .pilot-latest-section,
+  .pilot-dashboard-panel, .rounded-xl, .rounded-2xl, .bg-white, .bg-card, .bg-background,
+  .created-flightplans-search, .created-flightplan-row, .created-flightplans-empty,
+  .created-flightplans-message, .promotion-card, .play-launch-card, .play-requirements-card,
+  .flight-panel, .flight-advanced-section, .flight-ofp-preview, .elibrary-card
+),
+.portal-shell.atc365-navigation-shell .portal-page-content:has(.play-main)
+:is([data-slot="card"], [class~="card"], [class*="rounded"]) {
+  background:#ffffff !important;
+  background-color:#ffffff !important;
+  background-image:none !important;
+  color:#263746 !important;
+  border-color:#dce4e9 !important;
+  box-shadow:0 1px 3px rgba(24,43,58,.055) !important;
+}
+.portal-shell.atc365-navigation-shell .portal-page-content:not(:has(.atc365-home-simple)) > .portal-main
+:is(
+  [data-slot="card"], [class~="card"], [class*="card-"], [class*="rounded"],
+  .portal-card, .account-card, .welcome-card, .flight-detail-overview,
+  .pilot-latest-section, .pilot-dashboard-panel, .promotion-card,
+  .play-launch-card, .play-requirements-card, .flight-panel,
+  .flight-advanced-section, .flight-ofp-preview, .elibrary-card
+) :is(h1,h2,h3,h4,h5,h6,p,span,label,strong,small,dt,dd,li,div) {
+  color:#263746 !important;
+}
+.portal-shell.atc365-navigation-shell .portal-page-content :is(h1,h2,h3,h4,h5,h6,p,label,small,.text-foreground,.text-muted-foreground) {
+  color:#344b5d !important;
+}
+.portal-shell.atc365-navigation-shell .portal-page-content input,
+.portal-shell.atc365-navigation-shell .portal-page-content select,
+.portal-shell.atc365-navigation-shell .portal-page-content textarea {
+  background:#ffffff !important;
+  color:#263746 !important;
+  border-color:#cbd6de !important;
+}
+.portal-shell.atc365-navigation-shell .portal-page-content button:not([data-variant="default"]):not([type="submit"]),
+.portal-shell.atc365-navigation-shell .portal-page-content a[role="button"] {
+  background:#ffffff !important;
+  color:#344b5d !important;
+  border-color:#cbd6de !important;
+}
+.portal-shell.atc365-navigation-shell .portal-page-content button[data-variant="default"],
+.portal-shell.atc365-navigation-shell .portal-page-content button[type="submit"] {
+  background:#426b8b !important;
+  color:#ffffff !important;
+  border-color:#365c79 !important;
+}
