@@ -19,6 +19,7 @@ type Profile = {
   bio: string;
   verified: boolean;
   roblox_username: string;
+  country: string;
 };
 
 type MemberStats = Awaited<ReturnType<typeof getMyMemberStats>>;
@@ -38,6 +39,7 @@ function AccountPage() {
   const [staffRole, setStaffRole] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [bio, setBio] = useState("");
+  const [country, setCountry] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
@@ -90,6 +92,7 @@ function AccountPage() {
         setProfile(p);
         setDisplayName(p.display_name ?? p.discord_username ?? "");
         setBio(p.bio ?? "");
+        setCountry(p.country ?? "");
 
       } catch (error) {
         console.error("[ATC365 profile] Profile could not be loaded:", error);
@@ -146,7 +149,7 @@ function AccountPage() {
     if (!profile) return;
     setSaving(true); setMessage("");
     const { error } = await supabase.from("profiles")
-      .update({ display_name: displayName.trim(), bio: bio.trim() })
+      .update({ display_name: displayName.trim(), bio: bio.trim(), country: country.trim() })
       .eq("atc_id", profile.atc_id);
     setSaving(false);
     setMessage(error ? error.message : "Profile saved.");
@@ -177,11 +180,12 @@ function AccountPage() {
           {stats && <p className="mt-4 text-xs text-white/50">Member since {new Date(stats.memberSince).toLocaleDateString()} · {stats.lastExamAt ? `Last exam: ${new Date(stats.lastExamAt).toLocaleDateString()}` : "No completed exams yet"}</p>}
           <div className="mt-4"><Link to="/badges" className="account-inline-link">View your badges →</Link></div>
         </div>
-        <div className="account-field">
+        <div className="account-field" id="discord">
           <label htmlFor="discord-username">Discord username</label>
           <Input id="discord-username" value={profile.discord_username} readOnly />
+          <p className="mt-1 text-xs text-muted-foreground">Discord is the sign-in identity for this portal. To change the linked Discord identity safely, contact ATC365 staff so your member account is not duplicated.</p>
         </div>
-        <section className="account-info-panel mb-6">
+        <section className="account-info-panel mb-6" id="roblox">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-lg font-semibold">Roblox account</h3>
             {profile.roblox_username && <span className="rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs text-emerald-300">Connected</span>}
@@ -203,9 +207,9 @@ function AccountPage() {
           </div>
           {robloxMessage && <p role="status" className="mt-3 text-sm text-white/65">{robloxMessage}</p>}
         </section>
-        <section className="account-info-panel mb-6">
+        <section className="account-info-panel mb-6" id="external">
           <div className="mb-3">
-            <h3 className="text-lg font-semibold">External networks</h3>
+            <h3 className="text-lg font-semibold">External organisation accounts</h3>
             <p className="mt-1 text-sm text-white/60">Connect your IVAO or VATSIM account to verify your pilot and ATC ratings. After authorization, you will return to this profile page.</p>
           </div>
           <div className="flex flex-wrap gap-3">
@@ -218,6 +222,10 @@ function AccountPage() {
           </div>
           {networkMessage && <p role="status" className="mt-3 text-sm text-white/65">{networkMessage}</p>}
         </section>
+        <div className="account-field" id="country">
+          <label htmlFor="country">Country</label>
+          <Input id="country" value={country} maxLength={80} onChange={(e) => setCountry(e.target.value)} placeholder="Enter your country" />
+        </div>
         <div className="account-field">
           <label htmlFor="display-name">Display name</label>
           <Input id="display-name" value={displayName} maxLength={40} onChange={(e) => setDisplayName(e.target.value)} />
