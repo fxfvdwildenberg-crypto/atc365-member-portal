@@ -4766,3 +4766,50 @@ option {
   background-image: none !important;
   color: #e6eaed !important;
 }
+
+
+/* ATC365 navigation redesign */
+.atc365-navigation-shell .portal-nav-inner { justify-content: flex-end; }
+.atc365-navigation-shell .portal-nav-spacer { flex: 1; }
+.atc365-navigation-shell .portal-sidebar.atc365-sidebar {
+  flex: 0 0 258px; width: 258px; padding: 14px 12px 20px;
+  background: #252c32 !important; border-right: 1px solid #46515a !important;
+}
+.atc365-sidebar-brand { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:58px; padding:2px 8px 14px; margin-bottom:8px; border-bottom:1px solid #414b54; }
+.atc365-sidebar-brand a { display:flex; align-items:center; min-width:0; }
+.atc365-sidebar-brand img { display:block; width:154px; max-height:44px; object-fit:contain; object-position:left center; }
+.atc365-sidebar .portal-sidebar-links { display:flex; flex-direction:column; gap:3px; }
+.atc365-sidebar .portal-sidebar-link { width:100%; min-height:39px; display:flex; align-items:center; gap:11px; padding:8px 10px; border:1px solid transparent !important; border-radius:4px !important; background:transparent !important; color:#c7d0d6 !important; text-align:left; text-decoration:none; font-size:12px; font-weight:500; }
+.atc365-sidebar .portal-sidebar-link:hover { background:#343d45 !important; color:#fff !important; }
+.atc365-sidebar .portal-sidebar-link.is-active { border-color:#58636d !important; background:#3a444c !important; color:#fff !important; }
+.atc365-sidebar .portal-sidebar-link > svg { flex:0 0 auto; color:#aab8c1; }
+.atc365-sidebar .portal-sidebar-link.is-active > svg { color:#d5b66b; }
+.atc365-nav-section { margin:18px 9px 6px; color:#8f9ca5; font-size:9px; font-weight:800; letter-spacing:.13em; text-transform:uppercase; }
+.atc365-nav-parent { cursor:pointer; }
+.atc365-nav-chevron { margin-left:auto; transition:transform .18s ease; }
+.atc365-nav-parent.is-expanded .atc365-nav-chevron { transform:rotate(180deg); }
+.atc365-nav-children { display:flex; flex-direction:column; gap:2px; margin:3px 0 5px 17px; padding-left:10px; border-left:1px solid #4b5660; }
+.atc365-nav-children a { display:flex; align-items:center; gap:9px; min-height:34px; padding:6px 9px; border-radius:3px; color:#aebac2; font-size:11px; text-decoration:none; }
+.atc365-nav-children a:hover { background:#343d45; color:#fff; }
+.atc365-nav-children a.is-active { background:#3a444c; color:#fff; }
+.atc365-nav-children a svg { color:#9eabb4; flex:0 0 auto; }
+.sidebar-is-collapsed .atc365-sidebar { flex-basis:76px !important; width:76px !important; }
+.sidebar-is-collapsed .atc365-sidebar-brand { justify-content:center; padding-left:0; padding-right:0; }
+.sidebar-is-collapsed .atc365-sidebar-brand img { display:none; }
+.sidebar-is-collapsed .atc365-nav-section,
+.sidebar-is-collapsed .atc365-sidebar .portal-sidebar-link span,
+.sidebar-is-collapsed .atc365-nav-chevron,
+.sidebar-is-collapsed .atc365-nav-children { display:none !important; }
+.sidebar-is-collapsed .atc365-sidebar .portal-sidebar-link { justify-content:center; padding:8px 4px; }
+@media (max-width:680px) {
+ .atc365-navigation-shell .portal-workspace { display:flex; flex-direction:column; }
+ .atc365-navigation-shell .portal-sidebar.atc365-sidebar { width:100%; flex:0 0 auto; padding:8px 10px; border-right:0 !important; border-bottom:1px solid #46515a !important; }
+ .atc365-sidebar-brand { min-height:42px; padding:0 5px 8px; }
+ .atc365-sidebar-brand img { width:125px; max-height:34px; }
+ .atc365-sidebar .portal-sidebar-links { max-height:52vh; overflow-y:auto; }
+ .atc365-navigation-shell .sidebar-is-collapsed .atc365-nav-section,
+ .atc365-navigation-shell .sidebar-is-collapsed .atc365-sidebar .portal-sidebar-link span,
+ .atc365-navigation-shell .sidebar-is-collapsed .atc365-nav-chevron { display:initial !important; }
+ .atc365-navigation-shell .sidebar-is-collapsed .atc365-nav-children { display:flex !important; }
+ .atc365-navigation-shell .sidebar-is-collapsed .atc365-sidebar .portal-sidebar-link { justify-content:flex-start; }
+}
