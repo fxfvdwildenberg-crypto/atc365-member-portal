@@ -31,7 +31,7 @@ export const Route = createFileRoute("/u/$atcId")({
     const name = profile.display_name || profile.discord_username;
     const description = (profile.bio || "ATC365 member profile.").slice(0, 300);
     const url = "https://atc365.vercel.app/u/" + encodeURIComponent(profile.atc_id);
-    const image = profile.avatar_url || "https://atc365.vercel.app/atc365-logo.svg";
+    const image = profile.avatar_url || "https://atc365.vercel.app/2_20261220_154729_0001.png";
     return {
       meta: [
         { title: name + " — ATC365" },
