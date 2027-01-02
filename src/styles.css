@@ -4640,133 +4640,114 @@ option {
 }
 
 
-/* Consistent grey operational panels across the signed-in portal. */
-.portal-shell {
-  --ops-panel: #343b42;
-  --ops-panel-alt: #343b42;
+/* LIGHT THEME: signed-in page cards and controls match the white portal design. */
+.portal-shell .portal-page-content > .portal-main {
+  color: #263440 !important;
+  background: transparent !important;
 }
-.portal-shell .portal-main :is(
+.portal-shell .portal-page-content > .portal-main :is(
   .ops-workspace-panel, .ops-resource-panel, .portal-card, .account-card,
   .play-card, .flight-panel, .flight-side-panel, .flight-chart-panel,
   .flight-advanced-section, .flight-detail-overview, .legal-card,
   .badge-card, .badge-summary-card, .welcome-card, .elibrary-card,
-  .account-info-panel, .account-stat-tile,
-  .welcome-info, .welcome-tour, .play-requirements, .profile-achievement,
-  .atc365-logout-card, .exam-main article, .exam-main .rounded-2xl,
-  .exam-main .rounded-xl
+  .account-info-panel, .account-stat-tile, .welcome-info, .welcome-tour,
+  .play-requirements, .profile-achievement, .atc365-logout-card,
+  .exam-main article, .exam-main .rounded-2xl, .exam-main .rounded-xl,
+  .admin-list, .admin-list-row, .flight-route-preview, .flight-ofp-route,
+  .flight-saved-item, .flight-advanced-grid
 ) {
-  background: #343b42 !important;
-  background-color: #343b42 !important;
+  background: #ffffff !important;
+  background-color: #ffffff !important;
   background-image: none !important;
-  color: #e6eaed !important;
+  color: #263440 !important;
+  border: 1px solid #dce4eb !important;
+  box-shadow: 0 1px 3px rgba(24,43,58,.055) !important;
 }
-.portal-shell .portal-main :is(
-  .bg-white, .bg-card, .bg-background, .bg-slate-50, .bg-slate-100,
-  .bg-gray-50, .bg-gray-100, .bg-blue-50, .bg-blue-100,
-  .bg-indigo-50, .bg-indigo-100
-) {
-  background: #343b42 !important;
-  background-color: #343b42 !important;
+.portal-shell .portal-page-content > .portal-main :is(
+  .ops-workspace-panel, .ops-resource-panel, .portal-card, .account-card,
+  .play-card, .flight-panel, .flight-side-panel, .flight-chart-panel,
+  .flight-advanced-section, .flight-detail-overview, .legal-card,
+  .badge-card, .badge-summary-card, .welcome-card, .elibrary-card,
+  .account-info-panel, .account-stat-tile, .welcome-info, .welcome-tour,
+  .play-requirements, .profile-achievement, .atc365-logout-card,
+  .exam-main article, .admin-list, .admin-list-row
+) :is(h1,h2,h3,h4,p,span,label,strong,small,li) {
+  color: #263440 !important;
 }
-.portal-shell .portal-main :is(
-  .ops-workspace-panel, .ops-resource-panel, .flight-detail-overview,
-  .flight-route-preview, .flight-ofp-route, .flight-saved-item,
-  .flight-advanced-grid, .account-info-panel, .account-stat-tile,
-  .welcome-info, .welcome-tour, .play-requirements
+.portal-shell .portal-page-content > .portal-main :is(
+  [class*="bg-white"], [class*="bg-blue-"], [class*="bg-indigo-"],
+  [class*="bg-sky-"], [class*="bg-slate-"], [class*="bg-gray-"],
+  [class*="bg-background"], [class*="bg-card"], [class*="bg-primary"],
+  [class*="bg-secondary"], [class*="bg-accent"], [class*="bg-gradient-to-"],
+  [class*="bg-[#"], [class*="bg-[var("]
 ) {
-  border-color: #4a535c !important;
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  background-image: none !important;
+  border-color: #dce4eb !important;
+  color: #263440 !important;
+}
+.portal-shell .portal-page-content > .portal-main :is(
+  button, [role="button"], input[type="button"], input[type="submit"],
+  input[type="reset"], a[class*="button"], [data-slot="button"]
+) {
+  border: 1px solid #cbd6df !important;
+  border-radius: 6px !important;
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  color: #344b5d !important;
+  box-shadow: none !important;
+}
+.portal-shell .portal-page-content > .portal-main :is(
+  button[type="submit"], button[data-variant="default"],
+  .flight-generate-button, .atc365-primary-button
+) {
+  background: #3978a8 !important;
+  background-color: #3978a8 !important;
+  color: #ffffff !important;
+  border-color: #3978a8 !important;
+}
+.portal-shell .portal-page-content > .portal-main :is(
+  input, select, textarea
+) {
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+  color: #263440 !important;
+  border-color: #cbd6df !important;
+}
+.portal-shell .portal-page-content > .portal-main .elibrary-cover-placeholder {
+  background: #edf2f6 !important;
+  color: #426b8b !important;
+}
+.portal-shell .portal-page-content > .portal-main .profile-achievement,
+.portal-shell .portal-page-content > .portal-main .badge-card-earned {
+  border-color: #b8d7c5 !important;
+  background: #f0f8f3 !important;
+}
+.portal-shell .portal-page-content > .portal-main .badge-status-earned,
+.portal-shell .portal-page-content > .portal-main .badge-count {
+  color: #27845b !important;
+}
+.portal-shell .portal-page-content > .portal-main button:disabled,
+.portal-shell .portal-page-content > .portal-main [role="button"][aria-disabled="true"],
+.portal-shell .portal-page-content > .portal-main input:disabled {
+  background: #edf1f4 !important;
+  background-color: #edf1f4 !important;
+  color: #87939d !important;
+  opacity: .75;
+}
+.portal-shell .portal-page-content > .portal-main button:hover,
+.portal-shell .portal-page-content > .portal-main [role="button"]:hover {
+  background: #f1f5f8 !important;
+  background-color: #f1f5f8 !important;
+  color: #263440 !important;
+  border-color: #aebdc8 !important;
 }
 .ops-account-panel { margin-top: 15px; }
 .ops-logout-link .ops-open-label { color: #e3b1a9 !important; }
 @media (max-width: 680px) {
   .ops-account-panel { margin-top: 12px; }
 }
-
-
-/* Force every interactive portal button to use the same grey console treatment. */
-.portal-shell button,
-.portal-shell [role="button"],
-.portal-shell input[type="button"],
-.portal-shell input[type="submit"],
-.portal-shell input[type="reset"],
-.portal-shell a[class*="bg-"],
-.portal-shell a[class*="button"],
-.portal-shell [data-slot="button"] {
-  border: 1px solid #59636d !important;
-  border-radius: 4px !important;
-  background: #343b42 !important;
-  background-color: #343b42 !important;
-  background-image: none !important;
-  color: #e6eaed !important;
-  box-shadow: none !important;
-}
-
-.portal-shell button:hover,
-.portal-shell [role="button"]:hover,
-.portal-shell input[type="button"]:hover,
-.portal-shell input[type="submit"]:hover,
-.portal-shell input[type="reset"]:hover,
-.portal-shell a[class*="bg-"]:hover,
-.portal-shell a[class*="button"]:hover,
-.portal-shell [data-slot="button"]:hover {
-  border-color: #73808b !important;
-  background: #424b53 !important;
-  background-color: #424b53 !important;
-  color: #ffffff !important;
-}
-
-.portal-shell button:disabled,
-.portal-shell [role="button"][aria-disabled="true"],
-.portal-shell input:disabled {
-  background: #2b3238 !important;
-  background-color: #2b3238 !important;
-  color: #929da6 !important;
-  opacity: 0.75;
-}
-
-
-/* Last-resort surface normalization: catch opacity variants such as bg-white/5
-   and dark navy utilities such as bg-slate-900 that exact class selectors miss. */
-.portal-shell .portal-page-content > .portal-main [class*="bg-white"],
-.portal-shell .portal-page-content > .portal-main [class*="bg-blue-"],
-.portal-shell .portal-page-content > .portal-main [class*="bg-indigo-"],
-.portal-shell .portal-page-content > .portal-main [class*="bg-sky-"],
-.portal-shell .portal-page-content > .portal-main [class*="bg-slate-"],
-.portal-shell .portal-page-content > .portal-main [class*="bg-gray-"],
-.portal-shell .portal-page-content > .portal-main [class*="bg-background"],
-.portal-shell .portal-page-content > .portal-main [class*="bg-card"],
-.portal-shell .portal-page-content > .portal-main [class*="bg-primary"],
-.portal-shell .portal-page-content > .portal-main [class*="bg-secondary"],
-.portal-shell .portal-page-content > .portal-main [class*="bg-accent"],
-.portal-shell .portal-page-content > .portal-main [class*="bg-gradient-to-"],
-.portal-shell .portal-page-content > .portal-main [class*="bg-[#"],
-.portal-shell .portal-page-content > .portal-main [class*="bg-[var("] {
-  border-color: #4a535c !important;
-  background: #343b42 !important;
-  background-color: #343b42 !important;
-  background-image: none !important;
-  color: #e6eaed !important;
-}
-
-/* Every card-like block in the signed-in content uses one neutral grey surface. */
-.portal-shell .portal-page-content > .portal-main :is(
-  .rounded-2xl, .rounded-xl, .rounded-lg,
-  .portal-card, .account-card, .account-info-panel, .account-stat-tile,
-  .ops-workspace-panel, .ops-resource-panel, .play-card, .flight-panel,
-  .flight-side-panel, .flight-chart-panel, .flight-advanced-section,
-  .flight-detail-overview, .flight-route-preview, .flight-ofp-route,
-  .flight-saved-item, .legal-card, .badge-card, .badge-summary-card,
-  .welcome-card, .elibrary-card, .admin-list, .admin-list-row,
-  .profile-achievement, .atc365-logout-card, .play-requirements,
-  .welcome-info, .welcome-tour, .exam-main article
-) {
-  border-color: #4a535c !important;
-  background: #343b42 !important;
-  background-color: #343b42 !important;
-  background-image: none !important;
-  color: #e6eaed !important;
-}
-
 
 /* ATC365 navigation redesign */
 .atc365-navigation-shell .portal-nav-inner { justify-content: flex-end; }
