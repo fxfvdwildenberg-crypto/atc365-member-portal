@@ -5927,3 +5927,58 @@ option {
   color:#fff !important;
   border-color:#365c79 !important;
 }
+
+
+/* HARD OVERRIDE: the legacy page styles below this theme used navy surfaces.
+   Scope to the authenticated content only; keep the ATC365 sidebar unchanged. */
+.portal-shell.atc365-navigation-shell .portal-page-content,
+.portal-shell.atc365-navigation-shell .portal-page-content > *,
+.portal-shell.atc365-navigation-shell .portal-page-content main {
+  background-color:#f3f6f8 !important;
+  color:#263440 !important;
+}
+.portal-shell.atc365-navigation-shell .portal-page-content [class*="bg-"],
+.portal-shell.atc365-navigation-shell .portal-page-content [class*="card"],
+.portal-shell.atc365-navigation-shell .portal-page-content [class*="panel"],
+.portal-shell.atc365-navigation-shell .portal-page-content [class*="surface"],
+.portal-shell.atc365-navigation-shell .portal-page-content [class*="row"] {
+  background-color:#ffffff !important;
+  background-image:none !important;
+  border-color:#d5dde3 !important;
+  color:#263440 !important;
+  box-shadow:0 1px 3px rgba(24,43,58,.055) !important;
+}
+.portal-shell.atc365-navigation-shell .portal-page-content [class*="bg-"] *,
+.portal-shell.atc365-navigation-shell .portal-page-content [class*="card"] *,
+.portal-shell.atc365-navigation-shell .portal-page-content [class*="panel"] *,
+.portal-shell.atc365-navigation-shell .portal-page-content [class*="surface"] *,
+.portal-shell.atc365-navigation-shell .portal-page-content [class*="row"] * {
+  color:inherit !important;
+}
+.portal-shell.atc365-navigation-shell .portal-page-content button,
+.portal-shell.atc365-navigation-shell .portal-page-content a[role="button"] {
+  background-color:#ffffff !important;
+  color:#344b5d !important;
+  border-color:#c8d2da !important;
+}
+.portal-shell.atc365-navigation-shell .portal-page-content button[type="submit"],
+.portal-shell.atc365-navigation-shell .portal-page-content button[data-variant="default"] {
+  background-color:#426b8b !important;
+  color:#ffffff !important;
+  border-color:#365c79 !important;
+}
+.portal-shell.atc365-navigation-shell .portal-page-content input,
+.portal-shell.atc365-navigation-shell .portal-page-content select,
+.portal-shell.atc365-navigation-shell .portal-page-content textarea {
+  background-color:#ffffff !important;
+  color:#263440 !important;
+  border-color:#c8d2da !important;
+}
+.portal-shell.atc365-navigation-shell .portal-page-content h1,
+.portal-shell.atc365-navigation-shell .portal-page-content h2,
+.portal-shell.atc365-navigation-shell .portal-page-content h3,
+.portal-shell.atc365-navigation-shell .portal-page-content p,
+.portal-shell.atc365-navigation-shell .portal-page-content label,
+.portal-shell.atc365-navigation-shell .portal-page-content span {
+  color:#263440;
+}
