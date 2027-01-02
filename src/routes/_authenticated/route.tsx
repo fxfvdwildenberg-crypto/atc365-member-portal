@@ -83,7 +83,7 @@ function AuthenticatedLayout() {
         <aside className="portal-sidebar atc365-sidebar" aria-label="Main navigation">
           <div className="atc365-sidebar-brand">
             <Link to="/home" aria-label="ATC365 Dashboard">
-              <img src="/atc365-logo.svg" alt="ATC365" />
+              <img src="/2_20261220_154729_0001.png" alt="ATC365" />
             </Link>
             <button type="button" className="portal-sidebar-toggle" onClick={() => setSidebarCollapsed(value => !value)}
               aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"} title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}>
