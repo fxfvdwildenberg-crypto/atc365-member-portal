@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
 type Bulletin = { id: string; kind: "announcement" | "event" | "banner"; title: string; body: string; starts_at: string | null; ends_at: string | null; active: boolean; created_at: string };
@@ -23,13 +24,13 @@ function CommunicationsAdmin() {
 
   async function load() {
     setLoading(true);
-    const { data, error } = await supabase.from("portal_bulletins").select("*").order("created_at", { ascending: false });
+    const { data, error } = await (supabase as any).from("portal_bulletins").select("*").order("created_at", { ascending: false });
     if (error) setNotice(error.message); else setItems((data ?? []) as Bulletin[]);
     setLoading(false);
   }
   useEffect(() => { void load(); }, []);
 
-  async function publish(event: React.FormEvent) {
+  async function publish(event: FormEvent) {
     event.preventDefault();
     if (!title.trim() || !body.trim()) { setNotice("Enter a title and message."); return; }
     setSaving(true); setNotice("");
