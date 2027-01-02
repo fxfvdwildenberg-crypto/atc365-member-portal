@@ -5628,3 +5628,55 @@ option {
   color:#28758b !important;
   border-color:#cbdce2 !important;
 }
+
+/* ATC365 dashboard refinements: no top bar, high contrast, Agency FB typography. */
+.atc365-navigation-shell,
+.atc365-navigation-shell * {
+  font-family: "Agency FB", "Arial Narrow", "Roboto Condensed", Arial, sans-serif !important;
+}
+.atc365-navigation-shell .portal-nav { display:none !important; }
+.atc365-navigation-shell .portal-workspace { min-height:100vh !important; }
+.atc365-navigation-shell .portal-sidebar.atc365-sidebar {
+  top:0 !important;
+  height:100vh !important;
+  position:sticky !important;
+  align-self:flex-start;
+  display:flex;
+  flex-direction:column;
+}
+.atc365-navigation-shell .portal-page-content { min-height:100vh; }
+.atc365-sidebar-account { position:relative; margin-top:auto; padding:16px 2px 0; border-top:1px solid rgba(220,242,247,.2); }
+.atc365-sidebar-profile { width:100%; display:flex; align-items:center; gap:10px; padding:10px; border:0; border-radius:6px; color:#f2f8fa; background:rgba(255,255,255,.08); cursor:pointer; font-size:15px; }
+.atc365-sidebar-profile .nav-avatar { width:30px; height:30px; border-radius:50%; object-fit:cover; }
+.atc365-sidebar-profile svg:last-child { margin-left:auto; }
+.atc365-sidebar-profile-menu { position:absolute; left:8px; right:8px; bottom:54px; z-index:80; display:grid; padding:6px; border:1px solid #dce5e9; border-radius:7px; background:#fff; box-shadow:0 12px 30px rgba(20,40,55,.2); }
+.atc365-sidebar-profile-menu a { padding:10px 12px; color:#263f53 !important; border-radius:4px; font-size:14px; text-decoration:none; }
+.atc365-sidebar-profile-menu a:hover { background:#edf4f6; color:#07566b !important; }
+.atc365-navigation-shell .portal-main,
+.atc365-navigation-shell .portal-main p,
+.atc365-navigation-shell .portal-main small { color:#405365 !important; }
+.atc365-navigation-shell .portal-main h1,
+.atc365-navigation-shell .portal-main h2,
+.atc365-navigation-shell .portal-main h3 { color:#173b54 !important; }
+.atc365-navigation-shell .ops-workspace-panel,
+.atc365-navigation-shell .ops-resource-panel,
+.atc365-navigation-shell .atc365-bulletin-panel { background:#fff !important; color:#263746 !important; }
+.atc365-navigation-shell .ops-panel-title p,
+.atc365-navigation-shell .ops-resource-table a small { color:#536575 !important; }
+.atc365-bulletin-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; margin:0 0 22px; }
+.atc365-bulletin-panel { min-width:0; padding:22px; border:1px solid #dce4e9; border-radius:8px; background:#fff; box-shadow:0 5px 18px rgba(34,55,70,.055); }
+.atc365-bulletin-panel header { padding-bottom:13px; margin-bottom:4px; border-bottom:1px solid #e6ecef; }
+.atc365-bulletin-panel h2 { margin:4px 0 0; color:#173b54 !important; font-size:23px; font-weight:700; }
+.atc365-bulletin-item { padding:14px 0; border-bottom:1px solid #e9eef1; }
+.atc365-bulletin-item:last-child { border-bottom:0; }
+.atc365-bulletin-item strong { display:block; color:#1e465f; font-size:17px; }
+.atc365-bulletin-item p { margin:5px 0 0; color:#405365 !important; white-space:pre-wrap; font-size:15px; }
+.atc365-bulletin-item small,.atc365-bulletin-empty { display:block; margin-top:8px; color:#536575 !important; font-size:13px; }
+.atc365-top-message { margin:0 0 20px; padding:14px 18px; border-left:4px solid #2585a0; border-radius:5px; background:#eaf5f8; color:#173b54; }
+.atc365-top-message article { display:flex; flex-wrap:wrap; gap:8px 14px; }
+.atc365-top-message strong { color:#07566b; font-size:16px; }
+.atc365-top-message span { color:#284b5d; font-size:15px; }
+@media(max-width:760px) {
+  .atc365-bulletin-grid { grid-template-columns:1fr; }
+  .atc365-navigation-shell .portal-sidebar.atc365-sidebar { position:relative !important; height:auto !important; width:100%; }
+}
