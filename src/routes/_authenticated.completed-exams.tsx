@@ -1,0 +1,4 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { CheckCircle2 } from "lucide-react";
+export const Route = createFileRoute("/_authenticated/completed-exams")({ head:()=>({meta:[{title:"Completed Exams | ATC365"}]}), component:CompletedExamsPage });
+function CompletedExamsPage(){return <main className="portal-main atc365-subpage"><section className="atc365-subpage-heading"><div className="atc365-home-eyebrow">ATC365 · KNOWLEDGE & TRAINING</div><h1>Completed exams</h1><p>Review your completed ATC365 assessments.</p></section><section className="portal-card p-6"><CheckCircle2 size={26}/><h2 className="text-lg font-semibold mt-3">Your exam history</h2><p className="text-sm text-muted-foreground mt-2">Your completed exam results will be shown here once the exam-history view is connected.</p><Link to="/exams" className="inline-block mt-4 underline text-sm">Go to exams →</Link></section></main>}
