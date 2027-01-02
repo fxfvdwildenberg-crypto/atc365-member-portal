@@ -4813,3 +4813,365 @@ option {
  .atc365-navigation-shell .sidebar-is-collapsed .atc365-nav-children { display:flex !important; }
  .atc365-navigation-shell .sidebar-is-collapsed .atc365-sidebar .portal-sidebar-link { justify-content:flex-start; }
 }
+
+
+/* =========================================================
+   ATC365 modern aviation portal — VATSIM-inspired visual system
+   Keeps ATC365 branding and logo; uses an independent blue/indigo palette.
+   ========================================================= */
+:root {
+  --background: oklch(0.975 0.008 245);
+  --foreground: oklch(0.25 0.035 250);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.25 0.035 250);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.25 0.035 250);
+  --primary: oklch(0.53 0.16 250);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.94 0.018 245);
+  --secondary-foreground: oklch(0.29 0.06 250);
+  --muted: oklch(0.95 0.012 245);
+  --muted-foreground: oklch(0.52 0.025 250);
+  --accent: oklch(0.94 0.035 235);
+  --accent-foreground: oklch(0.31 0.09 250);
+  --border: oklch(0.89 0.018 245);
+  --input: oklch(0.88 0.02 245);
+  --ring: oklch(0.58 0.15 250);
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.25 0.035 250);
+  --sidebar-primary: oklch(0.53 0.16 250);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.94 0.035 235);
+  --sidebar-accent-foreground: oklch(0.31 0.09 250);
+  --sidebar-border: oklch(0.89 0.018 245);
+  --sidebar-ring: oklch(0.58 0.15 250);
+}
+.atc365-navigation-shell {
+  min-height:100vh;
+  color:#1b3047;
+  background:#f3f6fa;
+  font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.atc365-navigation-shell .portal-nav {
+  height:64px;
+  min-height:64px;
+  background:rgba(255,255,255,.96);
+  border-bottom:1px solid #e2e9f1;
+  box-shadow:0 1px 3px rgba(20,45,75,.035);
+  backdrop-filter:blur(16px);
+}
+.atc365-navigation-shell .portal-nav-inner {
+  min-height:64px;
+  max-width:none;
+  padding:0 30px;
+}
+.atc365-navigation-shell .portal-workspace {
+  min-height:calc(100vh - 64px);
+  align-items:stretch;
+}
+.atc365-navigation-shell .portal-sidebar.atc365-sidebar {
+  position:sticky;
+  top:64px;
+  align-self:flex-start;
+  height:calc(100vh - 64px);
+  overflow-y:auto;
+  flex:0 0 264px;
+  width:264px;
+  padding:18px 14px 24px;
+  background:#fff !important;
+  border-right:1px solid #e1e8f0 !important;
+  box-shadow:2px 0 12px rgba(20,45,75,.025);
+}
+.atc365-navigation-shell .atc365-sidebar-brand {
+  min-height:66px;
+  margin-bottom:16px;
+  padding:2px 8px 16px;
+  border-bottom:1px solid #e8edf3;
+}
+.atc365-navigation-shell .atc365-sidebar-brand img {
+  width:164px;
+  max-height:48px;
+  object-fit:contain;
+  object-position:left center;
+}
+.atc365-navigation-shell .portal-sidebar-toggle {
+  color:#64778b;
+  border-radius:9px;
+}
+.atc365-navigation-shell .portal-sidebar-toggle:hover {
+  color:#245d96;
+  background:#edf4fb;
+}
+.atc365-navigation-shell .atc365-sidebar .portal-sidebar-links { gap:4px; }
+.atc365-navigation-shell .atc365-sidebar .portal-sidebar-link {
+  min-height:42px;
+  gap:12px;
+  padding:9px 12px;
+  border:1px solid transparent !important;
+  border-radius:9px !important;
+  color:#53677d !important;
+  background:transparent !important;
+  font-size:13px;
+  font-weight:550;
+  transition:background .16s ease,color .16s ease,border-color .16s ease;
+}
+.atc365-navigation-shell .atc365-sidebar .portal-sidebar-link > svg {
+  color:#8294a8;
+  width:17px;
+  height:17px;
+}
+.atc365-navigation-shell .atc365-sidebar .portal-sidebar-link:hover {
+  color:#244f7b !important;
+  background:#f1f6fb !important;
+}
+.atc365-navigation-shell .atc365-sidebar .portal-sidebar-link.is-active {
+  color:#245b91 !important;
+  background:#eaf3fc !important;
+  border-color:#dceafa !important;
+  font-weight:650;
+}
+.atc365-navigation-shell .atc365-sidebar .portal-sidebar-link.is-active > svg {
+  color:#2b75b8;
+}
+.atc365-navigation-shell .atc365-nav-section {
+  margin:22px 10px 8px;
+  color:#91a0b0;
+  font-size:10px;
+  font-weight:750;
+  letter-spacing:.12em;
+}
+.atc365-navigation-shell .atc365-nav-children {
+  margin:4px 0 7px 19px;
+  padding-left:11px;
+  border-left:1px solid #dce6f0;
+}
+.atc365-navigation-shell .atc365-nav-children a {
+  min-height:35px;
+  padding:7px 10px;
+  border-radius:8px;
+  color:#687d91;
+  font-size:12px;
+}
+.atc365-navigation-shell .atc365-nav-children a:hover,
+.atc365-navigation-shell .atc365-nav-children a.is-active {
+  color:#245b91;
+  background:#edf4fb;
+}
+.atc365-navigation-shell .atc365-nav-children a svg { color:#91a2b3; }
+.atc365-navigation-shell .portal-page-content {
+  min-width:0;
+  flex:1 1 auto;
+  background:#f3f6fa;
+}
+.atc365-navigation-shell .portal-page-content > .portal-main {
+  width:min(100% - 72px,1320px);
+  max-width:1320px;
+  padding:42px 0 76px;
+}
+.atc365-navigation-shell .portal-main,
+.atc365-navigation-shell .portal-main p {
+  color:#52677d;
+}
+.atc365-navigation-shell .portal-main h1,
+.atc365-navigation-shell .portal-main h2,
+.atc365-navigation-shell .portal-main h3 {
+  color:#18324d;
+  letter-spacing:-.035em;
+}
+.atc365-navigation-shell .atc365-subpage-heading {
+  margin-bottom:30px;
+}
+.atc365-navigation-shell .atc365-subpage-heading h1 {
+  margin-top:7px;
+  color:#18324d;
+  font-size:clamp(2rem,3.5vw,2.65rem);
+  font-weight:750;
+  line-height:1.12;
+}
+.atc365-navigation-shell .atc365-subpage-heading p {
+  margin-top:10px;
+  color:#718399;
+  font-size:.96rem;
+}
+.atc365-navigation-shell .atc365-home-eyebrow,
+.atc365-navigation-shell .portal-eyebrow,
+.atc365-navigation-shell .portal-card-kicker {
+  color:#347ab5;
+  font-weight:750;
+  letter-spacing:.13em;
+}
+.atc365-navigation-shell .atc365-subpage-card,
+.atc365-navigation-shell .pilot-latest-section,
+.atc365-navigation-shell .pilot-dashboard-panel,
+.atc365-navigation-shell .flight-detail-overview,
+.atc365-navigation-shell .portal-card,
+.atc365-navigation-shell .account-info-panel {
+  color:#29435d;
+  background:#fff !important;
+  border:1px solid #e1e8f0 !important;
+  border-radius:13px !important;
+  box-shadow:0 5px 18px rgba(24,50,77,.045);
+}
+.atc365-navigation-shell .atc365-subpage-card {
+  min-height:190px;
+  padding:25px;
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+}
+.atc365-navigation-shell .atc365-subpage-card:hover {
+  transform:translateY(-2px);
+  background:#fff !important;
+  border-color:#b9d4ed !important;
+  box-shadow:0 12px 26px rgba(35,91,145,.09);
+}
+.atc365-navigation-shell .atc365-subpage-card strong,
+.atc365-navigation-shell .pilot-section-heading h2 {
+  color:#203d59;
+}
+.atc365-navigation-shell .atc365-subpage-card small { color:#74879b; }
+.atc365-navigation-shell .atc365-subpage-card-icon,
+.atc365-navigation-shell .atc365-subpage-card span:last-child {
+  color:#347ab5;
+}
+.atc365-navigation-shell .atc365-coming-soon {
+  padding:26px;
+  color:#62778c;
+  background:#fff;
+  border:1px solid #e1e8f0;
+  border-radius:13px;
+}
+.atc365-navigation-shell .atc365-coming-soon strong { color:#2b75b8; }
+.atc365-navigation-shell .portal-legal-footer {
+  margin-left:264px;
+  color:#8292a3;
+  background:#fff;
+  border-top:1px solid #e1e8f0;
+}
+.atc365-navigation-shell .portal-legal-footer a:hover { color:#2b75b8; }
+.atc365-navigation-shell .topbar-dropdown-menu {
+  border:1px solid #e1e8f0;
+  border-radius:11px;
+  background:#fff;
+  box-shadow:0 14px 36px rgba(20,45,75,.13);
+}
+.atc365-navigation-shell .topbar-dropdown-menu a { color:#425b74; }
+.atc365-navigation-shell .topbar-dropdown-menu a:hover {
+  color:#245b91;
+  background:#eff5fb;
+}
+.atc365-navigation-shell .nav-avatar-placeholder {
+  color:#2b75b8;
+  background:#eaf3fc;
+  border:1px solid #d8e7f6;
+}
+.atc365-navigation-shell .portal-page-content button:not(.portal-sidebar-toggle),
+.atc365-navigation-shell .portal-page-content [role="button"] {
+  transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease;
+}
+.atc365-navigation-shell .portal-page-content input,
+.atc365-navigation-shell .portal-page-content textarea,
+.atc365-navigation-shell .portal-page-content select {
+  color:#20384f;
+  background:#fff;
+  border-color:#d8e2ec;
+  border-radius:9px;
+}
+.atc365-navigation-shell .portal-page-content input::placeholder,
+.atc365-navigation-shell .portal-page-content textarea::placeholder {
+  color:#9aa8b7;
+}
+.atc365-navigation-shell .portal-page-content input:focus,
+.atc365-navigation-shell .portal-page-content textarea:focus,
+.atc365-navigation-shell .portal-page-content select:focus {
+  border-color:#6da4d4;
+  outline-color:#6da4d4;
+  box-shadow:0 0 0 3px rgba(52,122,181,.12);
+}
+.atc365-navigation-shell .portal-page-content table {
+  border-color:#e1e8f0;
+  color:#405970;
+}
+.atc365-navigation-shell .portal-page-content th {
+  color:#536b83;
+  background:#f5f8fb;
+}
+.atc365-navigation-shell .portal-page-content td {
+  border-color:#e8edf3;
+}
+.atc365-navigation-shell .portal-page-content .rounded-xl,
+.atc365-navigation-shell .portal-page-content .rounded-2xl {
+  border-radius:12px;
+}
+.atc365-navigation-shell .portal-page-content .border {
+  border-color:#e1e8f0;
+}
+.atc365-navigation-shell .portal-page-content .bg-white,
+.atc365-navigation-shell .portal-page-content .bg-card {
+  background:#fff;
+}
+.atc365-navigation-shell .portal-page-content .text-white { color:#fff; }
+.atc365-navigation-shell .portal-page-content .text-muted-foreground { color:#718399; }
+.atc365-navigation-shell .portal-page-content .bg-primary { background:#2b75b8; }
+.atc365-navigation-shell .portal-page-content .text-primary { color:#2b75b8; }
+.atc365-navigation-shell .portal-page-content .border-primary { border-color:#2b75b8; }
+.atc365-navigation-shell .portal-page-content .bg-secondary { background:#edf3f9; }
+.atc365-navigation-shell .portal-page-content .text-secondary-foreground { color:#36536f; }
+.atc365-navigation-shell .portal-page-content .hover\\:bg-accent:hover { background:#edf4fb; }
+.atc365-navigation-shell .portal-page-content .bg-slate-950,
+.atc365-navigation-shell .portal-page-content .bg-slate-900,
+.atc365-navigation-shell .portal-page-content .bg-slate-800 {
+  background:#fff;
+}
+.atc365-navigation-shell .portal-page-content .text-slate-100,
+.atc365-navigation-shell .portal-page-content .text-slate-200,
+.atc365-navigation-shell .portal-page-content .text-slate-300,
+.atc365-navigation-shell .portal-page-content .text-slate-400 {
+  color:#657b91;
+}
+.atc365-navigation-shell .portal-page-content .text-slate-900,
+.atc365-navigation-shell .portal-page-content .text-slate-800,
+.atc365-navigation-shell .portal-page-content .text-slate-700 {
+  color:#29435d;
+}
+@media (max-width:1100px) {
+  .atc365-navigation-shell .portal-sidebar.atc365-sidebar { flex-basis:238px; width:238px; }
+  .atc365-navigation-shell .portal-page-content > .portal-main { width:min(100% - 48px,1320px); }
+  .atc365-navigation-shell .portal-legal-footer { margin-left:238px; }
+}
+@media (max-width:680px) {
+  .atc365-navigation-shell .portal-workspace { display:flex; flex-direction:column; }
+  .atc365-navigation-shell .portal-sidebar.atc365-sidebar {
+    position:relative;
+    top:auto;
+    width:100%;
+    height:auto;
+    max-height:none;
+    flex:0 0 auto;
+    padding:10px 12px;
+    border-right:0 !important;
+    border-bottom:1px solid #e1e8f0 !important;
+  }
+  .atc365-navigation-shell .atc365-sidebar-brand {
+    min-height:48px;
+    padding:0 5px 8px;
+    margin-bottom:8px;
+  }
+  .atc365-navigation-shell .atc365-sidebar-brand img { width:132px; max-height:38px; }
+  .atc365-navigation-shell .atc365-sidebar .portal-sidebar-links {
+    max-height:48vh;
+    overflow-y:auto;
+  }
+  .atc365-navigation-shell .portal-page-content > .portal-main {
+    width:min(100% - 30px,1320px);
+    padding:28px 0 54px;
+  }
+  .atc365-navigation-shell .portal-legal-footer { margin-left:0; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .atc365-navigation-shell *,
+  .atc365-navigation-shell *::before,
+  .atc365-navigation-shell *::after {
+    scroll-behavior:auto !important;
+    transition-duration:.01ms !important;
+    animation-duration:.01ms !important;
+  }
+}
