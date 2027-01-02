@@ -29,9 +29,9 @@ function Partners(){
       <Link to="/partners/apply" className="underline text-sm">Apply to be a partner →</Link>
     </section>
     {loading?<p>Loading partners…</p>:error?<p role="alert">{error}</p>:approved.length?
-      <section className="atc365-subpage-grid">
-        {approved.map(p=><article key={p.id} className="portal-card overflow-hidden p-0">
-          {p.logo_url?<img src={p.logo_url} alt={p.name+" partner image"} loading="lazy" className="h-48 w-full object-cover"/>:<div className="flex h-24 items-center justify-center bg-slate-100 text-slate-500"><Building2 size={30}/></div>}
+      <section className="flex flex-col gap-4 w-full">
+        {approved.map(p=><article key={p.id} className="portal-card w-full overflow-hidden p-0">
+          {p.logo_url?<img src={p.logo_url} alt={p.name+" partner image"} loading="lazy" className="h-40 w-full object-cover"/>:<div className="flex h-20 w-full items-center justify-center bg-slate-100 text-slate-500"><Building2 size={30}/></div>}
           <div className="p-5">
             <h2 className="font-semibold text-lg">{p.name}</h2>
             {p.icao&&<p className="text-xs text-muted-foreground mt-1">{p.icao}</p>}
