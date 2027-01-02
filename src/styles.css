@@ -5175,3 +5175,65 @@ option {
     animation-duration:.01ms !important;
   }
 }
+
+
+/* Final light-theme enforcement for the authenticated ATC365 application.
+   The app may inherit a .dark class from the document; scope the semantic tokens
+   here so Tailwind bg-background/bg-card utilities cannot turn pages black. */
+.atc365-navigation-shell {
+  color-scheme: light;
+  --background: #f3f6fa;
+  --foreground: #1b3047;
+  --card: #ffffff;
+  --card-foreground: #20384f;
+  --popover: #ffffff;
+  --popover-foreground: #20384f;
+  --primary: #2b75b8;
+  --primary-foreground: #ffffff;
+  --secondary: #edf3f9;
+  --secondary-foreground: #36536f;
+  --muted: #f1f5f9;
+  --muted-foreground: #718399;
+  --accent: #edf4fb;
+  --accent-foreground: #245b91;
+  --border: #e1e8f0;
+  --input: #d8e2ec;
+  --ring: #6da4d4;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #1b3047;
+  --sidebar-primary: #2b75b8;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #edf4fb;
+  --sidebar-accent-foreground: #245b91;
+  --sidebar-border: #e1e8f0;
+  --sidebar-ring: #6da4d4;
+  background: #f3f6fa !important;
+  color: #1b3047 !important;
+}
+.atc365-navigation-shell .portal-page-content {
+  background: #f3f6fa !important;
+  color: #1b3047 !important;
+}
+.atc365-navigation-shell .portal-page-content .bg-background,
+.atc365-navigation-shell .portal-page-content .bg-card,
+.atc365-navigation-shell .portal-page-content .bg-popover {
+  background-color: #ffffff !important;
+  color: #20384f;
+}
+.atc365-navigation-shell .portal-page-content .bg-muted {
+  background-color: #f1f5f9 !important;
+}
+.atc365-navigation-shell .portal-page-content .bg-secondary {
+  background-color: #edf3f9 !important;
+}
+.atc365-navigation-shell .portal-page-content .text-foreground {
+  color: #20384f !important;
+}
+.atc365-navigation-shell .portal-page-content .text-card-foreground,
+.atc365-navigation-shell .portal-page-content .text-popover-foreground {
+  color: #20384f !important;
+}
+.atc365-navigation-shell .portal-page-content .border-border,
+.atc365-navigation-shell .portal-page-content .border-input {
+  border-color: #dce5ee !important;
+}
