@@ -35,7 +35,7 @@ function Home() {
     }
 
     void loadUsername();
-    void supabase.from("portal_bulletins").select("id,kind,title,body,starts_at,ends_at").eq("active", true).order("created_at", { ascending: false }).then(({ data }) => { if (active) setBulletins(data ?? []); });
+    void (supabase as any).from("portal_bulletins").select("id,kind,title,body,starts_at,ends_at").eq("active", true).order("created_at", { ascending: false }).then(({ data }) => { if (active) setBulletins(data ?? []); });
     return () => {
       active = false;
     };
