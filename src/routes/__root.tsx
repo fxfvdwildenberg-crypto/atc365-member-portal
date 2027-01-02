@@ -254,7 +254,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           }],
           accessory: {
             type: 11,
-            media: { url: profile.avatar_url || "https://atc365.vercel.app/atc365-logo.svg" },
+            media: { url: profile.avatar_url || "https://atc365.vercel.app/2_20261220_154729_0001.png" },
             description: `${profileName} profile picture`,
           },
         }],
