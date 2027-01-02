@@ -5586,3 +5586,45 @@ option {
 .atc365-navigation-shell .ops-logout-link .ops-open-label {
   color:#b45d58 !important;
 }
+
+
+/* Highest-specificity override for the operations cards. The original
+   .portal-shell .portal-main card selectors were still winning the cascade. */
+.portal-shell.atc365-navigation-shell .portal-main .ops-workspace-panel,
+.portal-shell.atc365-navigation-shell .portal-main .ops-resource-panel,
+.portal-shell.atc365-navigation-shell .portal-main article.ops-workspace-panel,
+.portal-shell.atc365-navigation-shell .portal-main section.ops-resource-panel {
+  background:#ffffff !important;
+  background-color:#ffffff !important;
+  background-image:none !important;
+  color:#344b5d !important;
+  border:1px solid #e1e6ea !important;
+  border-radius:8px !important;
+  box-shadow:0 5px 18px rgba(34,55,70,.055) !important;
+}
+.portal-shell.atc365-navigation-shell .portal-main .ops-panel-title h2,
+.portal-shell.atc365-navigation-shell .portal-main .ops-section-heading h2 {
+  color:#263f53 !important;
+}
+.portal-shell.atc365-navigation-shell .portal-main .ops-panel-title p,
+.portal-shell.atc365-navigation-shell .portal-main .ops-page-heading p,
+.portal-shell.atc365-navigation-shell .portal-main .ops-page-heading strong,
+.portal-shell.atc365-navigation-shell .portal-main .ops-resource-table a small {
+  color:#77838e !important;
+}
+.portal-shell.atc365-navigation-shell .portal-main .ops-panel-links a,
+.portal-shell.atc365-navigation-shell .portal-main .ops-resource-table a {
+  color:#344b5d !important;
+  background:transparent !important;
+  border-bottom-color:#e8edf0 !important;
+}
+.portal-shell.atc365-navigation-shell .portal-main .ops-panel-links a:hover,
+.portal-shell.atc365-navigation-shell .portal-main .ops-resource-table a:hover {
+  color:#07566b !important;
+  background:#f2f7f9 !important;
+}
+.portal-shell.atc365-navigation-shell .portal-main .ops-panel-index {
+  background:#f4f8fa !important;
+  color:#28758b !important;
+  border-color:#cbdce2 !important;
+}
