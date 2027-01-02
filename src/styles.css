@@ -5705,3 +5705,151 @@ option {
 .atc365-communications-actions button { padding:8px 11px; }
 .atc365-communications-actions button.danger { background:#a83c43; }
 @media(max-width:680px) { .atc365-communications-list article,.atc365-communications-dates { display:grid; grid-template-columns:1fr; } }
+
+
+/* ATC365 LIGHT OPERATIONS THEME — consistent surfaces across flightplans, AIP and charts. */
+.atc365-navigation-shell {
+  background: #f3f6f8 !important;
+  color: #263440 !important;
+}
+.atc365-navigation-shell .portal-page-content {
+  min-width: 0;
+  background: #f3f6f8 !important;
+  color: #263440 !important;
+}
+.atc365-navigation-shell .portal-page-content main {
+  color: #263440;
+}
+.atc365-navigation-shell .portal-page-content h1,
+.atc365-navigation-shell .portal-page-content h2,
+.atc365-navigation-shell .portal-page-content h3,
+.atc365-navigation-shell .portal-page-content h4 {
+  color: #263440;
+}
+.atc365-navigation-shell .portal-page-content .portal-card,
+.atc365-navigation-shell .portal-page-content .account-card,
+.atc365-navigation-shell .portal-page-content .badge-card,
+.atc365-navigation-shell .portal-page-content .badge-summary-card,
+.atc365-navigation-shell .portal-page-content .flight-panel,
+.atc365-navigation-shell .portal-page-content .flight-advanced-section,
+.atc365-navigation-shell .portal-page-content .flight-ofp-preview,
+.atc365-navigation-shell .portal-page-content .elibrary-card,
+.atc365-navigation-shell .portal-page-content [class*="rounded-"][class*="border"] {
+  background: #ffffff !important;
+  background-image: none !important;
+  color: #263440 !important;
+  border-color: #d5dde3 !important;
+  box-shadow: 0 1px 3px rgba(24, 43, 58, .055) !important;
+}
+.atc365-navigation-shell .portal-page-content .text-foreground,
+.atc365-navigation-shell .portal-page-content .text-card-foreground {
+  color: #263440 !important;
+}
+.atc365-navigation-shell .portal-page-content .text-muted-foreground {
+  color: #697783 !important;
+}
+.atc365-navigation-shell .portal-page-content .bg-background,
+.atc365-navigation-shell .portal-page-content .bg-card,
+.atc365-navigation-shell .portal-page-content .bg-muted,
+.atc365-navigation-shell .portal-page-content .bg-secondary {
+  background-color: #f5f7f9 !important;
+  color: #263440 !important;
+}
+.atc365-navigation-shell .portal-page-content button:not(.portal-sidebar-link):not(.atc365-sidebar-profile),
+.atc365-navigation-shell .portal-page-content [role="button"] {
+  box-shadow: none;
+}
+.atc365-navigation-shell .portal-page-content button[data-variant="outline"],
+.atc365-navigation-shell .portal-page-content button[data-variant="secondary"],
+.atc365-navigation-shell .portal-page-content a[data-variant="outline"] {
+  background: #ffffff !important;
+  color: #344b5d !important;
+  border-color: #c8d2da !important;
+}
+.atc365-navigation-shell .portal-page-content button[data-variant="outline"]:hover,
+.atc365-navigation-shell .portal-page-content button[data-variant="secondary"]:hover {
+  background: #edf2f5 !important;
+}
+.atc365-navigation-shell .portal-page-content button[data-variant="default"],
+.atc365-navigation-shell .portal-page-content button.bg-primary,
+.atc365-navigation-shell .portal-page-content a.bg-primary {
+  background: #426b8b !important;
+  border-color: #365c79 !important;
+  color: #ffffff !important;
+}
+.atc365-navigation-shell .portal-page-content button[data-variant="destructive"] {
+  background: #c83d42 !important;
+  color: #ffffff !important;
+}
+.atc365-navigation-shell .portal-page-content input,
+.atc365-navigation-shell .portal-page-content select,
+.atc365-navigation-shell .portal-page-content textarea {
+  background-color: #ffffff !important;
+  color: #263440 !important;
+  border-color: #c8d2da !important;
+}
+.atc365-navigation-shell .portal-page-content input::placeholder,
+.atc365-navigation-shell .portal-page-content textarea::placeholder {
+  color: #87939d !important;
+}
+.atc365-navigation-shell .portal-page-content .atc365-subpage-heading h1,
+.atc365-navigation-shell .portal-page-content .atc365-subpage-heading p {
+  color: #263440 !important;
+}
+.atc365-navigation-shell .portal-page-content .atc365-home-eyebrow {
+  color: #607789 !important;
+}
+.atc365-navigation-shell .portal-page-content .atc365-subpage-card,
+.atc365-navigation-shell .portal-page-content .atc365-coming-soon {
+  background: #ffffff !important;
+  background-image: none !important;
+  color: #263440 !important;
+  border: 1px solid #d5dde3 !important;
+  box-shadow: 0 1px 3px rgba(24, 43, 58, .055) !important;
+}
+.atc365-navigation-shell .portal-page-content .atc365-subpage-card strong,
+.atc365-navigation-shell .portal-page-content .atc365-coming-soon strong {
+  color: #263440 !important;
+}
+.atc365-navigation-shell .portal-page-content .atc365-subpage-card small {
+  color: #697783 !important;
+}
+.atc365-navigation-shell .portal-page-content .atc365-subpage-card span:last-child,
+.atc365-navigation-shell .portal-page-content .atc365-subpage-card-icon {
+  color: #426b8b !important;
+}
+.atc365-navigation-shell .portal-page-content .atc365-subpage-card:hover {
+  background: #f7f9fa !important;
+  border-color: #9fb1bf !important;
+}
+.atc365-navigation-shell .portal-page-content .flight-planner-heading h1,
+.atc365-navigation-shell .portal-page-content .flight-planner-heading p {
+  color: #263440 !important;
+}
+.atc365-navigation-shell .portal-page-content .flight-panel *,
+.atc365-navigation-shell .portal-page-content .flight-advanced-section * {
+  color: inherit;
+}
+.atc365-navigation-shell .portal-page-content .flight-field label,
+.atc365-navigation-shell .portal-page-content .flight-advanced-section .flight-field label {
+  color: #43515d !important;
+}
+.atc365-navigation-shell .portal-page-content .flight-field input,
+.atc365-navigation-shell .portal-page-content .flight-field select,
+.atc365-navigation-shell .portal-page-content .flight-field textarea {
+  background: #ffffff !important;
+  color: #263440 !important;
+}
+.atc365-navigation-shell .portal-page-content .flight-secondary-button {
+  background: #ffffff !important;
+  color: #344653 !important;
+  border: 1px solid #c8d2da !important;
+}
+.atc365-navigation-shell .portal-page-content .flight-generate-button {
+  background: #426b8b !important;
+  color: #ffffff !important;
+  border: 1px solid #365c79 !important;
+}
+@media (max-width: 760px) {
+  .atc365-navigation-shell .portal-page-content { overflow-x: hidden; }
+}
