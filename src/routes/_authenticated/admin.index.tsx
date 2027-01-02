@@ -12,6 +12,8 @@ const sections = [
   { title: "Add staff", description: "Grant admin access to an existing ATC365 member.", to: "/admin/add" },
   { title: "Documents", description: "Upload, view and manage ATC365 documents.", to: "/admin/documents" },
   { title: "Manage charts", description: "Add and remove airport charts in the Charts library.", to: "/admin/charts" },
+  { title: "Manage AIP airports", description: "Publish airport locations, frequencies, transition levels, weather and featured airports.", to: "/admin/aip" },
+  { title: "Partner applications", description: "Approve or reject virtual airline partnership requests.", to: "/admin/partners" },
 ];
 
 function StaffDashboard() {
