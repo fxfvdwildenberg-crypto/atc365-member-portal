@@ -112,7 +112,7 @@ function AuthenticatedLayout() {
 
             {staffAllowed && <>
               <div className="atc365-nav-section">Staff</div>
-              <Link to="/admin" className={pathname.startsWith("/admin") ? "portal-sidebar-link is-active" : "portal-sidebar-link"} onClick={closeMenu}><Award size={18}/><span>Staff panel</span></Link>
+              <Link to="/admin" className={pathname === "/admin" ? "portal-sidebar-link is-active" : "portal-sidebar-link"} onClick={closeMenu}><Award size={18}/><span>Staff panel</span></Link><Link to="/admin/communications" className={active("/admin/communications")} onClick={closeMenu}><FileText size={18}/><span>Dashboard messages</span></Link>
             </>}
           </nav>
           <div className="atc365-sidebar-account" ref={menuRef}>
