@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { getAeronavCharts } from "@/lib/aeronav.functions";
 import { supabase } from "@/integrations/supabase/client";
-import { Map, Plane, Search, FileText, ExternalLink, ChevronRight } from "lucide-react";
+import { Map as MapIcon, Plane, Search, FileText, ExternalLink, ChevronRight } from "lucide-react";
 
 export const Route=createFileRoute("/_authenticated/charts")({
  beforeLoad:async()=>{const {data:auth}=await supabase.auth.getUser();if(!auth.user)throw redirect({to:"/login"});},
@@ -58,7 +58,7 @@ function ChartsPage(){
       <span className="flex items-center gap-3"><Plane size={22}/><span><strong className="block">Airport charts</strong><span className="text-sm text-muted-foreground">SIDs, STARs, approaches, ground and more</span></span></span>
      </button>
      <button type="button" onClick={()=>{setMode("enroute");setAirportCode("");setType("");setSelectedId("");}} className={`rounded-xl border p-4 text-left transition-colors ${mode==="enroute"?"border-primary bg-primary/10":"border-border hover:bg-muted/60"}`}>
-      <span className="flex items-center gap-3"><Map size={22}/><span><strong className="block">Enroute charts</strong><span className="text-sm text-muted-foreground">Route and airspace charts</span></span></span>
+      <span className="flex items-center gap-3"><MapIcon size={22}/><span><strong className="block">Enroute charts</strong><span className="text-sm text-muted-foreground">Route and airspace charts</span></span></span>
      </button>
     </div>
    </div>
