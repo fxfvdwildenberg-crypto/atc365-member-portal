@@ -56,29 +56,6 @@ function AuthenticatedLayout() {
 
   return (
     <div className="portal-shell atc365-navigation-shell">
-      <header className="portal-nav">
-        <nav className="portal-nav-inner">
-          <span className="portal-nav-spacer" />
-          <div className="portal-nav-actions" ref={menuRef}>
-            <div className="topbar-dropdown">
-              <button type="button" className="profile-menu-trigger" aria-label="Open profile menu"
-                aria-expanded={openMenu === "profile"} aria-haspopup="menu"
-                onClick={() => setOpenMenu(current => current === "profile" ? null : "profile")}>
-                <AccountAvatar />
-              </button>
-              {openMenu === "profile" && (
-                <div className="topbar-dropdown-menu profile-dropdown-menu" role="menu">
-                  <Link role="menuitem" to="/account" onClick={closeMenu}>Edit profile</Link>
-                  <Link role="menuitem" to="/badges" onClick={closeMenu}>Badges</Link>
-                  {staffAllowed && <Link role="menuitem" to="/admin" onClick={closeMenu}>Staff</Link>}
-                  <Link role="menuitem" to="/logout" onClick={closeMenu}>Log out</Link>
-                </div>
-              )}
-            </div>
-          </div>
-        </nav>
-      </header>
-
       <div className={sidebarCollapsed ? "portal-workspace sidebar-is-collapsed" : "portal-workspace"}>
         <aside className="portal-sidebar atc365-sidebar" aria-label="Main navigation">
           <div className="atc365-sidebar-brand">
@@ -138,6 +115,10 @@ function AuthenticatedLayout() {
               <Link to="/admin" className={pathname.startsWith("/admin") ? "portal-sidebar-link is-active" : "portal-sidebar-link"} onClick={closeMenu}><Award size={18}/><span>Staff panel</span></Link>
             </>}
           </nav>
+          <div className="atc365-sidebar-account" ref={menuRef}>
+            <button type="button" className="atc365-sidebar-profile" aria-expanded={openMenu === "profile"} onClick={() => setOpenMenu(current => current === "profile" ? null : "profile")}><AccountAvatar /><span>Account</span><ChevronDown size={14}/></button>
+            {openMenu === "profile" && <div className="atc365-sidebar-profile-menu"><Link to="/account" onClick={closeMenu}>Edit profile</Link><Link to="/badges" onClick={closeMenu}>Badges</Link>{staffAllowed && <Link to="/admin" onClick={closeMenu}>Staff panel</Link>}<Link to="/logout" onClick={closeMenu}>Log out</Link></div>}
+          </div>
         </aside>
 
         <div className="portal-page-content"><Outlet /></div>
