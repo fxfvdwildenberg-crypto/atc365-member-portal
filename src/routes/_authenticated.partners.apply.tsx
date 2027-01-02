@@ -1,0 +1,4 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { FileText } from "lucide-react";
+export const Route = createFileRoute("/_authenticated/partners/apply")({ head:()=>({meta:[{title:"Apply to be a Partner | ATC365"}]}), component:ApplyPage });
+function ApplyPage(){return <main className="portal-main atc365-subpage"><section className="atc365-subpage-heading"><div className="atc365-home-eyebrow">ATC365 · VIRTUAL AIRLINES</div><h1>Apply to be a partner</h1><p>Submit your virtual airline for consideration as an ATC365 partner.</p></section><section className="portal-card p-6"><FileText size={26}/><h2 className="text-lg font-semibold mt-3">Partner applications</h2><p className="text-sm text-muted-foreground mt-2">The application workflow is not connected yet. Please check back when partner applications open.</p><Link to="/partners" className="inline-block mt-4 underline text-sm">View partner list →</Link></section></main>}
