@@ -6046,3 +6046,58 @@ option {
   color:#ffffff !important;
   border-color:#365c79 !important;
 }
+
+/* ATC365 definitive neutral-light portal override (2027-01-02).
+   Intentionally neutralises older navy surfaces and blue action buttons. */
+html body .portal-shell.atc365-navigation-shell,
+html body .portal-shell.atc365-navigation-shell > .portal-workspace,
+html body .portal-shell.atc365-navigation-shell .portal-page-content,
+html body .portal-shell.atc365-navigation-shell .portal-page-content > .portal-main,
+html body .portal-shell.atc365-navigation-shell .portal-page-content > .portal-main > * {
+  background-color:#f5f7f9 !important;
+  background-image:none !important;
+  color:#263746 !important;
+}
+html body .portal-shell.atc365-navigation-shell .portal-page-content > .portal-main
+:is([data-slot="card"],[class~="card"],[class*="card-"],[class*="rounded"],[class*="panel"],[class*="surface"],.portal-card,.account-card,.welcome-card,.flight-detail-overview,.pilot-latest-section,.pilot-dashboard-panel,.created-flightplans-search,.created-flightplan-row,.created-flightplans-empty,.created-flightplans-message,.promotion-card,.play-launch-card,.play-requirements-card,.flight-panel,.flight-advanced-section,.flight-ofp-preview,.elibrary-card,.ops-workspace-panel,.ops-resource-panel) {
+  background:#ffffff !important;
+  background-color:#ffffff !important;
+  background-image:none !important;
+  color:#263746 !important;
+  border-color:#dce4e9 !important;
+  box-shadow:0 1px 3px rgba(24,43,58,.055) !important;
+}
+html body .portal-shell.atc365-navigation-shell .portal-page-content > .portal-main
+:is([data-slot="card"],[class~="card"],[class*="card-"],[class*="rounded"],[class*="panel"],[class*="surface"],.portal-card,.account-card,.welcome-card,.flight-detail-overview,.pilot-latest-section,.pilot-dashboard-panel,.created-flightplans-search,.created-flightplan-row,.created-flightplans-empty,.created-flightplans-message,.promotion-card,.play-launch-card,.play-requirements-card,.flight-panel,.flight-advanced-section,.flight-ofp-preview,.elibrary-card,.ops-workspace-panel,.ops-resource-panel) * {
+  color:inherit !important;
+}
+html body .portal-shell.atc365-navigation-shell .portal-page-content button:not([data-variant="destructive"]),
+html body .portal-shell.atc365-navigation-shell .portal-page-content button:not([data-variant="destructive"])[data-variant="default"],
+html body .portal-shell.atc365-navigation-shell .portal-page-content button:not([data-variant="destructive"])[type="submit"],
+html body .portal-shell.atc365-navigation-shell .portal-page-content [role="button"]:not([data-variant="destructive"]),
+html body .portal-shell.atc365-navigation-shell .portal-page-content .elibrary-download,
+html body .portal-shell.atc365-navigation-shell .portal-page-content .flight-generate-button,
+html body .portal-shell.atc365-navigation-shell .portal-page-content .flight-secondary-button {
+  background:#e9eef2 !important;
+  background-color:#e9eef2 !important;
+  background-image:none !important;
+  color:#263746 !important;
+  border:1px solid #cbd6de !important;
+  box-shadow:none !important;
+}
+html body .portal-shell.atc365-navigation-shell .portal-page-content button:not([data-variant="destructive"]):hover,
+html body .portal-shell.atc365-navigation-shell .portal-page-content [role="button"]:not([data-variant="destructive"]):hover,
+html body .portal-shell.atc365-navigation-shell .portal-page-content .elibrary-download:hover,
+html body .portal-shell.atc365-navigation-shell .portal-page-content .flight-generate-button:hover {
+  background:#dfe6eb !important;
+  background-color:#dfe6eb !important;
+  color:#203746 !important;
+}
+html body .portal-shell.atc365-navigation-shell .portal-page-content input,
+html body .portal-shell.atc365-navigation-shell .portal-page-content select,
+html body .portal-shell.atc365-navigation-shell .portal-page-content textarea {
+  background:#ffffff !important;
+  background-color:#ffffff !important;
+  color:#263746 !important;
+  border-color:#cbd6de !important;
+}
