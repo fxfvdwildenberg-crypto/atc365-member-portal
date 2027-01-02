@@ -223,8 +223,8 @@ function AccountPage() {
           {networkMessage && <p role="status" className="mt-3 text-sm text-white/65">{networkMessage}</p>}
         </section>
         <div className="account-field" id="country">
-          <label htmlFor="country">Country</label>
-          <Input id="country" value={country} maxLength={80} onChange={(e) => setCountry(e.target.value)} placeholder="Enter your country" />
+          <label htmlFor="country-input">Country</label>
+          <Input id="country-input" value={country} maxLength={80} onChange={(e) => setCountry(e.target.value)} placeholder="Enter your country" />
         </div>
         <div className="account-field">
           <label htmlFor="display-name">Display name</label>
