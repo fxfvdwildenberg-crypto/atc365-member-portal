@@ -5853,3 +5853,77 @@ option {
 @media (max-width: 760px) {
   .atc365-navigation-shell .portal-page-content { overflow-x: hidden; }
 }
+
+
+/* FINAL LIGHT SURFACE OVERRIDE — remove legacy navy cards from every portal page. */
+.portal-shell.atc365-navigation-shell .portal-page-content,
+.portal-shell.atc365-navigation-shell .portal-page-content > .portal-main {
+  background:#f3f6f8 !important;
+  color:#263440 !important;
+}
+.portal-shell.atc365-navigation-shell .portal-page-content > .portal-main [class*="bg-[#"],
+.portal-shell.atc365-navigation-shell .portal-page-content > .portal-main [class*="bg-[var("],
+.portal-shell.atc365-navigation-shell .portal-page-content > .portal-main [class*="bg-neutral-"],
+.portal-shell.atc365-navigation-shell .portal-page-content > .portal-main [class~="card"],
+.portal-shell.atc365-navigation-shell .portal-page-content > .portal-main .created-flightplans-search,
+.portal-shell.atc365-navigation-shell .portal-page-content > .portal-main .created-flightplan-row,
+.portal-shell.atc365-navigation-shell .portal-page-content > .portal-main .created-flightplans-empty,
+.portal-shell.atc365-navigation-shell .portal-page-content > .portal-main .created-flightplans-message,
+.portal-shell.atc365-navigation-shell .portal-page-content > .portal-main .promotion-card,
+.portal-shell.atc365-navigation-shell .portal-page-content > .portal-main .play-launch-card,
+.portal-shell.atc365-navigation-shell .portal-page-content > .portal-main .play-requirements-card,
+.portal-shell.atc365-navigation-shell .portal-page-content > .portal-main .flight-panel,
+.portal-shell.atc365-navigation-shell .portal-page-content > .portal-main .flight-advanced-section,
+.portal-shell.atc365-navigation-shell .portal-page-content > .portal-main .flight-ofp-preview,
+.portal-shell.atc365-navigation-shell .portal-page-content > .portal-main .elibrary-card {
+  background:#ffffff !important;
+  background-color:#ffffff !important;
+  background-image:none !important;
+  color:#263440 !important;
+  border-color:#d5dde3 !important;
+  box-shadow:0 1px 3px rgba(24,43,58,.055) !important;
+}
+.portal-shell.atc365-navigation-shell .portal-page-content > .portal-main .created-flightplan-row:hover {
+  background:#f7f9fa !important;
+  border-color:#aebdc8 !important;
+}
+.portal-shell.atc365-navigation-shell .portal-page-content > .portal-main .created-flightplan-row *,
+.portal-shell.atc365-navigation-shell .portal-page-content > .portal-main .created-flightplans-search *,
+.portal-shell.atc365-navigation-shell .portal-page-content > .portal-main .created-flightplans-empty *,
+.portal-shell.atc365-navigation-shell .portal-page-content > .portal-main .created-flightplans-message *,
+.portal-shell.atc365-navigation-shell .portal-page-content > .portal-main .promotion-card *,
+.portal-shell.atc365-navigation-shell .portal-page-content > .portal-main .play-launch-card *,
+.portal-shell.atc365-navigation-shell .portal-page-content > .portal-main .play-requirements-card * {
+  color:inherit !important;
+}
+.portal-shell.atc365-navigation-shell .portal-page-content > .portal-main .created-flightplan-icon {
+  background:#edf3f6 !important;
+  color:#426b8b !important;
+}
+.portal-shell.atc365-navigation-shell .portal-page-content > .portal-main .created-flightplan-icon svg {
+  color:#426b8b !important;
+}
+.portal-shell.atc365-navigation-shell .portal-page-content > .portal-main .play-launch-label,
+.portal-shell.atc365-navigation-shell .portal-page-content > .portal-main .promotion-main .promotion-card a {
+  color:#426b8b !important;
+}
+.portal-shell.atc365-navigation-shell .portal-page-content > .portal-main .created-flightplans-search input {
+  background:transparent !important;
+  color:#263440 !important;
+}
+.portal-shell.atc365-navigation-shell .portal-page-content > .portal-main .created-flightplans-search input::placeholder {
+  color:#87939d !important;
+}
+.portal-shell.atc365-navigation-shell .portal-page-content > .portal-main .flight-secondary-button,
+.portal-shell.atc365-navigation-shell .portal-page-content > .portal-main button[data-variant="outline"],
+.portal-shell.atc365-navigation-shell .portal-page-content > .portal-main button[data-variant="secondary"] {
+  background:#fff !important;
+  color:#344653 !important;
+  border-color:#c8d2da !important;
+}
+.portal-shell.atc365-navigation-shell .portal-page-content > .portal-main .flight-generate-button,
+.portal-shell.atc365-navigation-shell .portal-page-content > .portal-main button[data-variant="default"] {
+  background:#426b8b !important;
+  color:#fff !important;
+  border-color:#365c79 !important;
+}
