@@ -36,7 +36,10 @@ function ChartsPage(){
   }
   return Array.from(merged.values()).sort((a,b)=>a.name.localeCompare(b.name));
  },[data?.airports,customQuery.data]);
- const selectedAirport=airports.find(a=>a.icao===airportCode);\n const enrouteTypes=Array.from(new Set((customQuery.data??[]).filter((c:any)=>c.chart_scope==="enroute").map((c:any)=>c.category))).sort((a:string,b:string)=>categoryLabel(a).localeCompare(categoryLabel(b)));\n const enrouteCharts=(customQuery.data??[]).filter((c:any)=>c.chart_scope==="enroute"&&c.category===type&&`${c.title} ${c.category}`.toLowerCase().includes(chartSearch.toLowerCase()));\n const selectedEnrouteChart=enrouteCharts.find((c:any)=>String(c.id)===selectedId)??enrouteCharts[0];
+ const selectedAirport=airports.find(a=>a.icao===airportCode);
+ const enrouteTypes=Array.from(new Set((customQuery.data??[]).filter((c:any)=>c.chart_scope==="enroute").map((c:any)=>c.category))).sort((a:string,b:string)=>categoryLabel(a).localeCompare(categoryLabel(b)));
+ const enrouteCharts=(customQuery.data??[]).filter((c:any)=>c.chart_scope==="enroute"&&c.category===type&&`${c.title} ${c.category}`.toLowerCase().includes(chartSearch.toLowerCase()));
+ const selectedEnrouteChart=enrouteCharts.find((c:any)=>String(c.id)===selectedId)??enrouteCharts[0];
  const filteredAirports=airports.filter(a=>`${a.name} ${a.icao} ${a.iata}`.toLowerCase().includes(airportSearch.toLowerCase()));
  const types=useMemo(()=>Array.from(new Set((selectedAirport?.charts??[]).map(c=>c.category))).sort((a,b)=>categoryLabel(a).localeCompare(categoryLabel(b))),[selectedAirport]);
  const charts=useMemo(()=> (selectedAirport?.charts??[]).filter(c=>c.category===type&&`${c.title} ${c.id} ${c.category}`.toLowerCase().includes(chartSearch.toLowerCase())),[selectedAirport,type,chartSearch]);
@@ -86,7 +89,7 @@ function ChartsPage(){
    </div>
    <div className="portal-card p-4 min-w-0">
     <div className="flex items-center justify-between gap-3 mb-3"><div className="min-w-0"><p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">4 · Chart preview</p><h2 className="font-semibold truncate">{selectedEnrouteChart?.title??"Select a chart"}</h2></div>{selectedEnrouteChart&&<a href={selectedEnrouteChart.url} target="_blank" rel="noreferrer" className="inline-flex shrink-0 items-center gap-1 text-sm underline">Open original <ExternalLink size={13}/></a>}</div>
-    {selectedEnrouteChart?<iframe key={selectedEnrouteChart.id} src={selectedEnrouteChart.url.replace(/\\/view(?:\\?.*)?$/,"/preview")} title={selectedEnrouteChart.title} className="w-full rounded-lg border bg-white" style={{height:"min(78vh,900px)",minHeight:"520px"}} allow="fullscreen"/>:<div className="flex min-h-[520px] items-center justify-center rounded-lg border bg-muted/30 text-sm text-muted-foreground">Choose an enroute chart from the list to preview it here.</div>}
+    {selectedEnrouteChart?<iframe key={selectedEnrouteChart.id} src={selectedEnrouteChart.url.replace(/\/view(?:\?.*)?$/,"/preview")} title={selectedEnrouteChart.title} className="w-full rounded-lg border bg-white" style={{height:"min(78vh,900px)",minHeight:"520px"}} allow="fullscreen"/>:<div className="flex min-h-[520px] items-center justify-center rounded-lg border bg-muted/30 text-sm text-muted-foreground">Choose an enroute chart from the list to preview it here.</div>}
     {selectedEnrouteChart&&<p className="text-xs text-muted-foreground mt-2">If the source does not allow embedded previews, use “Open original”.</p>}
    </div>
   </section>}
