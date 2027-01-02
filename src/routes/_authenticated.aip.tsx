@@ -1,40 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
-import { Search, MapPin, RadioTower, Plane, FileText } from "lucide-react";
-
-export const Route = createFileRoute("/_authenticated/aip")({
-  head: () => ({ meta: [{ title: "ATC365 AIP" }, { name: "description", content: "Airport information for PTFS airports." }] }),
-  component: AipPage,
-});
-
-function AipPage() {
-  const [icao, setIcao] = useState("");
-  const [message, setMessage] = useState("");
-  function searchAirport(event: React.FormEvent) {
-    event.preventDefault();
-    const code = icao.trim().toUpperCase();
-    if (!/^[A-Z]{4}$/.test(code)) { setMessage("Enter a valid four-letter ICAO code."); return; }
-    setMessage("Airport lookup is being connected to the ATC365 airport database. Use Airport charts to browse currently available charts.");
-  }
-  return <main className="portal-main atc365-subpage">
-    <section className="atc365-subpage-heading">
-      <div className="atc365-home-eyebrow">ATC365 · AERONAUTICAL INFORMATION</div>
-      <h1>ATC365 AIP</h1>
-      <p>Airport information, operational data and charts for PTFS.</p>
-    </section>
-    <section className="portal-card p-5 space-y-4">
-      <h2 className="text-lg font-semibold">Find an airport</h2>
-      <form onSubmit={searchAirport} className="flex flex-col sm:flex-row gap-3">
-        <input aria-label="Airport ICAO" value={icao} onChange={e=>setIcao(e.target.value.replace(/[^a-z]/gi,"").slice(0,4).toUpperCase())} placeholder="Enter airport ICAO (e.g. IRFD)" maxLength={4} className="min-w-0 flex-1 rounded border px-3 py-2 bg-transparent" />
-        <button type="submit" className="rounded border px-4 py-2 inline-flex items-center justify-center gap-2"><Search size={16}/> Search airport</button>
-      </form>
-      {message && <p role="status" className="text-sm text-muted-foreground">{message}</p>}
-    </section>
-    <section className="atc365-subpage-grid mt-5">
-      <article className="portal-card p-5"><MapPin size={22}/><h2 className="font-semibold mt-3">Airport location</h2><p className="text-sm text-muted-foreground mt-1">Airport map and location details.</p></article>
-      <article className="portal-card p-5"><RadioTower size={22}/><h2 className="font-semibold mt-3">Frequencies and procedures</h2><p className="text-sm text-muted-foreground mt-1">Ground, Tower and other published frequencies, TA, TL and elevation.</p></article>
-      <article className="portal-card p-5"><Plane size={22}/><h2 className="font-semibold mt-3">Weather</h2><p className="text-sm text-muted-foreground mt-1">METAR and TAF information.</p></article>
-      <article className="portal-card p-5"><FileText size={22}/><h2 className="font-semibold mt-3">Airport charts</h2><p className="text-sm text-muted-foreground mt-1">Browse the charts currently available in the portal.</p><Link to="/charts" className="text-sm underline mt-3 inline-block">Open airport charts →</Link></article>
-    </section>
-  </main>;
-}
+import { useEffect, useMemo, useState } from "react";
+import { Search, Plane, Star } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { supabase } from "@/integrations/supabase/client";
+type Airport={icao:string;airport_name:string;iata:string|null;featured:boolean;elevation_ft:number|null};
+export const Route=createFileRoute("/_authenticated/aip")({head:()=>({meta:[{title:"ATC365 AIP — Airport Information"}]}),component:AipPage});
+function AipPage(){const [airports,setAirports]=useState<Airport[]>([]),[query,setQuery]=useState(""),[loading,setLoading]=useState(true),[error,setError]=useState("");
+useEffect(()=>{let active=true;(async()=>{const {data,error}=await (supabase as any).from("aip_airports").select("icao,airport_name,iata,featured,elevation_ft").order("featured",{ascending:false}).order("airport_name");if(!active)return;if(error)setError(error.message);else setAirports(data??[]);setLoading(false)})();return()=>{active=false}},[]);
+const filtered=useMemo(()=>{const q=query.trim().toLowerCase();return airports.filter(a=>!q||[a.icao,a.iata,a.airport_name].some(v=>(v??"").toLowerCase().includes(q)))},[airports,query]);const featured=airports.filter(a=>a.featured);
+return <main className="portal-main atc365-subpage"><section className="atc365-subpage-heading"><div className="atc365-home-eyebrow">ATC365 · AERONAUTICAL INFORMATION</div><h1>ATC365 AIP</h1><p>PTFS airport information, operational data and charts in one place.</p></section><section className="portal-card p-5 space-y-3"><h2 className="text-lg font-semibold">Find an airport</h2><div className="relative"><Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={17}/><Input value={query} onChange={e=>setQuery(e.target.value.toUpperCase())} placeholder="Search airport name or ICAO (e.g. IRFD)" className="pl-10" maxLength={50}/></div><p className="text-xs text-muted-foreground">Search the ATC365 airport database by PTFS ICAO code.</p></section>{loading?<p className="elibrary-status">Loading airport directory…</p>:error?<p role="alert" className="elibrary-status">Could not load airports: {error}</p>:<>{!query&&featured.length>0&&<section className="mt-6"><h2 className="text-lg font-semibold mb-3">Popular airports</h2><div className="atc365-subpage-grid">{featured.slice(0,6).map(a=><AirportCard key={a.icao} airport={a}/>)}</div></section>}<section className="mt-6"><div className="flex items-center justify-between gap-3 mb-3"><h2 className="text-lg font-semibold">{query?"Search results":"All airports"}</h2><span className="text-xs text-muted-foreground">{filtered.length} airports</span></div>{filtered.length?<div className="atc365-subpage-grid">{filtered.map(a=><AirportCard key={a.icao} airport={a}/>)}</div>:<div className="portal-card p-6 text-sm text-muted-foreground">{airports.length===0?"No airports have been published yet. Airport data is added by ATC365 staff.":"No matching airport found."}</div>}</section></>}</main>}
+function AirportCard({airport:a}:{airport:Airport}){return <Link to="/aip/$icao" params={{icao:a.icao}} className="portal-card p-4 no-underline"><div className="flex items-center justify-between"><span className="text-xs font-semibold tracking-widest text-muted-foreground">{a.icao}</span>{a.featured&&<Star size={15} className="text-amber-400"/>}</div><h3 className="mt-2 font-semibold">{a.airport_name}</h3><p className="text-xs text-muted-foreground mt-1">{a.iata?a.iata+" · ":""}{a.elevation_ft!=null?a.elevation_ft+" ft elevation":"Airport information"}</p><div className="mt-4 flex items-center gap-2 text-xs text-primary"><Plane size={14}/> View airport information</div></Link>}
