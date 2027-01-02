@@ -1,0 +1,4 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Building2 } from "lucide-react";
+export const Route = createFileRoute("/_authenticated/partners")({ head:()=>({meta:[{title:"Virtual Airline Partners | ATC365"}]}), component:PartnersPage });
+function PartnersPage(){return <main className="portal-main atc365-subpage"><section className="atc365-subpage-heading"><div className="atc365-home-eyebrow">ATC365 · VIRTUAL AIRLINES</div><h1>Partner list</h1><p>Explore the virtual airlines partnered with ATC365.</p></section><section className="portal-card p-6"><Building2 size={26}/><h2 className="text-lg font-semibold mt-3">Partner directory</h2><p className="text-sm text-muted-foreground mt-2">The partner directory will appear here as approved virtual airlines are added.</p><Link to="/partners/apply" className="inline-block mt-4 underline text-sm">Apply to be a partner →</Link></section></main>}
